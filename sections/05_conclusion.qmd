@@ -1,0 +1,25 @@
+# Conclusion {#sec-conclusion}
+
+<!--
+Source: the closing paragraph of chapters/06_limitations_and_discussion.qmd.
+AAPS rule: "brief paragraph, containing 3 to 4 sentences." Templated as
+bullets (one per sentence-equivalent) per this pass's "outline, don't draft"
+instruction -- collapse into one 3-4 sentence paragraph during actual drafting.
+-->
+
+- **Sentence 1**: State what TNO-NCA formalizes -- NCA as an explicit
+  whole-batch tensor computation over named axes, replacing procedural
+  per-profile loops with scans, associative monoids, and staged reductions.
+- **Sentence 2**: State the concrete, validated result -- linear- rather than
+  quadratic-work terminal-suffix selection, confirmed against an
+  independently implemented matched reference engine under strict fairness
+  invariants (@sec-methods-reference-engine, @sec-results-terminal-scaling).
+- **Sentence 3**: State the honestly scoped claim, per the prior-art audit's
+  suggested novelty framing -- a pharmacokinetic-specific composition and
+  validation of established mathematical/CS building blocks, not a claim of
+  parallelism-as-novelty or universal tensor speedup.
+- **Sentence 4 (optional)**: One forward-looking sentence, if warranted --
+  e.g. differentiable/simulation-resident workflows and backend portability
+  as the more durable long-term value, contingent on the [OPEN DECISION]
+  scoping calls flagged in Materials and Methods/Results being resolved
+  first.

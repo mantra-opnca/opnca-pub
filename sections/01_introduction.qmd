@@ -1,0 +1,75 @@
+# Introduction {#sec-introduction}
+
+<!--
+Source: chapters/01_introduction.qmd (all content accounted for below; nothing
+invented). AAPS requires an Introduction for Original Research Articles.
+Templated as a bullet outline per this pass's "outline, don't draft" instruction
+-- expand each bullet into prose during actual drafting, using the cited
+chapter content and [@citekey] references (references.bib now exists to support
+this; the original chapter had zero citations wired in).
+-->
+
+### Background and estimands
+
+- Define Noncompartmental Analysis (NCA) as the standard method for analyzing
+  empirical PK data in preclinical development, clinical trials, and regulatory
+  submissions.
+- List the core estimands NCA produces: $C_{\max}$, $T_{\max}$, AUC, AUMC,
+  $\lambda_z$, $t_{1/2}$, CL, $V_{ss}$ -- cite foundational statistical-moment
+  theory [@yamaoka1978moments] and integration-method literature
+  [@purves1992optimum; @yu1995evaluation].
+
+### The procedural paradigm and its limitations
+
+- Describe the conventional profile-wise loop pattern used by current tools
+  (name examples generically rather than asserting internals not publicly
+  documented -- the original chapter names "Phoenix WinNonlin and R's PKNCA
+  package"; cite PKNCA directly [@denney2015pknca] since it's open-source and
+  citable, and soften/qualify any characterization of proprietary Phoenix
+  internals per the prior-art audit's own caution on this point).
+- Group by subject/analyte/period/occasion, iterate profiles, sort/filter/BLQ,
+  evaluate terminal regression suffixes via repeated trial fits, integrate
+  exposure trapezoids, assemble scalar outputs.
+- State the three structural bottlenecks the original chapter identifies:
+  - **Redundant suffix evaluation**: naive repeated OLS refitting across all
+    terminal suffixes of length $k\ge3$ is $O(T^2)$ per profile.
+  - **Disjoint memory access**: per-profile heap allocation blocks
+    vectorization/cache reuse.
+  - **Accelerator impedance mismatch**: batched simulation/differentiable-design/
+    neural-surrogate pipelines force host-device transfers when paired with a
+    profile-wise NCA step.
+
+### Central thesis and hypothesis
+
+- State the whole-batch computation
+  $\mathcal{F}_\theta: (C, A, M, D, Q) \to (Y, G)$ (concentration tensor, actual
+  time tensor, observation-state mask tensor, dose/route metadata, quantification
+  limits $\to$ estimates, quality/provenance) with **no outer loop over individual
+  profiles** as the paper's central claim.
+- Note explicitly (per this project's own defensible-claims discipline) that
+  this is a reformulation/composition claim, not a claim that NCA becomes
+  parallel or that scans/monoids/mergeable-statistics are themselves new --
+  frame per the prior-art audit's suggested novelty statement (see
+  `prior-art/opnca_prior_art_audit_2026-08-28.md`), and cite the relevant
+  established machinery directly: associative scans and list homomorphisms
+  [@blelloch1990prefix; @gibbons1996third; @sengupta2008efficient], and
+  mergeable online moment statistics
+  [@welford1962note; @chan1983algorithms; @pebay2008formulas].
+
+### Core contributions and claims
+
+- **Explicit operator algebra**: NCA metrics as compositions of linear,
+  bilinear, and nonlinear tensor operators over named axes (study, subject,
+  period, analyte, time, replicate).
+- **Linear-time terminal scans**: a batch-wide reverse centered
+  sufficient-statistic scan evaluates all eligible terminal regression
+  candidates in $O(NT)$ rather than $O(NT^2)$ work -- proved and empirically
+  verified (see @sec-methods-terminal, @sec-results-terminal-scaling).
+- **Associative monoid (APSO)**: PK exposure summaries form an ordered
+  associative monoid with exact boundary-bridge evaluation, enabling $O(1)$
+  streaming ingestion and $O(\log T)$ segment-tree range queries (see
+  @sec-methods-apso).
+- **Fairness invariants and matched controls**: an independently implemented
+  profile-wise Rust reference engine (both naive `RefitEachSuffix` and rolling
+  modes) isolates mathematical reuse from tensor-batching effects under
+  identical single-thread conditions (see @sec-methods-reference-engine).

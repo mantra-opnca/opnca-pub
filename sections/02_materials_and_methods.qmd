@@ -1,0 +1,140 @@
+# Materials and Methods {#sec-methods}
+
+<!--
+Sources: chapters/02_operator_algebra.qmd, chapters/03_complexity_and_algorithms.qmd
+(theoretical/derivation content only -- empirical measurements move to Results),
+and chapters/04_matched_reference_engine.qmd. The complexity table (the more
+complete 11-row version with the extra Associative Monoid column, superseding
+both chapters/03's own inline 6-row table and the former standalone
+tables/complexity_table.qmd, now removed) is built as a flextable by
+scripts/01_generate_tables.R and filled in below via reportifyr's magic-string
+pipeline -- see that script's header comment.
+
+Figure/table numbering note: for the `docx` target, this project uses quarto-plus's
+fig_caption/tbl_caption shortcodes (real Word SEQ-Figure/SEQ-Table fields,
+continuous Arabic numbering) rather than native Quarto fig-/tbl- crossrefs --
+confirmed by reading crossref.lua directly that this is what actually produces
+correct Word-native numbering, which native Quarto crossrefs do not for this
+project's docx pipeline. In-text references use the matching crossref shortcode
+(see sections/03_results.qmd for live usage examples -- not repeated here as
+literal shortcode syntax, since Quarto's shortcode processor parses it even
+inside an HTML comment like this one, confirmed the hard way on first render).
+This is a deliberate, disclosed divergence from the html format's own native
+crossrefs -- reconciling numbering between the two output formats is out of
+scope for this pass; the docx target is the one AAPS actually needs.
+-->
+
+### Named axes and layout conventions {#sec-methods-axes}
+
+- Six semantic tensor axes: study, subject, period, analyte, time, replicate;
+  standard single-dose case collapses to dense $C, A \in \mathbb{R}^{N\times T}$
+  with $N$ profiles and $T=\max_i(\text{observations per profile})$, shorter
+  profiles padded and marked via a structural mask.
+- Observation-state taxonomy: observed / BLQ / missing / excluded / structural
+  masks, combined via elementwise conjunction into the usable mask.
+
+### Exposure integration {#sec-methods-exposure}
+
+- Linear trapezoidal AUC/AUMC formulas, actual-time-indexed (no reconstruction
+  at nominal times).
+- Stable logarithmic trapezoidal rule via the 2-cocycle bridge functions
+  $\phi_1,\phi_2$ with Taylor-stabilized small-$q$ evaluation -- cite the
+  standard exponential-integrator stability literature
+  [@niesen_wright_phi] for the underlying numerical technique.
+- **Framing note from the prior-art audit** (`prior-art/opnca_prior_art_audit_2026-08-28.md`):
+  present these as a modern computational formulation of established
+  statistical-moment/quadrature theory
+  [@yamaoka1978moments; @purves1992optimum; @yu1995evaluation], not as novel
+  formulas -- the novelty claim belongs to the composition/policy layer, not
+  the trapezoidal rule itself.
+
+### Associative Pharmacokinetic Summary Operators (APSO) {#sec-methods-apso}
+
+- Define the ordered associative monoid $(\mathcal{M}, \star, \mathbf{e})$ over
+  interval summaries, with an exact boundary-bridge contribution at merge.
+- State the three capabilities this enables: $O(1)$ streaming ingestion,
+  $O(\log T)$ segment-tree point correction/range query, and semiring reset
+  scans for multi-dose occasion segmentation.
+- Cite the general associative-scan/list-homomorphism machinery this
+  specializes [@blelloch1990prefix; @gibbons1996third; @sengupta2008efficient;
+  @chatterjee_scan_primitives] and the segment-tree/range-query precedent
+  [@fenwick1994new] -- per the audit, frame this explicitly as an NCA-specific
+  specialization of established computer-science patterns, not a new data
+  structure or algorithm in its own right.
+
+### [OPEN DECISION] Continuous geodesic flows on exposure manifolds
+
+- The original chapter (`chapters/02_operator_algebra.qmd`'s final section)
+  included a speculative "geodesic flows on the infinite-dimensional
+  Riemannian manifold of positive exposure functions" subsection (Matérn-5/2
+  covariance kernel, biharmonic curvature regularization, functional MCMC
+  proposals).
+- **The prior-art audit explicitly recommends cutting this from the core
+  paper**: *"The current 'geodesic morphometry' section is not supported by
+  the stated Matérn-GP smoother plus curvature penalty ... A genuine geodesic
+  claim requires an explicitly defined manifold and metric, a geodesic
+  equation or variational problem, and evidence that the estimator computes
+  or approximates those geodesics. Without that, use ordinary language such as
+  'latent functional profile model,' or remove the section from the
+  operator-NCA paper."*
+- Flagged here as an open decision for the user, not resolved by this
+  restructuring pass: omit entirely, relocate to Discussion as acknowledged
+  future work, or rewrite without the geodesic/manifold claim. If kept in any
+  form, cite the actual adjacent literature the audit identifies
+  [@yao2003functional; @yao2005functional; @jullion2009bayesian;
+  @hoffmann2025censored; @curve_registration_bayesian; @elastic_sparse_curves;
+  @fisher_rao_geometry] rather than presenting it as a novel geodesic method.
+
+### Terminal-phase regression suffix selection {#sec-methods-terminal}
+
+- Adjusted-$R^2$ candidate scoring; PKNCA-compatible eligibility ($n\ge3$
+  points, optional $T_{\max}$ exclusion) -- cite
+  [@kowalski1994automated; @noe2020evaluation; @scheerans2008proposal;
+  @toutain2004evaluation] per the audit's framing (automated terminal
+  selection and adjusted-$R^2$ scoring are established, not novel).
+- **Naive repeated fitting** (`RefitEachSuffix`): $O(T^2)$ per profile,
+  $O(NT^2)$ per batch -- derive from summing $O(k)$ work over suffix lengths
+  $k=3\ldots T$.
+- **Reverse centered sufficient-statistic scan** (`Rolling` & `Tensor:Staged`):
+  single backward pass computing all suffix statistics via pairwise online
+  moment updates -- cite [@welford1962note; @chan1983algorithms; @pebay2008formulas]
+  directly (per the audit, the NCA-specific factorization/composition is the
+  contribution, not the moment-update formulas themselves). $O(1)$ work per
+  step, $O(NT)$ per batch -- an asymptotic reduction from quadratic to linear.
+- **Memory footprint**: eager frontier materialization ($O(NT)$ intermediate
+  memory) vs. the three-pass staged selector ($O(N)$ memory per pass); state
+  the ~50.5x measured peak-allocation reduction as an empirical Results claim,
+  not derived here (methodology only in this section: what staged selection
+  *is*, not its measured effect).
+- The canonical complexity table (theoretical Big-O bounds, not a measured
+  result) is filled here by reportifyr from `scripts/01_generate_tables.R`'s
+  flextable build, the single source of truth replacing the near-duplicate
+  markdown table `tables/complexity_table.qmd` used to carry inline:
+
+  {{< tbl_caption "TblComplexity" "Algorithmic complexity comparison across NCA estimand families" >}}
+
+  {rpfy}:complexity-comparison.rds
+
+  This table is purely analytical (Big-O bounds), not an empirical
+  measurement -- contrast with the timed results in @sec-results-terminal-scaling.
+
+### The matched profile-wise reference engine {#sec-methods-reference-engine}
+
+- State the confounding risk this design avoids: attributing a
+  compiled-vs-interpreted runtime gap to an architectural improvement.
+- Three-condition benchmark design: `reference:refit` (naive $O(NT^2)$),
+  `reference:rolling` (rolling sufficient statistics, $O(NT)$, no tensor
+  batching), `tensor` (reverse scan + fused kernels, $O(NT)$, tensor
+  batching).
+- Speedup decomposition formulas: $S_{\text{math+tensor}}$,
+  $S_{\text{math only}}$, $S_{\text{tensor incremental}}$ -- state the
+  interpretation rule explicitly: $S_{\text{tensor incremental}}\le1$ means no
+  additional tensor-execution advantage for that workload.
+- Fairness invariants: identical toolchain/release flags, IEEE-754 `f64`
+  throughout, single-thread execution, identical policy/tie-breaking,
+  pre-execution equivalence checks -- cite the scientific-benchmarking
+  methodology this follows [@hoefler2015scientific].
+- Note per this project's own standing constraint: PKNCA
+  [@denney2015pknca] is a correctness comparator only, never the speed
+  baseline, and a Rust-vs-R timing comparison is never presented as
+  algorithmic evidence.

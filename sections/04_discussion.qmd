@@ -1,0 +1,74 @@
+# Discussion {#sec-discussion}
+
+<!--
+Source: chapters/06_limitations_and_discussion.qmd's limitations content only
+(its closing conclusion paragraph moves to sections/05_conclusion.qmd, kept
+separate per AAPS's "Conclusion" being its own brief paragraph, and per AAPS
+discouraging combined Results-and-Discussion). Interpretation/limitations
+only here -- no new tables/figures, referencing Results via a crossref
+shortcode where a specific figure/table is being interpreted (see
+sections/03_results.qmd for live usage -- not repeated here as literal
+shortcode syntax, since Quarto's shortcode processor parses it even inside an
+HTML comment, confirmed the hard way on an earlier render of this project).
+-->
+
+### Where tensor batching does not help
+
+- Small batch sizes ($N\le8$): tensor initialization, contiguous buffer
+  allocation, and reduction masking incur constant-factor overhead exceeding
+  simple scalar-variable computation. Tensor batching is advantageous once
+  $N\ge32$ (amortizes setup), $T\ge12$ (suffix scans pay off), and $K\ge4$
+  query intervals (cumulative exposure reuse pays off).
+- Interpret this directly against the reference-engine comparison in
+  @sec-methods-reference-engine and the scaling results in
+  @sec-results-terminal-scaling: state plainly that $S_{\text{tensor
+  incremental}}\le1$ regimes exist and are not hidden.
+
+### Precision and floating-point semantics
+
+- Regulated bioequivalence decisions require IEEE-754 `f64`; many consumer
+  GPU/web accelerators throttle `f64` throughput heavily relative to `f32`.
+  `f32` may suffice for neural-network training contexts but risks
+  catastrophic cancellation in $1/\lambda_z$ terminal-slope ratios and
+  small-$q$ log-trapezoids.
+- State per this project's own standing constraint: CPU `f64` (the `ndarray`
+  backend) remains the only assumed-correct production target; no claim of
+  universal GPU/accelerator double-precision viability.
+- Distinguish algebraic associativity of the APSO monoid (@sec-methods-apso)
+  from bitwise-reproducible floating-point summation -- cite
+  [@higham1993accuracy; @demmel2015parallel] per the prior-art audit's
+  recommendation that this distinction be made explicit rather than implying
+  "exact" floating-point equality.
+
+### Estimand transparency and model-assisted estimates
+
+- Model-assisted techniques (censored-likelihood regression, multiple
+  imputation) must never be blended silently into conventional observed-only
+  outputs -- restate as a discussion-level principle, not just an
+  implementation detail.
+- Assay censoring: censored lognormal MLE reduces slope bias under severe BLQ
+  proportions but post-selection Wald CIs suffer from severe undercoverage
+  under candidate-selection conditioning -- cite the direct NCA-BLQ
+  comparators [@barnett2021methods; @fang2011estimating] and the
+  population-PK censored-likelihood foundations
+  [@beal2001ways; @ahn2008likelihood] the audit identifies as strong prior
+  art here.
+- Multiple imputation: reflects between-imputation variance under declared
+  MAR/MNAR assumptions, does not recover missing observations without
+  structural identifying assumptions.
+
+### Scope and prior-art framing
+
+- Per `prior-art/opnca_prior_art_audit_2026-08-28.md`'s executive conclusion,
+  explicitly frame the contribution as **synthesis and pharmacokinetic
+  specialization of established mathematical/CS machinery** -- an
+  order-sensitive NCA summary algebra, a linear-work reverse-scan
+  factorization of established terminal-slope selection, and an unusually
+  rigorous matched-reference-engine validation discipline -- rather than
+  "NCA becomes parallel," "the first tensor NCA," or "NCA without loops"
+  (compiled kernels necessarily iterate; prefer "without host-language
+  per-profile dispatch").
+- State the audit's own search-boundary caveat: a broad scoping audit, not a
+  PRISMA systematic review or database/patent search -- recommend a
+  librarian-assisted search before submission if a stronger novelty claim is
+  needed.

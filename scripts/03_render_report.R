@@ -1,0 +1,40 @@
+#!/usr/bin/env Rscript
+# Renders manuscript.qmd end to end via quartifyr's two-pass shell/fill
+# pipeline: quartifyr::render_report() runs Quarto (Pass 1, producing a
+# "shell" docx with unresolved `{rpfy}:` magic strings still literally
+# present as text -- see sections/03_results.qmd's header comment), then
+# hands that shell to reportifyr::build_report() (Pass 2, actually the
+# literal function this script exists to exercise) to fill in the
+# flextable/ggplot2 table and figure artifacts from OUTPUTS/ and insert
+# their footnotes, and (for `--final`) reportifyr::finalize_document() on
+# top of that.
+#
+# Run via: ir run scripts/03_render_report.R [-- --final]
+# (quartifyr/reportifyr load from the ambient R library, same as
+# scripts/01_generate_tables.R/02_generate_figures.R -- no #| packages:
+# frontmatter is needed here since this script declares no CRAN
+# dependencies of its own.)
+#
+# Prerequisite: scripts/01_generate_tables.R and scripts/02_generate_figures.R
+# must have already been run (populating OUTPUTS/tables/ and
+# OUTPUTS/figures/) -- reportifyr::build_report() reads those directories,
+# it doesn't generate them.
+
+args <- commandArgs(trailingOnly = TRUE)
+status <- if ("--final" %in% args) "final" else "draft"
+
+this_file <- sub("^--file=", "", grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE))
+project_dir <- if (length(this_file) > 0) dirname(dirname(normalizePath(this_file))) else getwd()
+
+library(quartifyr)
+
+result <- render_report(
+  shell_qmd = file.path(project_dir, "manuscript.qmd"),
+  status = status
+)
+
+cat("shell: ", result$shell, "\n", sep = "")
+cat("draft: ", result$draft, "\n", sep = "")
+if (!is.null(result$final)) {
+  cat("final: ", result$final, "\n", sep = "")
+}

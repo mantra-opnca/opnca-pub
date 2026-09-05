@@ -1,0 +1,18 @@
+[project]
+name = "publication"
+version = "0.0.1"
+requires-python = ">=3.12"
+
+[dependency-groups]
+quartifyr = [
+    "python-docx",
+    "pyyaml",
+]
+reportifyr = [
+    "python-docx==1.1.2",
+    "pyyaml==6.0.2",
+    "pillow==11.1.0",
+]
+
+[tool.uv]
+default-groups = "all"

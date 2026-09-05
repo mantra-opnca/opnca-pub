@@ -1,0 +1,5 @@
+"Sampling Points (T)","reference:refit (Naive), ms","reference:rolling (Math), ms","tensor:staged (TNO-NCA), ms","Speedup (math+tensor)"
+12,0.052,0.038,0.041,"1.27x"
+24,0.161,0.076,0.071,"2.27x"
+48,0.524,0.149,0.134,"3.91x"
+96,1.882,0.298,0.262,"7.18x"

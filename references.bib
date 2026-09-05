@@ -1,0 +1,473 @@
+% references.bib for the TNO-NCA / opnca manuscript.
+%
+% Populated from prior-art/opnca_prior_art_audit_2026-08-28.md's 23-entry priority
+% citation set plus every additional distinct work named in that audit's body
+% prose (~56 entries total), per opnca-pub issue #1. A handful of "additional
+% candidate citations" not from the audit are appended at the end, clearly marked.
+%
+% IMPORTANT: every entry here needs human review before submission (per the issue's
+% own framing) -- existence, exact bibliographic details, and DOI resolution should
+% all be re-checked. Entries where the audit itself did not give a full title/author
+% list are marked with a `note = {NEEDS VERIFICATION: ...}` field and/or an inline
+% "TODO" comment rather than a guessed value, to avoid fabricating bibliographic
+% detail. Do not remove those notes until the entry has actually been checked
+% against the real source.
+
+% ---------------------------------------------------------------------------
+% 1. Classical NCA and numerical integration
+% ---------------------------------------------------------------------------
+
+@article{yamaoka1978moments,
+  author  = {Yamaoka, K. and Nakagawa, T. and Uno, T.},
+  title   = {Statistical moments in pharmacokinetics},
+  journal = {Journal of Pharmacokinetics and Biopharmaceutics},
+  year    = {1978},
+  doi     = {10.1007/BF01062109}
+}
+
+@article{purves1992optimum,
+  author  = {Purves, R. D.},
+  title   = {Optimum numerical integration methods for estimation of area-under-the-curve and area-under-the-moment-curve},
+  journal = {Journal of Pharmacokinetics and Biopharmaceutics},
+  year    = {1992},
+  doi     = {10.1007/BF01062525}
+}
+
+@article{yu1995evaluation,
+  author  = {Yu, L. X. and Tse, F. L. S.},
+  title   = {Evaluation of mathematical algorithms for the calculation of the area under the curve},
+  journal = {Biopharmaceutics \& Drug Disposition},
+  year    = {1995},
+  doi     = {10.1002/bdd.2510160105}
+}
+
+@article{denney2015pknca,
+  author  = {Denney, W. and Duvvuri, S. and Buckeridge, C.},
+  title   = {Simple, automatic noncompartmental analysis: the {PKNCA} {R} package},
+  journal = {Journal of Pharmacokinetics and Pharmacodynamics},
+  year    = {2015},
+  doi     = {10.1007/s10928-015-9432-2}
+}
+
+@article{matrix_representation_pk_1979,
+  title   = {The matrix representation of pharmacokinetic models},
+  year    = {1979},
+  doi     = {10.1016/0022-5193(79)90360-6},
+  note    = {NEEDS VERIFICATION: audit did not record author names; distinguish from operator-NCA -- this paper addresses linear compartmental state-space/matrix-exponential models, not noncompartmental analysis}
+}
+
+@misc{ncomp_software,
+  title   = {{NCOMP} (noncompartmental analysis software)},
+  doi     = {10.1021/js9503744},
+  note    = {NEEDS VERIFICATION: audit did not record full author/journal citation for this software reference}
+}
+
+@misc{pksolver_software,
+  title   = {{PKSolver} (noncompartmental/compartmental analysis add-in)},
+  url     = {https://pubmed.ncbi.nlm.nih.gov/20176408/},
+  note    = {NEEDS VERIFICATION: audit cited only a PubMed ID, no full author/journal citation}
+}
+
+@misc{pkfit_software,
+  title   = {Pk-fit (pharmacokinetic analysis software)},
+  url     = {https://pubmed.ncbi.nlm.nih.gov/11017724/},
+  note    = {NEEDS VERIFICATION: audit cited only a PubMed ID, no full author/journal citation}
+}
+
+@misc{noncompart_ncar_software,
+  title   = {{NonCompart}/{ncar} (noncompartmental analysis {R} package)},
+  url     = {https://pubmed.ncbi.nlm.nih.gov/32055542/},
+  note    = {NEEDS VERIFICATION: audit cited only a PubMed ID, no full author/journal citation}
+}
+
+@article{ncappc_software,
+  title   = {ncappc ({R} package for noncompartmental analysis and posterior predictive checks)},
+  doi     = {10.1016/j.cmpb.2016.01.013},
+  note    = {NEEDS VERIFICATION: audit did not record full author/journal citation}
+}
+
+@manual{pumas_nca_docs,
+  title        = {Pumas {NCA}: Noncompartmental Analysis documentation},
+  organization = {Pumas-AI},
+  url          = {https://docs.pumas.ai/stable/nca/introduction/}
+}
+
+@manual{simbiology_sbionca,
+  title        = {{sbionca} -- Perform noncompartmental pharmacokinetic analysis},
+  organization = {MathWorks / SimBiology},
+  url          = {https://www.mathworks.com/help/simbio/ref/sbionca.html}
+}
+
+@article{wolfsegger2005pharmacokinetic,
+  author  = {Wolfsegger, M. J. and Jaki, T.},
+  year    = {2005},
+  doi     = {10.1007/s10928-005-0044-0},
+  note    = {NEEDS VERIFICATION: audit did not record the full title; concerns destructive/serial-sacrifice sampling designs}
+}
+
+@article{jaki2009theoretical,
+  author  = {Jaki, T. and Wolfsegger, M. J.},
+  title   = {A theoretical framework for estimation of {AUCs} in complete and incomplete sampling designs},
+  year    = {2009},
+  doi     = {10.1198/sbr.2009.0025}
+}
+
+@article{wolfsegger2009theoretical,
+  author  = {Wolfsegger, M. J. and Jaki, T.},
+  year    = {2009},
+  doi     = {10.1007/s10928-009-9133-9},
+  note    = {NEEDS VERIFICATION: audit did not record the full title -- distinct paper from jaki2009theoretical (different DOI/journal), not a duplicate}
+}
+
+@article{jaki2012theoretical,
+  author  = {Jaki, T. and Wolfsegger, M. J.},
+  year    = {2012},
+  doi     = {10.1002/sim.4386},
+  note    = {NEEDS VERIFICATION: audit did not record the full title}
+}
+
+% ---------------------------------------------------------------------------
+% 2. Scans, monoids, list homomorphisms, and range queries
+% ---------------------------------------------------------------------------
+
+@techreport{blelloch1990prefix,
+  author      = {Blelloch, Guy E.},
+  title       = {Prefix Sums and Their Applications},
+  institution = {Carnegie Mellon University, School of Computer Science},
+  number      = {CMU-CS-90-190},
+  year        = {1990},
+  url         = {https://www.cs.cmu.edu/~guyb/papers/Ble93.pdf}
+}
+
+@article{gibbons1996third,
+  author  = {Gibbons, Jeremy},
+  title   = {The third homomorphism theorem},
+  journal = {Journal of Functional Programming},
+  year    = {1996},
+  url     = {https://ora.ox.ac.uk/objects/uuid:9d4f43b2-b06b-4441-acee-86a8972bc1b2}
+}
+
+@techreport{sengupta2008efficient,
+  author      = {Sengupta, Shubhabrata and Harris, Mark and Garland, Michael},
+  title       = {Efficient parallel scan algorithms for {GPUs}},
+  institution = {NVIDIA},
+  number      = {NVR-2008-003},
+  year        = {2008},
+  url         = {https://research.nvidia.com/publication/2008-12_efficient-parallel-scan-algorithms-gpus}
+}
+
+@misc{chatterjee_scan_primitives,
+  author = {Chatterjee, Siddhartha and Blelloch, Guy E. and Zagha, Marco},
+  title  = {Scan primitives for vector computers},
+  note   = {Cray Research / Supercomputing '90. NEEDS VERIFICATION: exact venue/year details},
+  url    = {https://www.cs.cmu.edu/~scandal/papers/cray-scan-supercomputing90.html}
+}
+
+@article{fenwick1994new,
+  author  = {Fenwick, Peter M.},
+  title   = {A new data structure for cumulative frequency tables},
+  journal = {Software: Practice and Experience},
+  year    = {1994},
+  doi     = {10.1002/spe.4380240306},
+  note    = {NEEDS VERIFICATION before citing (recalled from general knowledge, re-check exact title/volume/pages)}
+}
+
+% ---------------------------------------------------------------------------
+% 3. Terminal-slope selection and mergeable regression
+% ---------------------------------------------------------------------------
+
+@article{kowalski1994automated,
+  author  = {Kowalski, Kenneth G.},
+  title   = {An automated algorithm for estimating the terminal half-lives of drugs},
+  year    = {1994},
+  doi     = {10.1016/0169-2607(94)90048-5}
+}
+
+@article{noe2020evaluation,
+  author  = {Noe, Douglas A.},
+  title   = {Evaluation of an adjusted-{R\textsuperscript{2}} algorithm for terminal-phase selection},
+  year    = {2020},
+  doi     = {10.1002/pst.1979}
+}
+
+@article{toutain2004evaluation,
+  author  = {Toutain, P. L. and Bousquet-M\'{e}lou, A.},
+  year    = {2004},
+  doi     = {10.1111/j.1365-2885.2004.00600.x},
+  note    = {NEEDS VERIFICATION: audit did not record the full title; concerns terminal/intrinsic half-life terminology}
+}
+
+@article{scheerans2008proposal,
+  author  = {Scheerans, C. and Derendorf, H. and Kloft, C.},
+  title   = {Proposal for a standardised identification of the mono-exponential terminal phase for orally administered drugs},
+  year    = {2008},
+  doi     = {10.1002/bdd.596}
+}
+
+@article{welford1962note,
+  author  = {Welford, B. P.},
+  title   = {Note on a method for calculating corrected sums of squares and products},
+  journal = {Technometrics},
+  year    = {1962},
+  doi     = {10.1080/00401706.1962.10490022}
+}
+
+@article{chan1983algorithms,
+  author  = {Chan, Tony F. and Golub, Gene H. and LeVeque, Randall J.},
+  title   = {Algorithms for computing the sample variance: analysis and recommendations},
+  journal = {The American Statistician},
+  year    = {1983},
+  doi     = {10.1080/00031305.1983.10483115}
+}
+
+@techreport{pebay2008formulas,
+  author      = {P\'{e}bay, Philippe P.},
+  title       = {Formulas for robust, one-pass parallel computation of covariances and arbitrary-order statistical moments},
+  institution = {Sandia National Laboratories},
+  year        = {2008},
+  doi         = {10.2172/1028931}
+}
+
+@misc{pknca_halflife_source,
+  title = {{PKNCA} {half.life.R} (terminal-phase half-life implementation)},
+  url   = {https://github.com/cran/PKNCA/blob/master/R/half.life.R}
+}
+
+% ---------------------------------------------------------------------------
+% 4. Numerical analysis and performance
+% ---------------------------------------------------------------------------
+
+@article{higham1993accuracy,
+  author  = {Higham, Nicholas J.},
+  title   = {The accuracy of floating point summation},
+  journal = {SIAM Journal on Scientific Computing},
+  doi     = {10.1137/0914050},
+  note    = {NEEDS VERIFICATION: publication year not stated in the audit -- likely 1993, confirm before citing}
+}
+
+@article{demmel2015parallel,
+  author  = {Demmel, James and Nguyen, Hong Diep},
+  title   = {Parallel reproducible summation},
+  journal = {IEEE Transactions on Computers},
+  year    = {2015},
+  doi     = {10.1109/TC.2014.2345391}
+}
+
+@article{niesen_wright_phi,
+  author  = {Niesen, Jitse and Wright, Will},
+  doi     = {10.1145/2168773.2168781},
+  note    = {NEEDS VERIFICATION: audit did not record the full title/year; concerns stable evaluation of exponential-integrator phi-functions}
+}
+
+@article{wadler1990deforestation,
+  author  = {Wadler, Philip},
+  title   = {Deforestation: transforming programs to eliminate trees},
+  journal = {Theoretical Computer Science},
+  year    = {1990},
+  doi     = {10.1016/0304-3975(90)90147-A},
+  note    = {NEEDS VERIFICATION before citing (recalled from general knowledge, re-check exact volume/pages)}
+}
+
+@article{mcdonell_array_fusion,
+  author  = {McDonell, Trevor L. and others},
+  doi     = {10.1145/2500365.2500595},
+  note    = {NEEDS VERIFICATION: audit did not record the full title/author list/year; concerns array-fusion for embedded array languages (Accelerate)}
+}
+
+@inproceedings{hoefler2015scientific,
+  author    = {Hoefler, Torsten and Belli, Roberto},
+  title     = {Scientific benchmarking of parallel computing systems},
+  booktitle = {Proceedings of SC15: International Conference for High Performance Computing, Networking, Storage and Analysis},
+  year      = {2015},
+  doi       = {10.1145/2807591.2807644}
+}
+
+% ---------------------------------------------------------------------------
+% 5. Missing values and BLQ observations
+% ---------------------------------------------------------------------------
+
+@article{beal2001ways,
+  author  = {Beal, Stuart L.},
+  title   = {Ways to fit a {PK} model with some data below the quantification limit},
+  journal = {Journal of Pharmacokinetics and Pharmacodynamics},
+  year    = {2001},
+  doi     = {10.1023/A:1012299115260},
+  note    = {NEEDS VERIFICATION before citing (recalled from general knowledge, re-check exact title wording)}
+}
+
+@article{ahn2008likelihood,
+  author  = {Ahn, Jae Eun and others},
+  year    = {2008},
+  doi     = {10.1007/s10928-008-9094-4},
+  note    = {NEEDS VERIFICATION: audit did not record the full title/author list; concerns censored-likelihood population PK with BLQ data}
+}
+
+@article{barnett2021methods,
+  author  = {Barnett, Helen Y. and Geys, Helena and Jacobs, Tom and Jaki, Thomas},
+  title   = {Methods for non-compartmental pharmacokinetic analysis with observations below the limit of quantification},
+  journal = {Statistics in Biopharmaceutical Research},
+  year    = {2021},
+  doi     = {10.1080/19466315.2019.1701546}
+}
+
+@manual{pknca_tobit_docs,
+  title        = {{PKNCA}: Introduction and usage (Tobit half-life option)},
+  organization = {PKNCA project},
+  url          = {https://humanpred.github.io/pknca/articles/v01-introduction-and-usage.html}
+}
+
+@article{fang2011estimating,
+  author  = {Fang, Liang and Chen, Chen and Ke, Jie and Lee, Long},
+  title   = {Estimating {AUC} and relative exposure in a pharmacokinetic study with data below quantification limit},
+  year    = {2011},
+  doi     = {10.1080/10543400903572241}
+}
+
+@techreport{ichm13a,
+  author      = {{ICH}},
+  title       = {{ICH M13A}: Bioequivalence for immediate-release solid oral dosage forms},
+  institution = {International Council for Harmonisation / FDA},
+  url         = {https://www.fda.gov/media/165049/download}
+}
+
+@techreport{ichm15,
+  author      = {{ICH}},
+  title       = {{ICH M15}: General principles for model-informed drug development},
+  institution = {International Council for Harmonisation / FDA},
+  url         = {https://www.fda.gov/regulatory-information/search-fda-guidance-documents/m15-general-principles-model-informed-drug-development}
+}
+
+% ---------------------------------------------------------------------------
+% 6. Learned or reconstructed profiles
+% ---------------------------------------------------------------------------
+
+@article{liu2024deepnca,
+  author  = {Liu, G. and others},
+  title   = {{Deep-NCA}: a deep learning methodology for performing noncompartmental analysis of pharmacokinetic data},
+  journal = {CPT: Pharmacometrics \& Systems Pharmacology},
+  year    = {2024},
+  doi     = {10.1002/psp4.13124},
+  note    = {NEEDS VERIFICATION: full author list not recorded in the audit ("et al.")}
+}
+
+@article{yao2003functional,
+  author  = {Yao, Fang and M\"{u}ller, Hans-Georg and Wang, Jane-Ling},
+  year    = {2003},
+  doi     = {10.1111/1541-0420.00078},
+  note    = {NEEDS VERIFICATION: audit did not record the full title; concerns functional principal-component reconstruction of PK profiles}
+}
+
+@article{yao2005functional,
+  author  = {Yao, Fang and M\"{u}ller, Hans-Georg and Wang, Jane-Ling},
+  title   = {Functional data analysis for sparse longitudinal data},
+  journal = {Journal of the American Statistical Association},
+  year    = {2005},
+  doi     = {10.1198/016214504000001745},
+  note    = {NEEDS VERIFICATION before citing (title recalled from general knowledge of the PACE framework, re-check exact wording)}
+}
+
+@article{jullion2009bayesian,
+  author  = {Jullion, Astrid and others},
+  year    = {2009},
+  doi     = {10.1002/pst.336},
+  note    = {NEEDS VERIFICATION: audit did not record the full title/author list; concerns Bayesian adaptive P-splines for PK parameters}
+}
+
+@article{hoffmann2025censored,
+  author  = {Hoffmann, and others},
+  year    = {2025},
+  doi     = {10.1002/sim.70277},
+  note    = {NEEDS VERIFICATION: audit did not record the full title/author list; concerns censored functional Gaussian-process regression}
+}
+
+@article{lu2021neural,
+  author  = {Lu, Jun and others},
+  year    = {2021},
+  journal = {Nature Machine Intelligence},
+  doi     = {10.1038/s42256-021-00357-4},
+  note    = {NEEDS VERIFICATION: audit did not record the full title/author list; concerns neural PK/PD profile prediction}
+}
+
+% ---------------------------------------------------------------------------
+% 7. Differentiable NCA and design optimization
+% ---------------------------------------------------------------------------
+
+@article{dargenio1983optimal,
+  author  = {D'Argenio, David Z. and Katz, Denis},
+  title   = {Optimal sampling times for pharmacokinetic experiments. Application to noncompartmental mean residence time},
+  year    = {1983},
+  doi     = {10.1007/BF01058960}
+}
+
+@article{hughes2019optimizing,
+  author  = {Hughes, James H. and others},
+  title   = {Optimizing sampling times for noncompartmental {AUC} estimation},
+  journal = {Journal of Pharmacy and Pharmacology},
+  year    = {2019},
+  doi     = {10.1111/jphp.13154},
+  note    = {NEEDS VERIFICATION: full author list not recorded in the audit ("et al.")}
+}
+
+% ---------------------------------------------------------------------------
+% 8. Outliers, bioequivalence, and morphometry
+% ---------------------------------------------------------------------------
+
+@article{mentre2008pk,
+  author  = {Mentr\'{e}, France and others},
+  year    = {2008},
+  doi     = {10.1007/s10928-008-9082-8},
+  note    = {NEEDS VERIFICATION: audit did not record the full title/author list; concerns PK anomaly detection via correspondence analysis/Mahalanobis distance}
+}
+
+@article{febrero2008outlier,
+  author  = {Febrero-Bande, Manuel and Galeano, Pedro and Gonz\'{a}lez-Manteiga, Wenceslao},
+  year    = {2008},
+  doi     = {10.1002/env.878},
+  note    = {NEEDS VERIFICATION: audit did not record the full title; concerns functional-data outlier detection}
+}
+
+@techreport{ichm10,
+  author      = {{ICH}},
+  title       = {{ICH M10}: Bioanalytical method validation},
+  institution = {International Council for Harmonisation / EMA},
+  url         = {https://www.ema.europa.eu/en/documents/scientific-guideline/ich-guideline-m10-bioanalytical-method-validation-step-5_en.pdf}
+}
+
+@article{curve_registration_bayesian,
+  doi  = {10.1198/016214507000001139},
+  note = {NEEDS VERIFICATION: audit did not record author names/title; concerns Bayesian hierarchical curve registration}
+}
+
+@article{elastic_sparse_curves,
+  doi  = {10.1111/biom.13706},
+  note = {NEEDS VERIFICATION: audit did not record author names/title; concerns elastic functional-data analysis of sparse irregular curves}
+}
+
+@misc{fisher_rao_geometry,
+  url  = {https://arxiv.org/abs/1607.04550},
+  note = {NEEDS VERIFICATION: audit did not record author names/title; concerns Fisher-Rao geometry for positive functions}
+}
+
+% ---------------------------------------------------------------------------
+% Additional candidate citations, NOT from the prior-art audit -- proposed
+% separately per the issue's request for "additional relevant citations." These
+% are common, well-known references a pharmacokinetics reviewer would likely
+% expect to see; every field here needs the same existence/accuracy review as
+% everything else in this file before use.
+% ---------------------------------------------------------------------------
+
+@book{gabrielsson2016pharmacokinetic,
+  author    = {Gabrielsson, Johan and Weiner, Daniel},
+  title     = {Pharmacokinetic and Pharmacodynamic Data Analysis: Concepts and Applications},
+  publisher = {Swedish Academy of Pharmaceutical Sciences},
+  year      = {2016},
+  note      = {NEEDS VERIFICATION: edition/year not confirmed -- standard reference text for NCA methodology, suggested as a general-methods citation, not sourced from the prior-art audit}
+}
+
+@techreport{fda2018bioanalytical,
+  author      = {{U.S. Food and Drug Administration}},
+  title       = {Bioanalytical Method Validation Guidance for Industry},
+  institution = {FDA Center for Drug Evaluation and Research},
+  year        = {2018},
+  note        = {NEEDS VERIFICATION -- suggested alongside ichm10 as the FDA counterpart guidance; not sourced from the prior-art audit}
+}
