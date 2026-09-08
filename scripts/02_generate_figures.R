@@ -7,7 +7,9 @@
 # strings in manuscript.qmd (sections/03_results.qmd) and inserted by
 # reportifyr::build_report() (scripts/03_render_report.R).
 #
-# Run via: ir run scripts/02_generate_figures.R
+# Run all figures via: ir run scripts/02_generate_figures.R
+# Run only the introductory data schematic via:
+#   Rscript scripts/02_generate_figures.R --data-construct-only
 #
 # Scope, stated plainly: this recreates 5 of the manuscript's 6 figures in
 # ggplot2, using the exact same underlying numbers as the existing
@@ -35,6 +37,120 @@ figures_path <- file.path("OUTPUTS", "figures")
 
 theme_manuscript <- theme_bw(base_size = 11, base_family = "Times New Roman") +
   theme(legend.position = "bottom", legend.title = element_blank())
+
+# -----------------------------------------------------------------------
+# Figure: long-format observations recast as paired [profile, occasion]
+# concentration and actual-time tensors
+# -----------------------------------------------------------------------
+long_records <- data.frame(
+  profile = rep(c("P1", "P2"), each = 4),
+  occasion = rep(c("0", "1", "2", "4"), 2),
+  actual_time = c("0.0", "1.1", "2.0", "4.2", "0.0", "0.9", "2.2", "4.0"),
+  concentration = c("0.0", "4.8", "7.1", "3.9", "0.0", "5.2", "6.8", "3.5")
+)
+
+long_rows <- transform(
+  long_records,
+  x_profile = 0.7,
+  x_occasion = 1.8,
+  x_actual = 2.85,
+  x_concentration = 4.15,
+  y = 8.35 - 0.55 * seq_len(nrow(long_records))
+)
+
+matrix_cells <- function(values, panel, y_origin, fill) {
+  data.frame(
+    panel = panel,
+    profile = rep(c("P1", "P2"), each = 4),
+    occasion = rep(c("0", "1", "2", "4"), 2),
+    value = as.character(values),
+    x = rep(seq(7.25, 10.4, length.out = 4), 2),
+    y = rep(c(y_origin, y_origin - 0.72), each = 4),
+    fill = fill
+  )
+}
+
+tensor_cells <- rbind(
+  matrix_cells(long_records$concentration, "Concentration tensor C", 7.25, "concentration"),
+  matrix_cells(long_records$actual_time, "Actual-time tensor A", 3.75, "actual time")
+)
+
+tensor_headers <- data.frame(
+  occasion = rep(c("0", "1", "2", "4"), 2),
+  x = rep(seq(7.25, 10.4, length.out = 4), 2),
+  y = rep(c(8.0, 4.5), each = 4)
+)
+
+tensor_row_labels <- data.frame(
+  profile = rep(c("P1", "P2"), 2),
+  x = 6.35,
+  y = c(7.25, 6.53, 3.75, 3.03)
+)
+
+g_data_construct <- ggplot() +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = Inf,
+           fill = "white", color = NA) +
+  annotate("rect", xmin = 0.15, xmax = 4.75, ymin = 3.45, ymax = 8.65,
+           fill = "white", color = "grey65", linewidth = 0.35) +
+  annotate("rect", xmin = 0.15, xmax = 4.75, ymin = 8.1, ymax = 8.65,
+           fill = "#355C7D", color = NA) +
+  annotate("text", x = c(0.7, 1.8, 2.85, 4.15), y = 8.38,
+           label = c("Profile", "Nominal", "Actual time", "Concentration"),
+           color = "white", fontface = "bold", size = 3.0) +
+  geom_text(data = long_rows, aes(x = x_profile, y = y, label = profile),
+            family = "Times New Roman", size = 3.4) +
+  geom_text(data = long_rows, aes(x = x_occasion, y = y, label = occasion),
+            family = "Times New Roman", size = 3.4) +
+  geom_text(data = long_rows, aes(x = x_actual, y = y, label = actual_time),
+            family = "Times New Roman", size = 3.4) +
+  geom_text(data = long_rows, aes(x = x_concentration, y = y, label = concentration),
+            family = "Times New Roman", size = 3.4) +
+  annotate("text", x = 2.45, y = 9.15, label = "Long-format observations",
+           fontface = "bold", size = 4.1, family = "Times New Roman") +
+  annotate("segment", x = 4.95, xend = 5.85, y = 6.0, yend = 6.0,
+           linewidth = 0.7, color = "#355C7D",
+           arrow = grid::arrow(length = grid::unit(0.14, "inches"), type = "closed")) +
+  annotate("text", x = 5.4, y = 6.45, label = "reshape by profile\nand occasion",
+           size = 3.2, color = "#355C7D", family = "Times New Roman") +
+  geom_tile(data = tensor_cells, aes(x = x, y = y, fill = fill),
+            width = 0.78, height = 0.62, color = "grey60", linewidth = 0.35) +
+  geom_text(data = tensor_cells, aes(x = x, y = y, label = value),
+            size = 3.5, family = "Times New Roman") +
+  geom_text(data = tensor_headers, aes(x = x, y = y, label = occasion),
+            fontface = "bold", size = 3.3, family = "Times New Roman") +
+  geom_text(data = tensor_row_labels, aes(x = x, y = y, label = profile),
+            fontface = "bold", size = 3.3, family = "Times New Roman") +
+  annotate("text", x = 8.82, y = 9.15, label = "Paired tensors with the same index",
+           fontface = "bold", size = 4.1, family = "Times New Roman") +
+  annotate("text", x = 8.82, y = 8.58, label = "Concentration tensor C",
+           fontface = "bold", size = 3.8, color = "#2E6171", family = "Times New Roman") +
+  annotate("text", x = 8.82, y = 5.08, label = "Actual-time tensor A",
+           fontface = "bold", size = 3.8, color = "#8A6A25", family = "Times New Roman") +
+  annotate("text", x = 8.82, y = 1.92,
+           label = "Rows retain profiles; columns align\nnominal occasions. Each cell in C keeps\nits matching actual time in A.",
+           size = 3.4, family = "Times New Roman") +
+  scale_fill_manual(values = c("concentration" = "#DDEEF3", "actual time" = "#F3EACF")) +
+  coord_cartesian(xlim = c(0, 11.2), ylim = c(1.3, 9.55), expand = FALSE, clip = "off") +
+  theme_void(base_family = "Times New Roman") +
+  theme(legend.position = "none", plot.margin = margin(8, 12, 8, 8))
+
+ggsave_with_metadata(
+  filename = file.path(figures_path, "data-construct.png"),
+  plot = g_data_construct,
+  width = 7.2, height = 5.2, dpi = 300,
+  config_yaml = config_yaml,
+  meta_notes = paste(
+    "Single-dose example showing an equivalent long-format representation",
+    "and paired profile-by-occasion concentration and actual-time tensors.",
+    "Nominal occasions align columns; NCA calculations retain actual times."
+  ),
+  meta_abbrevs = "NCA"
+)
+
+if ("--data-construct-only" %in% commandArgs(trailingOnly = TRUE)) {
+  cat("Wrote", file.path(figures_path, "data-construct.png"), "\n")
+  quit(status = 0)
+}
 
 # -----------------------------------------------------------------------
 # Figure: terminal suffix scaling (T vs execution time, 3 conditions)

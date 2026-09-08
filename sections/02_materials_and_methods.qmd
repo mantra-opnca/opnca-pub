@@ -138,3 +138,13 @@ scope for this pass; the docx target is the one AAPS actually needs.
   [@denney2015pknca] is a correctness comparator only, never the speed
   baseline, and a Rust-vs-R timing comparison is never presented as
   algorithmic evidence.
+
+# Text
+
+
+
+
+
+## AI Use
+
+While the description and concept of the framework was an organic and natural set of hypotheses borne out of experience, the implementation in code and much of the math was driven by large-language models including: Claude Sonnet 5, GPT-5.6-Sol, and Gemini 3.8 Flash (specific versions and efforts varied). Computations were verified by unit tests, cross-validation against trusted tools, and manual review of these tests/validations. The repositories for the opnca Rust engine and R package contain an audit trail of the tool development and all of the testing details. 
