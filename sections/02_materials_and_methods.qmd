@@ -141,9 +141,28 @@ scope for this pass; the docx target is the one AAPS actually needs.
 
 # Text
 
+## Tensor-native opernator non-compartmental analysis
 
+The fundamental premise of \gls{TNO}-\gls{NCA} can be summarized with the expression below. This expression describes the batch computation $\mathcal{F}_\theta$ takes the input tensors, composed of concentration (C), actual time (A), observation-state masks (M), dosing information (D), quantification limits (Q) and maps them to the results (Y) and quality grading (G). 
 
+$$
+\mathcal{F}_\theta: (C, A, M, D, Q) \to (Y, G)
+$$
+While this may read as a statement on computational methodology, simply stating the architecture used by many \gls{NCA} software in existence, it is referring to "tensors" in both the mathematical and informational sense. This treatment of \gls{NCA} facilitates 
 
+### Exposure integration
+
+### Associative Pharmacokinetic Summary Operators (APSO)
+
+### Terminal-phase regression suffix selection
+
+## Application to bioequivalence studies 
+
+(synthetic example)
+
+## Cross-validation
+
+(comparison to PKNCA)
 
 ## AI Use
 
