@@ -1,5 +1,5 @@
 ---
-title: "Tensor-Native Operator Noncompartmental Analysis: Whole-Batch Operator Graphs and Exact Associative Reductions for Pharmacokinetics"
+pagetitle: "Tensor-Native Operator Noncompartmental Analysis: Whole-Batch Computation of Exposure Metrics and Linear-Time Terminal Phase Selection"
 bibliography: references.bib
 csl: csl/aaps-vancouver.csl
 format:
@@ -29,42 +29,19 @@ that recommendation -- trimming to fit is a deliberate follow-up decision left
 open on purpose, not resolved by this restructuring pass.
 -->
 
+::: {custom-style="Title"}
+Tensor-Native Operator Noncompartmental Analysis: Whole-Batch Computation of Exposure Metrics and Linear-Time Terminal Phase Selection
+:::
+
 ## Abstract {.unnumbered}
 
-<!--
-AAPS rule (quoted from the Instructions for Authors, read directly): abstract
-<=250 words, ONE PARAGRAPH, no subheadings/equations/tables/citations/graphics,
-covering in order: Introduction (2-3 sentences), Methods and Materials (2-3
-sentences), Results and Discussion (2-3 sentences), Conclusion (2-3 sentences).
-Templated below AS BULLETS per this pass's "outline, don't draft" instruction --
-before submission these four bullets must be collapsed into one prose paragraph
-with the sub-labels removed.
--->
+<!-- AAPS: <=250 words, one paragraph, no subheadings, equations, tables, citations or graphics; two to three sentences each on Introduction, Methods and Materials, Results and Discussion, Conclusion. -->
 
-- **Introduction (2-3 sentences):** NCA is normally implemented as a procedural
-  per-profile loop; state the tensor-operator reformulation
-  $\mathcal{F}_\theta: (C,A,M,D,Q)\to(Y,G)$ and its central claim (linear- vs.
-  quadratic-work terminal scans) -- source: `sections/01_introduction.qmd`.
-- **Methods and Materials (2-3 sentences):** named tensor axes/mask taxonomy,
-  reverse centered sufficient-statistic scan, APSO associative monoid, and the
-  independently implemented matched Rust reference engine used to separate
-  mathematical reuse from tensor-execution effects -- source:
-  `sections/02_materials_and_methods.qmd`.
-- **Results and Discussion (2-3 sentences):** the headline empirical numbers
-  (terminal-scan scaling, memory-footprint reduction, segment-tree speedup) and
-  the honest caveat about where tensor execution does *not* help -- source:
-  `sections/03_results.qmd` + `sections/04_discussion.qmd`.
-- **Conclusion (2-3 sentences):** what this establishes methodologically and
-  what's explicitly out of scope -- source: `sections/05_conclusion.qmd`.
+Noncompartmental analysis (NCA) is conventionally run as a loop over individual concentration-time profiles, which leaves little room for algorithms that call it repeatedly or that work on a whole-study data object. This work describes Tensor-Native Operator NCA (TNO-NCA), in which concentrations, actual sampling times, and observation-state masks are arranged as tensors and NCA metrics are computed as operators on the whole batch. Exposure integration, terminal-phase selection by reverse scans of regression sufficient statistics, associative summaries of exposure, and the analysis of bioequivalence studies were formulated in this framework and implemented in an open-source tool, opnca. The implementation was timed against an independently written profile-wise implementation, checked against closed-form results, and compared with the open-source tools PKNCA and NonCompart on simulated profiles, fixtures, and the Theoph data set. Terminal-phase selection required linear instead of quadratic work, but the speedup over refitting every suffix was 1.6 at 12 samples per profile, a typical length, and reached 14.9 only at 1,536; tensor execution contributed little and was no faster than profile-wise execution from 768 samples. Conventional metrics agreed with the other tools to within 10⁻¹² (relative), except where conventions differed, and a simulation-to-decision workflow for bioequivalence ran 3.8 to 5.6 times faster as a tensor-resident pipeline. TNO-NCA specializes established methods, and its value is likely to lie in workflows that call NCA repeatedly and in machine learning methods that need it as a target or a loss, uses that remain to be evaluated.
 
 ## Keywords {.unnumbered}
 
-<!-- AAPS rule: no more than 5. Candidates below are drawn from the manuscript's
-     own stated core-contribution vocabulary -- confirm/finalize, don't add
-     more than 5. -->
-
-[TODO: choose <=5 from: noncompartmental analysis; tensor operators; associative
-scan; terminal half-life estimation; pharmacokinetics; batch processing]
+noncompartmental analysis; tensor operators; associative scan; terminal half-life estimation; batch processing
 
 {{< include sections/01_introduction.qmd >}}
 

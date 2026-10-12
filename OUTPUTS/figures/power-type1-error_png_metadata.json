@@ -1,0 +1,87 @@
+{
+  "system_meta": {
+    "platform": "aarch64-apple-darwin23",
+    "software": {
+      "version": "R version 4.6.1 (2026-06-24)",
+      "packages_used": {
+        "ragg.version": "1.5.2",
+        "patchwork.version": "1.3.2",
+        "scales.version": "1.4.0",
+        "jsonlite.version": "2.0.0",
+        "ggplot2.version": "4.0.3",
+        "reportifyr.version": "0.4.0",
+        "gtable.version": "0.3.6",
+        "dplyr.version": "1.2.1",
+        "compiler.version": "4.6.1",
+        "stats.version": "4.6.1",
+        "pyro.version": "0.1.1",
+        "tidyselect.version": "1.2.1",
+        "credentials.version": "2.0.3",
+        "systemfonts.version": "1.3.2",
+        "textshaping.version": "1.0.5",
+        "yaml.version": "2.3.12",
+        "base.version": "4.6.1",
+        "R6.version": "2.6.1",
+        "labeling.version": "0.4.3",
+        "generics.version": "0.1.4",
+        "datasets.version": "4.6.1",
+        "methods.version": "4.6.1",
+        "this.path.version": "2.8.0",
+        "tibble.version": "3.3.1",
+        "openssl.version": "2.4.2",
+        "pillar.version": "1.11.1",
+        "RColorBrewer.version": "1.1.3",
+        "rlang.version": "1.3.0",
+        "fs.version": "2.1.0",
+        "utils.version": "4.6.1",
+        "sys.version": "3.4.3",
+        "S7.version": "0.2.2",
+        "cli.version": "3.6.6",
+        "withr.version": "3.0.3",
+        "magrittr.version": "2.0.5",
+        "digest.version": "0.6.39",
+        "grid.version": "4.6.1",
+        "processx.version": "3.9.0",
+        "graphics.version": "4.6.1",
+        "askpass.version": "1.2.1",
+        "gert.version": "2.4.0",
+        "lifecycle.version": "1.0.5",
+        "vctrs.version": "0.7.3",
+        "glue.version": "1.8.1",
+        "farver.version": "2.1.2",
+        "log4r.version": "0.5.0",
+        "grDevices.version": "4.6.1",
+        "tools.version": "4.6.1",
+        "pkgconfig.version": "2.0.3"
+      }
+    }
+  },
+  "source_meta": {
+    "type": "script",
+    "creation_author": "John Prybylski <jprybylski@gmail.com>",
+    "latest_author": "John Prybylski <jprybylski@gmail.com>",
+    "path": "scripts/02_generate_figures.R",
+    "creation_time": "2026-09-05 17:11:27",
+    "latest_time": "2026-09-08 12:34:19"
+  },
+  "object_meta": {
+    "author": "John Prybylski <jprybylski@gmail.com>",
+    "path": "OUTPUTS/figures/power-type1-error.png",
+    "creation_time": "2026-10-12 15:07:52",
+    "file_type": "png",
+    "meta_type": "NA",
+    "hash": "cb96ea29a923cf9e3f95f66828b7b52bed1b7e42e78e3b442dc00780130d9740",
+    "table1": false,
+    "footnotes": {
+      "equations": [],
+      "notes": [
+        "a, b: empirical power at a true GMR of 1.05 (line at 0.80); c, d: empirical Type 1 error at a true GMR of 1.25 (line at the nominal 0.05, Monte Carlo band of +/-1.96 SE for 500 trials shaded). Left: clean data; right: contaminated data. 2x2 crossover, intra-subject CV 20%, inter-subject CV 30%; 500 trials per size, except 100 for the wild bootstrap-t (200 resamples). TOST: two one-sided tests on AUClast (joint: AUClast and Cmax); outlier-screened: observations flagged by point-level screening excluded before the TOST; contamination: each post-dose concentration multiplied by 2.5 with probability 5%."
+      ],
+      "abbreviations": [
+        "TOST",
+        "GMR"
+      ]
+    }
+  },
+  "addl_meta": []
+}

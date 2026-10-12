@@ -1,74 +1,17 @@
 # Discussion {#sec-discussion}
 
 <!--
-Source: chapters/06_limitations_and_discussion.qmd's limitations content only
-(its closing conclusion paragraph moves to sections/05_conclusion.qmd, kept
-separate per AAPS's "Conclusion" being its own brief paragraph, and per AAPS
-discouraging combined Results-and-Discussion). Interpretation/limitations
-only here -- no new tables/figures, referencing Results via a crossref
-shortcode where a specific figure/table is being interpreted (see
-sections/03_results.qmd for live usage -- not repeated here as literal
-shortcode syntax, since Quarto's shortcode processor parses it even inside an
-HTML comment, confirmed the hard way on an earlier render of this project).
+Prose draft. The earlier outline (limitations, precision, estimand transparency,
+scope and prior-art framing) is in git history. Not subsectioned, per AAPS and
+the author's preference.
 -->
 
-### Where tensor batching does not help
+The present work reformulates conventional \gls{NCA} as a whole-batch computation over masked tensors of concentration and actual time, and shows that the usual metrics, a linear-work selection of the terminal phase, and an associative summary of exposure can be written in that form. None of the underlying machinery is new. Array programming [@harris2020array], scans and associative reductions [@blelloch1990prefix; @gibbons1996third], and online moment statistics [@chan1983algorithms; @pebay2008formulas] are established, so the contribution is a specialization of them to pharmacokinetics, with the policies for below-quantification, missing, and irregular-time data kept explicit. No earlier whole-batch formulation of \gls{NCA} was found in an informal search of the literature and of the tools cited above, and priority is not claimed.
 
-- Small batch sizes ($N\le8$): tensor initialization, contiguous buffer
-  allocation, and reduction masking incur constant-factor overhead exceeding
-  simple scalar-variable computation. Tensor batching is advantageous once
-  $N\ge32$ (amortizes setup), $T\ge12$ (suffix scans pay off), and $K\ge4$
-  query intervals (cumulative exposure reuse pays off).
-- Interpret this directly against the reference-engine comparison in
-  @sec-methods-reference-engine and the scaling results in
-  @sec-results-terminal-scaling: state plainly that $S_{\text{tensor
-  incremental}}\le1$ regimes exist and are not hidden.
+The performance results warrant the same modesty. Most of the saving in terminal selection came from reusing nested sums, which a profile-wise program can do equally well, whereas the contribution of tensor execution was modest (1.40 at 12 samples) and fell below 1 at 768 samples or more. The fused exposure kernel was about as fast as a profile-wise loop, and an eager tensor implementation was two to three times as slow, so tensor execution is not an advantage in itself; the exception was a blocked memory layout of the exposure kernel, which took about 0.4 of the profile-major time but requires the batch to be held in that layout. The largest differences were found at lengths of hundreds of samples, far beyond the dozen or so of a typical profile, and were of the order of microseconds to milliseconds. \gls{NCA} on a single study is rarely a computational bottleneck in either form.
 
-### Precision and floating-point semantics
+Several limitations bound the results. The metrics are observed-only estimands. Censored-likelihood and imputation estimates are a different estimand, were not part of the comparisons, and should be reported separately from them [@barnett2021methods; @fang2011estimating]. Analyst-chosen terminal windows and multi-dose profiles that need to be divided into intervals are not covered. Profiles are padded to a common length, which wastes memory when sampling schedules differ greatly, and the concentration at time zero after an intravenous bolus must be supplied, since back-extrapolation is not implemented: for the six Indometh profiles of R, $\mathrm{AUC}_{\mathrm{last}}$ was 18% to 31% lower than from NonCompart, which extrapolates it. Associativity of the summaries holds in exact arithmetic, whereas floating-point sums regrouped differently can differ in the last bits [@higham1993accuracy; @demmel2015parallel], and only double precision on a CPU was used. Validation relied on closed-form results, on \gls{PKNCA} and NonCompart, open-source codifications of conventions and not gold standards, and on a reference implementation written by the same group, the code was developed with the assistance of large-language models, and all timings came from one machine, so replication on other data, platforms, and hardware would strengthen it. The operating characteristics came from one design and one set of variability assumptions.
 
-- Regulated bioequivalence decisions require IEEE-754 `f64`; many consumer
-  GPU/web accelerators throttle `f64` throughput heavily relative to `f32`.
-  `f32` may suffice for neural-network training contexts but risks
-  catastrophic cancellation in $1/\lambda_z$ terminal-slope ratios and
-  small-$q$ log-trapezoids.
-- State per this project's own standing constraint: CPU `f64` (the `ndarray`
-  backend) remains the only assumed-correct production target; no claim of
-  universal GPU/accelerator double-precision viability.
-- Distinguish algebraic associativity of the APSO monoid (@sec-methods-apso)
-  from bitwise-reproducible floating-point summation -- cite
-  [@higham1993accuracy; @demmel2015parallel] per the prior-art audit's
-  recommendation that this distinction be made explicit rather than implying
-  "exact" floating-point equality.
+The more durable value may lie in what a batch formulation allows around \gls{NCA}, more than in \gls{NCA} itself. Algorithms that call \gls{NCA} repeatedly, such as resampling schemes for missing measurements, optimal sampling design [@hughes2019optimizing], and searches for the power of a bioequivalence study, can be written against a whole-study tensor, so that the simulation, the exposure calculation, and the decision rule share one data object. The tensor-resident workflow was 3.8 to 5.6 times faster than the profile-wise loop, and analytical derivatives of the design objective were 7.0 times faster than finite differences, though each is from one workflow. Associative summaries add another form of operationalization, since a corrected observation or a new sample updates exposure at logarithmic or constant cost, which suits studies monitored during enrollment and sensitivity analyses that remove one observation at a time. The same graph also yields the derivative of a metric with respect to a concentration, as in the sample-influence output of the worked trial.
 
-### Estimand transparency and model-assisted estimates
-
-- Model-assisted techniques (censored-likelihood regression, multiple
-  imputation) must never be blended silently into conventional observed-only
-  outputs -- restate as a discussion-level principle, not just an
-  implementation detail.
-- Assay censoring: censored lognormal MLE reduces slope bias under severe BLQ
-  proportions but post-selection Wald CIs suffer from severe undercoverage
-  under candidate-selection conditioning -- cite the direct NCA-BLQ
-  comparators [@barnett2021methods; @fang2011estimating] and the
-  population-PK censored-likelihood foundations
-  [@beal2001ways; @ahn2008likelihood] the audit identifies as strong prior
-  art here.
-- Multiple imputation: reflects between-imputation variance under declared
-  MAR/MNAR assumptions, does not recover missing observations without
-  structural identifying assumptions.
-
-### Scope and prior-art framing
-
-- Per `prior-art/opnca_prior_art_audit_2026-08-28.md`'s executive conclusion,
-  explicitly frame the contribution as **synthesis and pharmacokinetic
-  specialization of established mathematical/CS machinery** -- an
-  order-sensitive NCA summary algebra, a linear-work reverse-scan
-  factorization of established terminal-slope selection, and an unusually
-  rigorous matched-reference-engine validation discipline -- rather than
-  "NCA becomes parallel," "the first tensor NCA," or "NCA without loops"
-  (compiled kernels necessarily iterate; prefer "without host-language
-  per-profile dispatch").
-- State the audit's own search-boundary caveat: a broad scoping audit, not a
-  PRISMA systematic review or database/patent search -- recommend a
-  librarian-assisted search before submission if a stronger novelty claim is
-  needed.
+A tensor representation with explicit masks and actual times may also serve as a common data object for machine learning around \gls{NCA}. Deep learning methods have been proposed to predict \gls{NCA} results [@liu2024deepnca], and surrogate or reconstruction models of concentration-time profiles need conventional \gls{NCA} both to generate training targets and to judge predictions. When that calculation is a tensor program, targets for thousands of simulated profiles can be generated without a per-profile loop, losses defined on metrics, such as an error in $\mathrm{AUC}$ or $C_{\max}$, can be evaluated on a batch of predictions, and the quality flags of each estimate can travel with it so that model-assisted values are not mistaken for observed-only ones. These uses were not evaluated here. Whether accelerator or automatic-differentiation backends improve on the CPU implementation, and whether single precision suffices for ratios involving $\lambda_z$, would need to be shown by measurement, given that tensor execution was not itself faster here.

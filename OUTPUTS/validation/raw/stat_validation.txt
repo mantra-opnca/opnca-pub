@@ -1,0 +1,34 @@
+   Compiling opnca-likelihood v0.1.4 (/Users/jprybylski/opnca/crates/opnca-likelihood)
+   Compiling opnca-reference-engine v0.1.4 (/Users/jprybylski/opnca/crates/opnca-reference-engine)
+   Compiling opnca-metric-graph v0.1.4 (/Users/jprybylski/opnca/crates/opnca-metric-graph)
+   Compiling opnca-validation v0.1.4 (/Users/jprybylski/opnca/crates/opnca-validation)
+    Finished `release` profile [optimized] target(s) in 2.64s
+     Running `target/release/examples/run_statistical_validation`
+=== Running TNO-NCA Statistical Simulation Grid ===
+Simulation grid completed across N = [8, 12, 16, 20, 24, 32, 48, 64]
+Clean TOST Power: [0.292, 0.548, 0.752, 0.856, 0.888, 0.948, 0.994, 1.0]
+Clean Joint Power: [0.248, 0.506, 0.722, 0.832, 0.862, 0.932, 0.992, 1.0]
+Clean Bootstrap Power: [0.22, 0.58, 0.73, 0.88, 0.9, 0.95, 0.98, 1.0]
+Contaminated Naive Power: [0.198, 0.368, 0.648, 0.732, 0.826, 0.91, 0.978, 0.992]
+Contaminated Robust Power: [0.274, 0.48, 0.714, 0.782, 0.842, 0.896, 0.866, 0.83]
+Type 1 Error at 1.25 (Clean TOST): [0.032, 0.056, 0.046, 0.046, 0.046, 0.038, 0.042, 0.046]
+Type 1 Error at 1.25 (Clean Joint): [0.026, 0.048, 0.038, 0.036, 0.038, 0.028, 0.038, 0.042]
+Type 1 Error at 1.25 (Clean Bootstrap): [0.03, 0.11, 0.05, 0.06, 0.03, 0.04, 0.05, 0.05]
+Type 1 Error at 1.25 (Contam Naive): [0.036, 0.036, 0.064, 0.056, 0.052, 0.062, 0.044, 0.034]
+Type 1 Error at 1.25 (Contam Robust): [0.074, 0.082, 0.092, 0.094, 0.088, 0.144, 0.152, 0.13]
+Type 1 Error at 1.28 (Clean TOST): [0.03, 0.024, 0.026, 0.034, 0.014, 0.028, 0.006, 0.01]
+
+=== Generating Outlier Comparison Dataset ===
+Outlier dataset generated: 24 profiles, 4 true anomalous events
+Detected - Conv Point: 2, Conv Metric: 1, Tensor Point: 18, Tensor Trajectory: 4
+=== Generating Decision Concordance Report ===
+Concordance evaluated over 500 trials at N=24
+  Tensor TOST (Exact LME) vs Joint Bivariate TOST: Concordance = 60.6%, Cohen's Kappa = 0.252
+  Tensor TOST (Exact LME) vs Wild Bootstrap TOST: Concordance = 97.6%, Cohen's Kappa = 0.904
+  Tensor TOST (Exact LME) vs Robust Bounded-Influence BE: Concordance = 80.2%, Cohen's Kappa = 0.351
+  Joint Bivariate TOST vs Wild Bootstrap TOST: Concordance = 60.2%, Cohen's Kappa = 0.244
+  Joint Bivariate TOST vs Robust Bounded-Influence BE: Concordance = 52.8%, Cohen's Kappa = 0.094
+  Wild Bootstrap TOST vs Robust Bounded-Influence BE: Concordance = 80.2%, Cohen's Kappa = 0.355
+
+Wrote all validation artifacts to validation/statistical
+cargo run --release --example run_statistical_validation -p opnca-validation  1.53s user 0.07s system 36% cpu 4.408 total

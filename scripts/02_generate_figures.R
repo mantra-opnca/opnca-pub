@@ -29,14 +29,49 @@ library(reportifyr)
 library(ggplot2)
 library(jsonlite)
 library(scales)
+library(patchwork)
+library(ragg)
 
 stopifnot(basename(getwd()) == "publication")
 
 config_yaml <- file.path("report", "config.yaml")
 figures_path <- file.path("OUTPUTS", "figures")
 
-theme_manuscript <- theme_bw(base_size = 11, base_family = "Times New Roman") +
-  theme(legend.position = "bottom", legend.title = element_blank())
+# ---- Design parameters shared by every figure ------------------------------
+# Typeface and theme: ggplot2 defaults (default sans, theme_bw) with the legend
+# at the bottom, so the figures read as ordinary analysis output.
+fig_family <- ""
+
+# Colour: three Okabe-Ito hues (blue, vermillion, bluish green) plus
+# reddish purple, validated for colour-vision deficiency and contrast against
+# a white surface (dataviz validate_palette.js: the three-hue core passes every
+# check; reddish purple passes with a contrast warning, so lines also differ
+# in a legend entry rather than by colour alone). Neutral inks carry
+# reference marks.
+pal <- c(blue = "#0072B2", vermillion = "#D55E00", green = "#009E73",
+         purple = "#CC79A7", ink = "#222222", mid = "#6B6B6B", faint = "#BDBDBD")
+
+theme_ms <- function(base_size = 9) {
+  theme_bw(base_size = base_size) +
+    theme(legend.position = "bottom", legend.title = element_blank(),
+          plot.tag = element_text(face = "bold"))
+}
+
+# Common y limits (log scale) for panels that share a y axis.
+shared_ylim <- function(...) {
+  y <- unlist(lapply(list(...), function(d) c(d$ratio, d$lo, d$hi)))
+  r <- range(log10(y))
+  10^(r + c(-1, 1) * 0.04 * diff(r))
+}
+
+# Save at page width with a font-aware device.
+save_fig <- function(file, plot, height, notes, abbrevs = NULL) {
+  ggsave_with_metadata(
+    filename = file.path(figures_path, file), plot = plot,
+    width = 6.5, height = height, dpi = 300, device = ragg::agg_png,
+    config_yaml = config_yaml, meta_notes = notes, meta_abbrevs = abbrevs
+  )
+}
 
 # -----------------------------------------------------------------------
 # Figure: long-format observations recast as paired [profile, occasion]
@@ -98,46 +133,46 @@ g_data_construct <- ggplot() +
            label = c("Profile", "Nominal", "Actual time", "Concentration"),
            color = "white", fontface = "bold", size = 3.0) +
   geom_text(data = long_rows, aes(x = x_profile, y = y, label = profile),
-            family = "Times New Roman", size = 3.4) +
+            family = fig_family, size = 3.4) +
   geom_text(data = long_rows, aes(x = x_occasion, y = y, label = occasion),
-            family = "Times New Roman", size = 3.4) +
+            family = fig_family, size = 3.4) +
   geom_text(data = long_rows, aes(x = x_actual, y = y, label = actual_time),
-            family = "Times New Roman", size = 3.4) +
+            family = fig_family, size = 3.4) +
   geom_text(data = long_rows, aes(x = x_concentration, y = y, label = concentration),
-            family = "Times New Roman", size = 3.4) +
+            family = fig_family, size = 3.4) +
   annotate("text", x = 2.45, y = 9.15, label = "Long-format observations",
-           fontface = "bold", size = 4.1, family = "Times New Roman") +
+           fontface = "bold", size = 4.1, family = fig_family) +
   annotate("segment", x = 4.95, xend = 5.85, y = 6.0, yend = 6.0,
            linewidth = 0.7, color = "#355C7D",
            arrow = grid::arrow(length = grid::unit(0.14, "inches"), type = "closed")) +
   annotate("text", x = 5.4, y = 6.45, label = "reshape by profile\nand occasion",
-           size = 3.2, color = "#355C7D", family = "Times New Roman") +
+           size = 3.2, color = "#355C7D", family = fig_family) +
   geom_tile(data = tensor_cells, aes(x = x, y = y, fill = fill),
             width = 0.78, height = 0.62, color = "grey60", linewidth = 0.35) +
   geom_text(data = tensor_cells, aes(x = x, y = y, label = value),
-            size = 3.5, family = "Times New Roman") +
+            size = 3.5, family = fig_family) +
   geom_text(data = tensor_headers, aes(x = x, y = y, label = occasion),
-            fontface = "bold", size = 3.3, family = "Times New Roman") +
+            fontface = "bold", size = 3.3, family = fig_family) +
   geom_text(data = tensor_row_labels, aes(x = x, y = y, label = profile),
-            fontface = "bold", size = 3.3, family = "Times New Roman") +
+            fontface = "bold", size = 3.3, family = fig_family) +
   annotate("text", x = 8.82, y = 9.15, label = "Paired tensors with the same index",
-           fontface = "bold", size = 4.1, family = "Times New Roman") +
+           fontface = "bold", size = 4.1, family = fig_family) +
   annotate("text", x = 8.82, y = 8.58, label = "Concentration tensor C",
-           fontface = "bold", size = 3.8, color = "#2E6171", family = "Times New Roman") +
+           fontface = "bold", size = 3.8, color = "#2E6171", family = fig_family) +
   annotate("text", x = 8.82, y = 5.08, label = "Actual-time tensor A",
-           fontface = "bold", size = 3.8, color = "#8A6A25", family = "Times New Roman") +
+           fontface = "bold", size = 3.8, color = "#8A6A25", family = fig_family) +
   annotate("text", x = 8.82, y = 1.92,
            label = "Rows retain profiles; columns align\nnominal occasions. Each cell in C keeps\nits matching actual time in A.",
-           size = 3.4, family = "Times New Roman") +
+           size = 3.4, family = fig_family) +
   scale_fill_manual(values = c("concentration" = "#DDEEF3", "actual time" = "#F3EACF")) +
   coord_cartesian(xlim = c(0, 11.2), ylim = c(1.3, 9.55), expand = FALSE, clip = "off") +
-  theme_void(base_family = "Times New Roman") +
+  theme_void(base_family = fig_family) +
   theme(legend.position = "none", plot.margin = margin(8, 12, 8, 8))
 
 ggsave_with_metadata(
   filename = file.path(figures_path, "data-construct.png"),
   plot = g_data_construct,
-  width = 7.2, height = 5.2, dpi = 300,
+  width = 7.2, height = 5.2, dpi = 300, device = ragg::agg_png,
   config_yaml = config_yaml,
   meta_notes = paste(
     "Single-dose example showing an equivalent long-format representation",
@@ -153,244 +188,352 @@ if ("--data-construct-only" %in% commandArgs(trailingOnly = TRUE)) {
 }
 
 # -----------------------------------------------------------------------
-# Figure: terminal suffix scaling (T vs execution time, 3 conditions)
+# Measured data for all of the figures below: OUTPUTS/validation/ (see
+# scripts/results_data.R and OUTPUTS/validation/README.md).
 # -----------------------------------------------------------------------
-terminal_df <- data.frame(
-  T = rep(c(12, 24, 48, 96), 3),
-  Condition = rep(
-    c("reference:refit (O(T^2) naive)", "reference:rolling (O(T) rolling)", "tensor:staged (O(T) whole-batch)"),
-    each = 4
-  ),
-  ms = c(
-    0.052, 0.161, 0.524, 1.882,
-    0.038, 0.076, 0.149, 0.298,
-    0.041, 0.071, 0.134, 0.262
+source("scripts/results_data.R")
+
+# Time of a series relative to a baseline measured at the same size. The
+# interval is the conservative ratio of the two Criterion confidence
+# intervals (lower bound over the baseline's upper bound, and vice versa).
+rel_series <- function(h, g, cond, base, sizes, label) {
+  do.call(rbind, lapply(sizes, function(s) {
+    x <- bmx(h, g, cond, s); b <- bmx(h, g, base, s)
+    data.frame(size = s, series = label, ratio = x[["mean"]] / b[["mean"]],
+               lo = x[["low"]] / b[["high"]], hi = x[["high"]] / b[["low"]])
+  }))
+}
+
+# One panel of a sweep on log axes: points and lines per series, intervals as
+# thin bars, an optional reference line, and a legend shared with its row.
+sweep_panel <- function(d, values, linetypes, xbreaks, ybreaks, xlab, ylab, title,
+                        ylim, ref = NULL, tag = NULL) {
+  d$series <- factor(d$series, levels = names(values))
+  ggplot(d, aes(size, ratio, colour = series, linetype = series, group = series)) +
+    (if (!is.null(ref)) geom_hline(yintercept = ref, colour = pal[["ink"]], linewidth = 0.5)) +
+    geom_linerange(aes(ymin = lo, ymax = hi), linetype = "solid", linewidth = 0.35,
+                   show.legend = FALSE) +
+    geom_line(linewidth = 0.6) +
+    geom_point(size = 1.5) +
+    scale_colour_manual(values = values) +
+    scale_linetype_manual(values = linetypes) +
+    scale_x_log10(breaks = xbreaks) +
+    scale_y_log10(breaks = ybreaks, limits = ylim, labels = label_number(drop0trailing = TRUE)) +
+    labs(x = xlab, y = ylab, title = title, tag = tag) +
+    theme_ms() +
+    theme(plot.title = element_text(size = rel(1)))
+}
+
+# A row of two panels sharing one legend.
+row2 <- function(left, right) (left | right) + plot_layout(guides = "collect") &
+  theme(legend.position = "bottom")
+
+# -----------------------------------------------------------------------
+# Figure: exposure kernel -- implementations and memory layouts
+# Two sweeps (profile count at 24 samples, samples per profile at 128
+# profiles) for two comparisons: the implementations relative to the
+# profile-wise reference, and the layouts relative to the profile-major kernel.
+# -----------------------------------------------------------------------
+n_vals <- c(8, 32, 128, 512, 2048)
+t_vals <- c(12, 24, 48, 96)
+
+impl <- function(sizes, grp) rbind(
+  rel_series("auc", grp, "tensor:fused", "reference", sizes, "Fused kernel"),
+  rel_series("auc", grp, "tensor:eager", "reference", sizes, "Eager tensor")
+)
+lay <- function(sizes, grp) {
+  b <- "profile_major:kernel_only"
+  rbind(
+    rel_series("layout_simd", grp, "blocked_aosoa:kernel_only", b, sizes, "Blocked"),
+    rel_series("layout_simd", grp, "blocked_aosoa:with_conversion", b, sizes, "Blocked, with conversion"),
+    rel_series("layout_simd", grp, "time_major:kernel_only", b, sizes, "Time-major"),
+    rel_series("layout_simd", grp, "time_major:with_conversion", b, sizes, "Time-major, with conversion")
+  )
+}
+impl_cols <- c("Fused kernel" = pal[["blue"]], "Eager tensor" = pal[["vermillion"]])
+impl_lt <- c("Fused kernel" = "solid", "Eager tensor" = "solid")
+lay_cols <- c("Blocked" = pal[["blue"]], "Blocked, with conversion" = pal[["blue"]],
+              "Time-major" = pal[["vermillion"]], "Time-major, with conversion" = pal[["vermillion"]])
+lay_lt <- c("Blocked" = "solid", "Blocked, with conversion" = "dashed",
+            "Time-major" = "solid", "Time-major, with conversion" = "dashed")
+
+da <- impl(n_vals, "exposure_metrics"); db <- impl(t_vals, "exposure_metrics_by_time")
+dc <- lay(n_vals, "layout_by_profiles_t24"); dd <- lay(t_vals, "layout_by_time_n128")
+yl_top <- shared_ylim(da, db); yl_bot <- shared_ylim(dc, dd)
+yb_top <- c(1, 1.5, 2, 3); yb_bot <- c(0.4, 0.5, 0.7, 1, 1.5)
+pa <- sweep_panel(da, impl_cols, impl_lt, n_vals, yb_top, "Profiles (N)", "Time relative to reference",
+                  "24 samples per profile", yl_top, ref = 1, tag = "a")
+pb <- sweep_panel(db, impl_cols, impl_lt, t_vals, yb_top, "Samples per profile (T)", NULL,
+                  "128 profiles", yl_top, ref = 1, tag = "b")
+pc <- sweep_panel(dc, lay_cols, lay_lt, n_vals, yb_bot, "Profiles (N)", "Time relative to profile-major",
+                  "24 samples per profile", yl_bot, ref = 1, tag = "c")
+pd <- sweep_panel(dd, lay_cols, lay_lt, t_vals, yb_bot, "Samples per profile (T)", NULL,
+                  "128 profiles", yl_bot, ref = 1, tag = "d")
+
+g_exposure <- row2(pa, pb) / row2(pc, pd)
+
+save_fig(
+  "exposure-kernel.png", g_exposure, height = 6.6,
+  notes = paste(
+    "Top: eager tensor and fused exposure implementations relative to the",
+    "profile-wise reference. Bottom: blocked [N/8,T,8] and time-major [T,N]",
+    "layouts relative to the profile-major [N,T] kernel, dashed when the",
+    "conversion from profile-major is included. Log axes; bars are the",
+    "conservative ratio of the Criterion confidence intervals. Single thread,",
+    "f64; data in OUTPUTS/validation/benchmark-measurements.csv."
   )
 )
-terminal_df$Condition <- factor(terminal_df$Condition, levels = unique(terminal_df$Condition))
 
-g_terminal <- ggplot(terminal_df, aes(x = T, y = ms, color = Condition, shape = Condition)) +
-  geom_line() +
-  geom_point(size = 2) +
-  scale_x_continuous(breaks = c(12, 24, 48, 96)) +
-  labs(
-    x = "Sampling Points per Profile (T)",
-    y = "Execution Time (ms) [N=64 profiles]",
-    title = "Terminal Suffix Regression Scaling: O(T²) vs O(T)"
-  ) +
-  theme_manuscript
+# -----------------------------------------------------------------------
+# Figure: terminal suffix selection -- cost per sample, and its decomposition
+# Sweeps: 64 profiles with 12 to 1,536 samples, and 24 samples with 8 to
+# 8,192 profiles; four conditions (harness terminal_sweep).
+# -----------------------------------------------------------------------
+tt_vals <- c(12, 24, 48, 96, 192, 384, 768, 1536)
+tn_vals <- c(8, 32, 128, 512, 2048, 8192)
+cond_lab <- c("reference:refit" = "Reference, refit", "reference:rolling" = "Reference, rolling",
+              "tensor:eager" = "Tensor, eager", "tensor:staged" = "Tensor, staged")
+cost_cols <- c("Reference, refit" = pal[["vermillion"]], "Reference, rolling" = pal[["vermillion"]],
+               "Tensor, eager" = pal[["blue"]], "Tensor, staged" = pal[["blue"]])
+cost_lt <- c("Reference, refit" = "dashed", "Reference, rolling" = "solid",
+             "Tensor, eager" = "dashed", "Tensor, staged" = "solid")
+cost_series <- function(grp, sizes, n_profiles, n_samples) {
+  do.call(rbind, lapply(names(cond_lab), function(k) do.call(rbind, lapply(sizes, function(s) {
+    x <- bmx("terminal_sweep", grp, k, s)
+    per <- 1000 / ((if (is.null(n_profiles)) s else n_profiles) * (if (is.null(n_samples)) s else n_samples))
+    data.frame(size = s, series = cond_lab[[k]], ratio = x[["mean"]] * per,
+               lo = x[["low"]] * per, hi = x[["high"]] * per)
+  }))))
+}
+ratio3 <- function(grp, sizes) rbind(
+  rel_series("terminal_sweep", grp, "reference:refit", "reference:rolling", sizes, "S_math (refit / rolling)"),
+  rel_series("terminal_sweep", grp, "reference:rolling", "tensor:staged", sizes, "S_execution (rolling / staged)"),
+  rel_series("terminal_sweep", grp, "reference:refit", "tensor:staged", sizes, "S_combined (refit / staged)")
+)
+rat_cols <- c("S_math (refit / rolling)" = pal[["vermillion"]], "S_execution (rolling / staged)" = pal[["blue"]],
+              "S_combined (refit / staged)" = pal[["ink"]])
+rat_lt <- c("S_math (refit / rolling)" = "solid", "S_execution (rolling / staged)" = "solid",
+            "S_combined (refit / staged)" = "solid")
 
-ggsave_with_metadata(
-  filename = file.path(figures_path, "terminal-scaling.png"),
-  plot = g_terminal,
-  width = 6.5, height = 4.5, dpi = 300,
-  config_yaml = config_yaml,
-  meta_notes = paste(
-    "reference:refit scaled ~36.2x over the 8-fold T increase (matching",
-    "theoretical O(T^2), 8^2=64); reference:rolling and tensor:staged",
-    "scaled ~7.8x and ~6.4x respectively, confirming linear O(T)."
+d_ta <- cost_series("terminal_by_time", tt_vals, 64, NULL)
+d_tb <- cost_series("terminal_by_profiles_t24", tn_vals, NULL, 24)
+d_tc <- ratio3("terminal_by_time", tt_vals)
+d_td <- ratio3("terminal_by_profiles_t24", tn_vals)
+yl_t1 <- shared_ylim(d_ta, d_tb); yl_t2 <- shared_ylim(d_tc, d_td)
+yb_t1 <- c(40, 80, 160, 320, 640); yb_t2 <- c(1, 2, 5, 10, 20)
+ta <- sweep_panel(d_ta, cost_cols, cost_lt, tt_vals, yb_t1, "Samples per profile (T)", "Time per profile-sample (ns)",
+                  "64 profiles", yl_t1, tag = "a")
+tb <- sweep_panel(d_tb, cost_cols, cost_lt, tn_vals, yb_t1, "Profiles (N)", NULL,
+                  "24 samples per profile", yl_t1, tag = "b")
+tc <- sweep_panel(d_tc, rat_cols, rat_lt, tt_vals, yb_t2, "Samples per profile (T)", "Time ratio",
+                  "64 profiles", yl_t2, ref = 1, tag = "c")
+td <- sweep_panel(d_td, rat_cols, rat_lt, tn_vals, yb_t2, "Profiles (N)", NULL,
+                  "24 samples per profile", yl_t2, ref = 1, tag = "d")
+
+g_terminal <- row2(ta, tb) / row2(tc, td)
+
+save_fig(
+  "terminal-selection.png", g_terminal, height = 6.6,
+  notes = paste(
+    "Top: time per profile-sample for terminal suffix selection under four",
+    "conditions (dashed: refit every suffix and eager candidate frontier;",
+    "solid: rolling statistics and staged selection). Bottom: the ratios",
+    "S_math = refit/rolling, S_execution = rolling/staged and",
+    "S_combined = refit/staged. Log axes; bars are the Criterion confidence",
+    "intervals. Single thread, f64; harness terminal_sweep."
   )
 )
 
 # -----------------------------------------------------------------------
-# Figure: memory layout and vectorization (N vs execution time, 4 series)
+# Figure: bioequivalence operating characteristics (patchwork of two panels)
+# Source: OUTPUTS/validation/power_type1_validation.json (500 trials per size)
 # -----------------------------------------------------------------------
-memory_df <- data.frame(
-  N = rep(c(8, 32, 128, 512, 2048), 4),
-  Layout = rep(
-    c("Profile-Major", "Time-Major", "Blocked AoSoA", "Time-Major (With Conversion)"),
-    each = 5
-  ),
-  ms = c(
-    0.041, 0.145, 0.582, 2.310, 9.240,
-    0.048, 0.138, 0.512, 1.980, 7.820,
-    0.039, 0.135, 0.495, 1.910, 7.540,
-    0.062, 0.198, 0.742, 2.890, 11.450
-  )
-)
-memory_df$Layout <- factor(memory_df$Layout, levels = unique(memory_df$Layout))
-
-g_memory <- ggplot(memory_df, aes(x = N, y = ms, color = Layout, shape = Layout)) +
-  geom_line() +
-  geom_point(size = 2) +
-  scale_x_log10(breaks = c(8, 32, 128, 512, 2048)) +
-  scale_y_log10() +
-  labs(
-    x = "Profiles (N), log scale",
-    y = "Execution Time (ms), log scale [T=24]",
-    title = "Memory Layout and Vectorization Analysis"
-  ) +
-  theme_manuscript
-
-ggsave_with_metadata(
-  filename = file.path(figures_path, "memory-layout.png"),
-  plot = g_memory,
-  width = 6.5, height = 4.5, dpi = 300,
-  config_yaml = config_yaml,
-  meta_notes = paste(
-    "Time-major and blocked AoSoA layouts give 15-18% kernel-only speedup",
-    "at large N (>=512) from contiguous vector streaming; conversion",
-    "overhead (~20%) outweighs kernel gains for single-pass use but",
-    "amortizes across iterative workflows (MCMC, particle filtering,",
-    "simulation-resident optimization)."
-  ),
-  meta_abbrevs = "MCMC"
-)
-
-# -----------------------------------------------------------------------
-# Figure: associative segment tree point-update speedup (log-log)
-# -----------------------------------------------------------------------
-segment_df <- data.frame(
-  T = rep(c(64, 128, 256, 512, 1024), 2),
-  Method = rep(c("Full Recompute O(T)", "NcaSegmentTree Update O(log T)"), each = 5),
-  us = c(
-    2.14, 4.28, 8.52, 17.10, 34.20,
-    0.14, 0.17, 0.21, 0.31, 0.40
-  )
-)
-segment_df$Method <- factor(segment_df$Method, levels = unique(segment_df$Method))
-
-g_segment <- ggplot(segment_df, aes(x = T, y = us, color = Method, shape = Method)) +
-  geom_line() +
-  geom_point(size = 2) +
-  scale_x_log10(breaks = c(64, 128, 256, 512, 1024)) +
-  scale_y_log10() +
-  labs(
-    x = "Profile Sampling Points (T), log scale",
-    y = "Latency per Point Correction (µs), log scale",
-    title = "Interactive Single-Point Correction: O(T) vs O(log T)"
-  ) +
-  theme_manuscript
-
-ggsave_with_metadata(
-  filename = file.path(figures_path, "segment-tree-speedup.png"),
-  plot = g_segment,
-  width = 6.5, height = 4.5, dpi = 300,
-  config_yaml = config_yaml,
-  meta_notes = "Point-update speedup grows with T: 15.3x at T=64 to 85.5x at T=1,024.",
-  meta_abbrevs = "NCA"
-)
-
-# -----------------------------------------------------------------------
-# Figure: simulation-resident throughput (N vs execution time, 2 series)
-# -----------------------------------------------------------------------
-sim_df <- data.frame(
-  N = rep(c(960, 2400, 4800, 9600, 19200), 2),
-  Pipeline = rep(c("Profile-Wise Simulation Loop", "5D Tensor-Resident Pipeline"), each = 5),
-  ms = c(
-    12.4, 30.8, 61.5, 123.1, 246.2,
-    3.2, 7.1, 13.8, 26.5, 51.3
-  )
-)
-sim_df$Pipeline <- factor(sim_df$Pipeline, levels = unique(sim_df$Pipeline))
-
-g_sim <- ggplot(sim_df, aes(x = N, y = ms, color = Pipeline, shape = Pipeline)) +
-  geom_line() +
-  geom_point(size = 2) +
-  labs(
-    x = "Total Simulated Profiles (N)",
-    y = "Total Execution Time (ms)",
-    title = "5D Simulation → Exposure → TOST Bioequivalence Pipeline"
-  ) +
-  theme_manuscript
-
-ggsave_with_metadata(
-  filename = file.path(figures_path, "simulation-throughput.png"),
-  plot = g_sim,
-  width = 6.5, height = 4.5, dpi = 300,
-  config_yaml = config_yaml,
-  meta_notes = "Tensor-resident pipeline speedup ranges ~3.9-4.8x across this N sweep.",
-  meta_abbrevs = "TOST"
-)
-
-# -----------------------------------------------------------------------
-# Figure: statistical power and Type 1 error calibration (2-panel)
-# Source: read directly from the real validation JSON, same as
-# scripts/01_generate_tables.R's power-type1-error table.
-# -----------------------------------------------------------------------
-power_json_path <- file.path("..", "validation", "statistical", "power_type1_validation.json")
+power_json_path <- file.path("OUTPUTS", "validation", "power_type1_validation.json")
 stopifnot(file.exists(power_json_path))
-power_data <- fromJSON(power_json_path)
-
-n_vals <- power_data$sample_sizes
-power_long <- data.frame(
-  N = rep(n_vals, 5),
-  Method = rep(
-    c(
-      "Clean: Standard TOST", "Clean: Joint Bivariate TOST",
-      "Clean: Studentized Bootstrap", "Contaminated: Naive TOST",
-      "Contaminated: Robust BE"
-    ),
-    each = length(n_vals)
-  ),
-  Power = c(
-    power_data$power_clean_tost, power_data$power_clean_joint,
-    power_data$power_clean_bootstrap, power_data$power_contaminated_naive,
-    power_data$power_contaminated_robust
-  )
+pw <- fromJSON(power_json_path)
+n_be <- pw$sample_sizes
+clean <- "Clean data"
+cont <- "5% of concentrations contaminated"
+be_cols <- c("Standard TOST" = pal[["blue"]], "Joint TOST" = pal[["vermillion"]],
+             "Wild bootstrap-t" = pal[["green"]], "Outlier-screened TOST" = pal[["purple"]])
+mk <- function(values, cond, label) data.frame(N = n_be, value = values, cond = cond, series = label)
+power_df <- rbind(
+  mk(pw$power_clean_tost, clean, "Standard TOST"),
+  mk(pw$power_clean_joint, clean, "Joint TOST"),
+  mk(pw$power_clean_bootstrap, clean, "Wild bootstrap-t"),
+  mk(pw$power_contaminated_naive, cont, "Standard TOST"),
+  mk(pw$power_contaminated_robust, cont, "Outlier-screened TOST")
 )
-power_long$Method <- factor(power_long$Method, levels = unique(power_long$Method))
-
-type1_long <- data.frame(
-  N = rep(n_vals, 3),
-  Method = rep(
-    c("TOST (Exact LME)", "Joint Bivariate TOST", "Contaminated Robust BE"),
-    each = length(n_vals)
-  ),
-  Type1 = c(
-    power_data$type1_125_clean_tost, power_data$type1_125_clean_joint,
-    power_data$type1_125_contam_robust
-  )
+type1_df <- rbind(
+  mk(pw$type1_125_clean_tost, clean, "Standard TOST"),
+  mk(pw$type1_125_clean_joint, clean, "Joint TOST"),
+  mk(pw$type1_125_clean_bootstrap, clean, "Wild bootstrap-t"),
+  mk(pw$type1_125_contam_naive, cont, "Standard TOST"),
+  mk(pw$type1_125_contam_robust, cont, "Outlier-screened TOST")
 )
-type1_long$Method <- factor(type1_long$Method, levels = unique(type1_long$Method))
+power_df$cond <- factor(power_df$cond, levels = c(clean, cont))
+type1_df$cond <- factor(type1_df$cond, levels = c(clean, cont))
+power_df$series <- factor(power_df$series, levels = names(be_cols))
+type1_df$series <- factor(type1_df$series, levels = names(be_cols))
 
-g_power <- ggplot(power_long, aes(x = N, y = Power, color = Method, shape = Method)) +
-  geom_line() +
-  geom_point(size = 2) +
-  geom_hline(yintercept = 0.80, linetype = "dotted", color = "grey40") +
-  scale_y_continuous(labels = percent_format(), limits = c(0.1, 1.03)) +
-  labs(x = "Sample Size (N, 2x2 Crossover)", y = "Empirical Power", title = "A: Bioequivalence Power vs. N") +
-  theme_manuscript
+# One panel per data condition, titled like the panels of the other figures
+# (no facet strips). Reference lines are dark so they stand out from the grid.
+be_panel <- function(d, cond, ylab, extra, ylim, breaks, tag, show_y = TRUE) {
+  d <- d[d$cond == cond, ]
+  # Series absent from this panel get empty rows so every panel draws the same
+  # legend keys and the shared legend collapses to one.
+  absent <- setdiff(names(be_cols), as.character(d$series))
+  if (length(absent)) {
+    d <- rbind(d, data.frame(N = NA_real_, value = NA_real_, cond = cond,
+                             series = factor(absent, levels = levels(d$series))))
+  }
+  ggplot(d, aes(N, value, colour = series, group = series)) +
+    extra +
+    geom_line(linewidth = 0.6, na.rm = TRUE) +
+    geom_point(size = 1.5, na.rm = TRUE) +
+    scale_colour_manual(values = be_cols, limits = names(be_cols)) +
+    scale_x_log10(breaks = c(8, 16, 32, 64)) +
+    scale_y_continuous(limits = ylim, breaks = breaks) +
+    labs(x = "Subjects (N)", y = if (show_y) ylab else NULL, title = cond, tag = tag) +
+    theme_ms() +
+    theme(plot.title = element_text(size = rel(1)))
+}
+mc_se <- sqrt(0.05 * 0.95 / 500)
+ref_power <- geom_hline(yintercept = 0.8, colour = pal[["ink"]], linewidth = 0.5)
+ref_type1 <- list(
+  annotate("rect", xmin = 8, xmax = 64, ymin = 0.05 - 1.96 * mc_se,
+           ymax = 0.05 + 1.96 * mc_se, fill = "grey60", alpha = 0.35),
+  geom_hline(yintercept = 0.05, colour = pal[["ink"]], linewidth = 0.5)
+)
+yl_p <- c(0, 1); yb_p <- seq(0, 1, 0.25)
+yl_e <- c(0, 0.16); yb_e <- seq(0, 0.15, 0.05)
+g_be <- wrap_plots(
+  be_panel(power_df, clean, "Power", ref_power, yl_p, yb_p, "a"),
+  be_panel(power_df, cont, "Power", ref_power, yl_p, yb_p, "b", FALSE),
+  be_panel(type1_df, clean, "Type 1 error", ref_type1, yl_e, yb_e, "c"),
+  be_panel(type1_df, cont, "Type 1 error", ref_type1, yl_e, yb_e, "d", FALSE),
+  ncol = 2
+) + plot_layout(guides = "collect") &
+  theme(legend.position = "bottom") &
+  guides(colour = guide_legend(nrow = 1))
 
-g_type1 <- ggplot(type1_long, aes(x = N, y = Type1, color = Method, shape = Method)) +
-  geom_line() +
-  geom_point(size = 2) +
-  geom_hline(yintercept = 0.05, linetype = "dashed", color = "black") +
-  scale_y_continuous(labels = percent_format(), limits = c(0, 0.16)) +
-  labs(
-    x = "Sample Size (N, 2x2 Crossover)", y = "Empirical Type 1 Error (GMR=1.25)",
-    title = "B: Type 1 Error Control at Decision Boundary"
-  ) +
-  theme_manuscript
-
-# gridExtra isn't declared above (kept the package list minimal) --
-# patchwork's `+`/`plot_layout()` needs an extra dependency too, so the
-# simplest dependency-free combination is ggplot2's own facet-free
-# side-by-side via cowplot-free base graphics: save two separate panel
-# images and note in the manuscript they're the A/B pair, rather than add
-# a whole extra package for one composite figure. This is a deliberate,
-# disclosed difference from generate_figures.py's single 2-panel PNG.
-ggsave_with_metadata(
-  filename = file.path(figures_path, "power-type1-error-a-power.png"),
-  plot = g_power,
-  width = 6.5, height = 4.5, dpi = 300,
-  config_yaml = config_yaml,
-  meta_notes = "Panel A: empirical bioequivalence power vs. sample size N, true GMR=1.05.",
-  meta_abbrevs = c("TOST", "GM")
+save_fig(
+  "power-type1-error.png", g_be, height = 5.6,
+  notes = paste(
+    "a, b: empirical power at a true GMR of 1.05 (line at 0.80); c, d: empirical",
+    "Type 1 error at a true GMR of 1.25 (line at the nominal 0.05, Monte Carlo band",
+    "of +/-1.96 SE for 500 trials shaded). Left: clean data; right: contaminated",
+    "data. 2x2 crossover, intra-subject CV 20%,",
+    "inter-subject CV 30%; 500 trials per size, except 100 for the wild bootstrap-t",
+    "(200 resamples). TOST: two one-sided tests on AUClast (joint: AUClast and Cmax);",
+    "outlier-screened: observations flagged by point-level screening excluded before the TOST;",
+    "contamination: each post-dose concentration multiplied by 2.5 with probability 5%."
+  ),
+  abbrevs = c("TOST", "GMR")
 )
 
-ggsave_with_metadata(
-  filename = file.path(figures_path, "power-type1-error-b-type1.png"),
-  plot = g_type1,
-  width = 6.5, height = 4.5, dpi = 300,
-  config_yaml = config_yaml,
-  meta_notes = paste(
-    "Panel B: empirical Type 1 error at the GMR=1.25 decision boundary.",
-    "Studentized bootstrap-t restores nominal Type 1 error control",
-    "(<=0.056) with 97.4% decision concordance (kappa=0.901) against",
-    "classical mixed-effects ANOVA."
+# -----------------------------------------------------------------------
+# Figure: agreement with PKNCA, one panel per quantity
+# opnca (y) against PKNCA (x) for every value compared: 300 simulated profiles
+# (scripts/pknca_simulated.R), the pinned fixtures (tensor engine), the
+# five-participant example under matched policies (scripts/pknca_crosscheck.R),
+# and the censored terminal fit.
+# -----------------------------------------------------------------------
+sim <- read.csv(file.path("OUTPUTS", "tables", "pknca-simulated-data.csv"))
+fx <- read.csv(file.path("OUTPUTS", "validation", "pknca-fixture-agreement.csv"))
+tb <- read.csv(file.path("OUTPUTS", "validation", "tobit-agreement.csv"))
+m5 <- read.csv(file.path("OUTPUTS", "tables", "pknca-crosscheck-data.csv"))
+th <- read.csv(file.path("OUTPUTS", "tables", "reference-datasets-data.csv"))
+
+qty <- c(cmax = "Cmax", tmax = "Tmax", clast = "Clast", tlast = "Tlast",
+         auclast = "AUClast", aumclast = "AUMClast", aucinf = "AUCinf",
+         aumcinf = "AUMCinf", lambda_z = "\u03bbz", half_life = "t1/2",
+         cl = "CL/F", vz = "Vz/F")
+canon <- function(x) {
+  x <- gsub("\\.", "_", x)
+  x <- sub("^clast_obs$", "clast", x)
+  x <- sub("^(aucinf|aumcinf)_obs$", "\\1", x)
+  x <- sub("^aumcinf_pred$", "aumcinf", x)
+  x <- sub("^cl_obs$", "cl", x)
+  sub("^vz_obs$", "vz", x)
+}
+src_levels <- c("Simulated profiles", "Fixtures", "Five participants", "Censored terminal fit",
+                "Theoph, PKNCA", "Theoph, NonCompart")
+mk_cmp <- function(metric, pknca, opnca, src)
+  data.frame(q = canon(metric), pknca = pknca, opnca = opnca, src = src)
+tb$comparator[tb$metric == "slope"] <- -tb$comparator[tb$metric == "slope"]
+tb$opnca[tb$metric == "slope"] <- -tb$opnca[tb$metric == "slope"]
+tb$metric[tb$metric == "slope"] <- "lambda_z"
+cmp <- rbind(
+  mk_cmp(sim$metric, sim$pknca, sim$opnca, src_levels[1]),
+  mk_cmp(fx$metric, fx$comparator, fx$tensor, src_levels[2]),
+  mk_cmp(m5$metric, m5$pknca, m5$opnca, src_levels[3]),
+  mk_cmp(tb$metric, tb$comparator, tb$opnca, src_levels[4]),
+  mk_cmp(th$metric, th$pknca, th$opnca, src_levels[5]),
+  mk_cmp(th$metric, th$noncompart, th$opnca, src_levels[6])
+)
+cmp <- cmp[cmp$q %in% names(qty) & !is.na(cmp$pknca) & !is.na(cmp$opnca), ]
+cmp$src <- factor(cmp$src, levels = src_levels)
+stopifnot(all(cmp$pknca > 0), all(cmp$opnca > 0))
+cmp$rel <- abs(cmp$opnca - cmp$pknca) / cmp$pknca
+fx_ref <- data.frame(q = canon(fx$metric), rel = abs(fx$reference - fx$comparator) / fx$comparator)
+max_rel <- tapply(c(cmp$rel, fx_ref$rel[fx_ref$q %in% names(qty)]),
+                  c(cmp$q, fx_ref$q[fx_ref$q %in% names(qty)]), max)
+
+cmp_cols <- setNames(c(pal[["blue"]], pal[["vermillion"]], pal[["purple"]], pal[["green"]],
+                       pal[["ink"]], pal[["mid"]]), src_levels)
+cmp_shapes <- setNames(c(16, 17, 15, 18, 1, 4), src_levels)
+cmp_sizes <- setNames(c(1.2, 2, 2, 2.6, 2.4, 2.4), src_levels)
+
+tick_lab <- function(x) vapply(x, function(v) format(v, scientific = v < 0.001, trim = TRUE), "")
+cmp_panel <- function(q) {
+  d <- cmp[cmp$q == q, ]
+  lim <- range(c(d$pknca, d$opnca))
+  pad <- max(0.05 * diff(log(lim)), 0.12)
+  lim <- exp(mean(log(lim)) + c(-1, 1) * (diff(log(lim)) / 2 + pad))
+  br <- unique(signif(exp(seq(log(lim[1]), log(lim[2]), length.out = 5)[2:4]), 1))
+  br <- br[c(TRUE, diff(log(br)) > 0.25 * diff(log(lim)))] # no crowded ticks
+  # Series absent from the panel get empty rows so every panel has one legend.
+  absent <- setdiff(src_levels, as.character(d$src))
+  d <- d[order(d$src), c("pknca", "opnca", "src")]
+  if (length(absent)) d <- rbind(d, data.frame(pknca = NA_real_, opnca = NA_real_,
+                                               src = factor(absent, levels = src_levels)))
+  ggplot(d, aes(opnca, pknca, colour = src, shape = src, size = src)) +
+    geom_abline(slope = 1, intercept = 0, colour = pal[["ink"]], linewidth = 0.4) +
+    geom_point(alpha = 0.7, na.rm = TRUE) +
+    scale_colour_manual(values = cmp_cols, limits = src_levels) +
+    scale_shape_manual(values = cmp_shapes, limits = src_levels) +
+    scale_size_manual(values = cmp_sizes, limits = src_levels) +
+    scale_x_log10(limits = lim, breaks = br, labels = tick_lab, guide = guide_axis(check.overlap = TRUE)) +
+    scale_y_log10(limits = lim, breaks = br, labels = tick_lab) +
+    labs(x = NULL, y = NULL, title = qty[[q]],
+         subtitle = sprintf("n = %d, max. diff. %s", sum(!is.na(d$pknca)),
+                            if (max_rel[[q]] == 0) "0" else formatC(max_rel[[q]], format = "e", digits = 1))) +
+    theme_ms() +
+    theme(plot.title = element_text(size = rel(1)),
+          plot.subtitle = element_text(size = rel(0.8)))
+}
+g_cmp <- wrap_plots(lapply(names(qty), cmp_panel), ncol = 4, guides = "collect") &
+  theme(legend.position = "bottom") &
+  guides(colour = guide_legend(nrow = 2, override.aes = list(size = 2.2, alpha = 1)),
+         shape = guide_legend(nrow = 2), size = "none")
+g_cmp <- g_cmp + plot_annotation(
+  caption = "Comparator (vertical axes) against opnca (horizontal axes); the line is identity; max. diff. is relative",
+  theme = theme(plot.caption = element_text(hjust = 0.5)))
+
+save_fig(
+  "pknca-agreement.png", g_cmp, height = 6,
+  notes = paste(
+    "The comparator, PKNCA or NonCompart (vertical axis), against opnca (horizontal axis) for every value",
+    "compared, on log axes with the line of identity. One panel per quantity:",
+    "300 simulated profiles, the pinned fixtures (tensor engine), the five",
+    "participants of the example under matched policies, the censored",
+    "terminal fit (lambda_z and t1/2), and the 12 profiles of the Theoph data",
+    "set against PKNCA and against NonCompart. The largest relative difference includes the",
+    "reference engine for the fixtures. CL/F and Vz/F (volume of distribution",
+    "in the terminal phase) are for the extravascular profiles."
   ),
-  meta_abbrevs = "TOST"
+  abbrevs = c("AUC", "AUMC", "CL", "BLQ", "PKNCA")
 )
 
 cat("Wrote figures to", figures_path, ":\n")

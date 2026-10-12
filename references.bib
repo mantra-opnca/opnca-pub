@@ -26,27 +26,39 @@
 }
 
 @article{purves1992optimum,
-  author  = {Purves, R. D.},
-  title   = {Optimum numerical integration methods for estimation of area-under-the-curve and area-under-the-moment-curve},
+  author  = {Purves, Robert D.},
+  title   = {Optimum numerical integration methods for estimation of area-under-the-curve ({AUC}) and area-under-the-moment-curve ({AUMC})},
   journal = {Journal of Pharmacokinetics and Biopharmaceutics},
   year    = {1992},
-  doi     = {10.1007/BF01062525}
+  volume  = {20},
+  number  = {3},
+  pages   = {211--226},
+  doi     = {10.1007/BF01062525},
+  note    = {Verified against Crossref}
 }
 
 @article{yu1995evaluation,
-  author  = {Yu, L. X. and Tse, F. L. S.},
-  title   = {Evaluation of mathematical algorithms for the calculation of the area under the curve},
+  author  = {Yu, Zhiling and Tse, Francis L. S.},
+  title   = {An evaluation of numerical integration algorithms for the estimation of the area under the curve ({AUC}) in pharmacokinetic studies},
   journal = {Biopharmaceutics \& Drug Disposition},
   year    = {1995},
-  doi     = {10.1002/bdd.2510160105}
+  volume  = {16},
+  number  = {1},
+  pages   = {37--58},
+  doi     = {10.1002/bdd.2510160105},
+  note    = {Verified against Crossref. First author and title corrected from an earlier unverified wording}
 }
 
 @article{denney2015pknca,
-  author  = {Denney, W. and Duvvuri, S. and Buckeridge, C.},
+  author  = {Denney, William S. and Duvvuri, Sridhar and Buckeridge, Clare},
   title   = {Simple, automatic noncompartmental analysis: the {PKNCA} {R} package},
   journal = {Journal of Pharmacokinetics and Pharmacodynamics},
   year    = {2015},
-  doi     = {10.1007/s10928-015-9432-2}
+  volume  = {42},
+  number  = {1},
+  pages   = {11--107, S65},
+  doi     = {10.1007/s10928-015-9432-2},
+  note    = {This is the citation PKNCA itself gives via citation("PKNCA"). The DOI resolves to the whole ACoP6 abstracts supplement; the PKNCA item is an abstract in it (page S65), not a full article}
 }
 
 @article{matrix_representation_pk_1979,
@@ -106,10 +118,15 @@
 }
 
 @article{jaki2009theoretical,
-  author  = {Jaki, T. and Wolfsegger, M. J.},
-  title   = {A theoretical framework for estimation of {AUCs} in complete and incomplete sampling designs},
+  author  = {Jaki, Thomas and Wolfsegger, Martin J.},
+  title   = {A Theoretical Framework for Estimation of {AUCs} in Complete and Incomplete Sampling Designs},
+  journal = {Statistics in Biopharmaceutical Research},
   year    = {2009},
-  doi     = {10.1198/sbr.2009.0025}
+  volume  = {1},
+  number  = {2},
+  pages   = {176--184},
+  doi     = {10.1198/sbr.2009.0025},
+  note    = {Verified against Crossref}
 }
 
 @article{wolfsegger2009theoretical,
@@ -136,7 +153,9 @@
   institution = {Carnegie Mellon University, School of Computer Science},
   number      = {CMU-CS-90-190},
   year        = {1990},
-  url         = {https://www.cs.cmu.edu/~guyb/papers/Ble93.pdf}
+  month       = {nov},
+  url         = {https://www.cs.cmu.edu/afs/cs.cmu.edu/project/scandal/public/papers/CMU-CS-90-190.html},
+  note        = {Verified against the CMU report page. The URL previously in this entry led to the 1993 book-chapter version, not this report}
 }
 
 @article{gibbons1996third,
@@ -144,7 +163,11 @@
   title   = {The third homomorphism theorem},
   journal = {Journal of Functional Programming},
   year    = {1996},
-  url     = {https://ora.ox.ac.uk/objects/uuid:9d4f43b2-b06b-4441-acee-86a8972bc1b2}
+  volume  = {6},
+  number  = {4},
+  pages   = {657--665},
+  doi     = {10.1017/S0956796800001908},
+  note    = {Verified against Crossref and the Oxford ORA record}
 }
 
 @techreport{sengupta2008efficient,
@@ -156,11 +179,15 @@
   url         = {https://research.nvidia.com/publication/2008-12_efficient-parallel-scan-algorithms-gpus}
 }
 
-@misc{chatterjee_scan_primitives,
-  author = {Chatterjee, Siddhartha and Blelloch, Guy E. and Zagha, Marco},
-  title  = {Scan primitives for vector computers},
-  note   = {Cray Research / Supercomputing '90. NEEDS VERIFICATION: exact venue/year details},
-  url    = {https://www.cs.cmu.edu/~scandal/papers/cray-scan-supercomputing90.html}
+@inproceedings{chatterjee_scan_primitives,
+  author    = {Chatterjee, Siddhartha and Blelloch, Guy E. and Zagha, Marco},
+  title     = {Scan primitives for vector computers},
+  booktitle = {Proceedings of Supercomputing '90},
+  year      = {1990},
+  pages     = {666--675},
+  doi       = {10.1109/SUPERC.1990.130084},
+  url       = {https://www.cs.cmu.edu/~scandal/papers/cray-scan-supercomputing90.html},
+  note      = {Verified against Crossref and the CMU paper page}
 }
 
 @article{fenwick1994new,
@@ -168,8 +195,11 @@
   title   = {A new data structure for cumulative frequency tables},
   journal = {Software: Practice and Experience},
   year    = {1994},
+  volume  = {24},
+  number  = {3},
+  pages   = {327--336},
   doi     = {10.1002/spe.4380240306},
-  note    = {NEEDS VERIFICATION before citing (recalled from general knowledge, re-check exact title/volume/pages)}
+  note    = {Verified against Crossref}
 }
 
 % ---------------------------------------------------------------------------
@@ -178,30 +208,50 @@
 
 @article{kowalski1994automated,
   author  = {Kowalski, Kenneth G.},
-  title   = {An automated algorithm for estimating the terminal half-lives of drugs},
+  title   = {An algorithm for estimating the terminal half-life in pharmacokinetic studies},
+  journal = {Computer Methods and Programs in Biomedicine},
   year    = {1994},
-  doi     = {10.1016/0169-2607(94)90048-5}
+  volume  = {42},
+  number  = {2},
+  pages   = {119--126},
+  doi     = {10.1016/0169-2607(94)90048-5},
+  note    = {Verified against Crossref. Title corrected from an earlier unverified wording}
 }
 
 @article{noe2020evaluation,
-  author  = {Noe, Douglas A.},
-  title   = {Evaluation of an adjusted-{R\textsuperscript{2}} algorithm for terminal-phase selection},
+  author  = {Noe, Dennis A.},
+  title   = {Performance characteristics of the adjusted {$r^2$} algorithm for determining the start of the terminal disposition phase and comparison with a simple {$r^2$} algorithm and a visual inspection method},
+  journal = {Pharmaceutical Statistics},
   year    = {2020},
-  doi     = {10.1002/pst.1979}
+  volume  = {19},
+  number  = {2},
+  pages   = {88--100},
+  doi     = {10.1002/pst.1979},
+  note    = {Verified against Crossref (first name Dennis, not Douglas; title corrected; online 2019, issue 19(2) 2020)}
 }
 
 @article{toutain2004evaluation,
   author  = {Toutain, P. L. and Bousquet-M\'{e}lou, A.},
+  title   = {Plasma terminal half-life},
+  journal = {Journal of Veterinary Pharmacology and Therapeutics},
   year    = {2004},
+  volume  = {27},
+  number  = {6},
+  pages   = {427--439},
   doi     = {10.1111/j.1365-2885.2004.00600.x},
-  note    = {NEEDS VERIFICATION: audit did not record the full title; concerns terminal/intrinsic half-life terminology}
+  note    = {Verified against Crossref. Title and journal filled in; the citation key is unchanged}
 }
 
 @article{scheerans2008proposal,
-  author  = {Scheerans, C. and Derendorf, H. and Kloft, C.},
+  author  = {Scheerans, Christian and Derendorf, Hartmut and Kloft, Charlotte},
   title   = {Proposal for a standardised identification of the mono-exponential terminal phase for orally administered drugs},
+  journal = {Biopharmaceutics \& Drug Disposition},
   year    = {2008},
-  doi     = {10.1002/bdd.596}
+  volume  = {29},
+  number  = {3},
+  pages   = {145--157},
+  doi     = {10.1002/bdd.596},
+  note    = {Verified against Crossref}
 }
 
 @article{welford1962note,
@@ -209,7 +259,11 @@
   title   = {Note on a method for calculating corrected sums of squares and products},
   journal = {Technometrics},
   year    = {1962},
-  doi     = {10.1080/00401706.1962.10490022}
+  volume  = {4},
+  number  = {3},
+  pages   = {419--420},
+  doi     = {10.1080/00401706.1962.10490022},
+  note    = {Verified against Crossref}
 }
 
 @article{chan1983algorithms,
@@ -217,7 +271,11 @@
   title   = {Algorithms for computing the sample variance: analysis and recommendations},
   journal = {The American Statistician},
   year    = {1983},
-  doi     = {10.1080/00031305.1983.10483115}
+  volume  = {37},
+  number  = {3},
+  pages   = {242--247},
+  doi     = {10.1080/00031305.1983.10483115},
+  note    = {Verified against Crossref}
 }
 
 @techreport{pebay2008formulas,
@@ -237,12 +295,27 @@
 % 4. Numerical analysis and performance
 % ---------------------------------------------------------------------------
 
+@article{harris2020array,
+  author  = {Harris, Charles R. and Millman, K. Jarrod and van der Walt, St\'{e}fan J. and Gommers, Ralf and Virtanen, Pauli and Cournapeau, David and Wieser, Eric and Taylor, Julian and Berg, Sebastian and Smith, Nathaniel J. and Kern, Robert and Picus, Matti and Hoyer, Stephan and van Kerkwijk, Marten H. and Brett, Matthew and Haldane, Allan and Fern\'{a}ndez del R\'{i}o, Jaime and Wiebe, Mark and Peterson, Pearu and G\'{e}rard-Marchant, Pierre and Sheppard, Kevin and Reddy, Tyler and Weckesser, Warren and Abbasi, Hameer and Gohlke, Christoph and Oliphant, Travis E.},
+  title   = {Array programming with {NumPy}},
+  journal = {Nature},
+  year    = {2020},
+  volume  = {585},
+  number  = {7825},
+  pages   = {357--362},
+  doi     = {10.1038/s41586-020-2649-2}
+}
+
 @article{higham1993accuracy,
   author  = {Higham, Nicholas J.},
   title   = {The accuracy of floating point summation},
   journal = {SIAM Journal on Scientific Computing},
+  year    = {1993},
+  volume  = {14},
+  number  = {4},
+  pages   = {783--799},
   doi     = {10.1137/0914050},
-  note    = {NEEDS VERIFICATION: publication year not stated in the audit -- likely 1993, confirm before citing}
+  note    = {Verified against Crossref}
 }
 
 @article{demmel2015parallel,
@@ -250,13 +323,21 @@
   title   = {Parallel reproducible summation},
   journal = {IEEE Transactions on Computers},
   year    = {2015},
-  doi     = {10.1109/TC.2014.2345391}
+  volume  = {64},
+  pages   = {2060--2070},
+  doi     = {10.1109/TC.2014.2345391},
+  note    = {Verified against Crossref}
 }
 
 @article{niesen_wright_phi,
-  author  = {Niesen, Jitse and Wright, Will},
+  author  = {Niesen, Jitse and Wright, Will M.},
+  title   = {Algorithm 919: A {K}rylov subspace algorithm for evaluating the {$\varphi$}-functions appearing in exponential integrators},
+  journal = {ACM Transactions on Mathematical Software},
+  year    = {2012},
+  volume  = {38},
+  number  = {3},
   doi     = {10.1145/2168773.2168781},
-  note    = {NEEDS VERIFICATION: audit did not record the full title/year; concerns stable evaluation of exponential-integrator phi-functions}
+  note    = {Verified against Crossref (title, subtitle, journal, volume, issue, year)}
 }
 
 @article{wadler1990deforestation,
@@ -307,7 +388,10 @@
   title   = {Methods for non-compartmental pharmacokinetic analysis with observations below the limit of quantification},
   journal = {Statistics in Biopharmaceutical Research},
   year    = {2021},
-  doi     = {10.1080/19466315.2019.1701546}
+  volume  = {13},
+  pages   = {59--70},
+  doi     = {10.1080/19466315.2019.1701546},
+  note    = {Verified against Crossref (authors, title, volume, pages)}
 }
 
 @manual{pknca_tobit_docs,
@@ -317,17 +401,24 @@
 }
 
 @article{fang2011estimating,
-  author  = {Fang, Liang and Chen, Chen and Ke, Jie and Lee, Long},
-  title   = {Estimating {AUC} and relative exposure in a pharmacokinetic study with data below quantification limit},
+  author  = {Fang, Liang and Chen, Peng and Ke, Chunlei and Lee, Edward},
+  title   = {Estimating Area Under the Curve and Relative Exposure in a Pharmacokinetic Study with Data Below Quantification Limit},
+  journal = {Journal of Biopharmaceutical Statistics},
   year    = {2011},
-  doi     = {10.1080/10543400903572241}
+  volume  = {21},
+  number  = {1},
+  pages   = {66--76},
+  doi     = {10.1080/10543400903572241},
+  note    = {Verified against Crossref. Author given names, title, and journal corrected from an earlier unverified entry}
 }
 
 @techreport{ichm13a,
   author      = {{ICH}},
   title       = {{ICH M13A}: Bioequivalence for immediate-release solid oral dosage forms},
   institution = {International Council for Harmonisation / FDA},
-  url         = {https://www.fda.gov/media/165049/download}
+  year        = {2024},
+  url         = {https://www.fda.gov/media/165049/download},
+  note        = {Verified: ICH M13A final version adopted 23 July 2024 (text read; FDA-published copy). Sections 2.1.8 and 2.1.8.1 (frequent sampling around the expected tmax, first-point Cmax; at least three terminal log-linear points for kel; AUC(0-t) of at least 80% of AUC(0-inf)) and 2.2.2.2 (actual sampling times, reporting of terminal points)}
 }
 
 @techreport{ichm15,
@@ -342,12 +433,14 @@
 % ---------------------------------------------------------------------------
 
 @article{liu2024deepnca,
-  author  = {Liu, G. and others},
-  title   = {{Deep-NCA}: a deep learning methodology for performing noncompartmental analysis of pharmacokinetic data},
+  author  = {Liu, Gengbo and Brooks, Logan and Canty, John and Lu, Dan and Jin, Jin Y. and Lu, James},
+  title   = {{Deep-NCA}: A deep learning methodology for performing noncompartmental analysis of pharmacokinetic data},
   journal = {CPT: Pharmacometrics \& Systems Pharmacology},
   year    = {2024},
+  volume  = {13},
+  pages   = {870--879},
   doi     = {10.1002/psp4.13124},
-  note    = {NEEDS VERIFICATION: full author list not recorded in the audit ("et al.")}
+  note    = {Verified against Crossref (title, authors, volume, pages, 2024)}
 }
 
 @article{yao2003functional,
@@ -400,12 +493,15 @@
 }
 
 @article{hughes2019optimizing,
-  author  = {Hughes, James H. and others},
-  title   = {Optimizing sampling times for noncompartmental {AUC} estimation},
+  author  = {Hughes, Jim H. and Upton, Richard N. and Reuter, Stephanie E. and Phelps, Mitch A. and Foster, David J. R.},
+  title   = {Optimising time samples for determining area under the curve of pharmacokinetic data using non-compartmental analysis},
   journal = {Journal of Pharmacy and Pharmacology},
   year    = {2019},
+  volume  = {71},
+  number  = {11},
+  pages   = {1635--1644},
   doi     = {10.1111/jphp.13154},
-  note    = {NEEDS VERIFICATION: full author list not recorded in the audit ("et al.")}
+  note    = {Verified against Crossref. Authors and title corrected from an earlier unverified entry}
 }
 
 % ---------------------------------------------------------------------------
@@ -470,4 +566,48 @@
   institution = {FDA Center for Drug Evaluation and Research},
   year        = {2018},
   note        = {NEEDS VERIFICATION -- suggested alongside ichm10 as the FDA counterpart guidance; not sourced from the prior-art audit}
+}
+
+@article{schuirmann1987comparison,
+  author  = {Schuirmann, Donald J.},
+  title   = {A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability},
+  journal = {Journal of Pharmacokinetics and Biopharmaceutics},
+  year    = {1987},
+  volume  = {15},
+  number  = {6},
+  pages   = {657--680},
+  doi     = {10.1007/BF01068419},
+  note    = {Verified against the Crossref record for DOI 10.1007/BF01068419 (title, author, volume, issue, pages, year)}
+}
+
+@misc{ma2019pknca_pumas_phoenix,
+  author       = {Ma, Yingbo and Guglieri-Lopez, Beatriz and Gobburu, Joga and Denney, William and Ivaturi, Vijay},
+  title        = {Comparison of non-compartmental analysis results between {PKNCA}, {Pumas} and {Phoenix WinNonlin}},
+  howpublished = {Poster T-102, American Conference on Pharmacometrics (ACoP 2019), Orlando, FL},
+  year         = {2019},
+  url          = {http://www.humanpredictions.com/wp-content/uploads/2020/01/ACOP_2019_T102_NCA_performance_evaluation_Yingbo_revised.pdf},
+  note         = {Conference poster, not peer reviewed; one co-author (W. Denney) is the PKNCA developer. Title, authors, poster number, methods and results read from the poster PDF; the ACoP 2019 / Orlando venue is from the University of Maryland CTM account of the meeting, not from the PDF}
+}
+
+@article{kim2018noncompart,
+  author  = {Kim, Hyungsub and Han, Sungpil and Cho, Yong-Soon and Yoon, Seok-Kyu and Bae, Kyun-Seop},
+  title   = {Development of {R} packages: '{NonCompart}' and '{ncar}' for noncompartmental analysis ({NCA})},
+  journal = {Translational and Clinical Pharmacology},
+  year    = {2018},
+  volume  = {26},
+  number  = {1},
+  pages   = {10--15},
+  doi     = {10.12793/tcp.2018.26.1.10},
+  note    = {Verified against Crossref and PubMed (PMID 32055542)}
+}
+
+@article{acharya2016ncappc,
+  author  = {Acharya, Chayan and Hooker, Andrew C. and T{\"u}rkyilmaz, G{\"u}lbeyaz Y{\i}ld{\i}z and J{\"o}nsson, Siv and Karlsson, Mats O.},
+  title   = {A diagnostic tool for population models using non-compartmental analysis: The {ncappc} package for {R}},
+  journal = {Computer Methods and Programs in Biomedicine},
+  year    = {2016},
+  volume  = {127},
+  pages   = {83--93},
+  doi     = {10.1016/j.cmpb.2016.01.013},
+  note    = {Verified against Crossref}
 }

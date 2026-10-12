@@ -37,4 +37,8 @@ cat("shell: ", result$shell, "\n", sep = "")
 cat("draft: ", result$draft, "\n", sep = "")
 if (!is.null(result$final)) {
   cat("final: ", result$final, "\n", sep = "")
+  # finalize_document() can leave a bookmarkStart without its end (duplicate
+  # bookmark ids in the draft), which Word may refuse to open.
+  system2("python3", c(shQuote(file.path(project_dir, "scripts", "repair_docx_bookmarks.py")),
+                       shQuote(result$final)))
 }

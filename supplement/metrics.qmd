@@ -1,0 +1,271 @@
+---
+title: "Supplemental 1: Computation of NCA metrics in TNO-NCA"
+format:
+  docx:
+    reference-doc: ../templates/aaps-reference.docx
+execute:
+  echo: false
+  warning: false
+  freeze: false
+---
+
+```{r}
+#| label: setup
+root <- normalizePath("..")
+stopifnot(basename(root) == "publication")
+knitr::opts_knit$set(root.dir = root)
+source(file.path(root, "scripts", "cx_matrices.R"))
+library(flextable)
+style_ft <- function(ft, widths) {
+  ft |>
+    set_table_properties(layout = "fixed") |>
+    width(width = widths) |>
+    align(align = "left", part = "all") |>
+    bold(part = "header") |>
+    bg(bg = "#D9D9D9", part = "header") |>
+    border_outer() |> border_inner_h() |> border_inner_v() |>
+    font(fontname = "Times New Roman", part = "all") |>
+    fontsize(size = 8, part = "all") |>
+    valign(valign = "top", part = "all") |>
+    padding(padding = 2, part = "all")
+}
+```
+
+# Scope
+
+The main text derives the exposure integration, the bridging of segments, and the selection of the terminal phase. This supplement completes the account for the remaining metrics of a noncompartmental analysis (NCA). Every metric is computed from a few shared quantities, namely the usable mask, the segment values, the extrema, and the terminal statistics, so each is a reduction, a gather, a scan, or an elementwise transformation of them over a batch of profiles, and none requires a loop over profiles. The notation is that of the main text: $C$ and $A$ are the concentration and actual-time tensors of dimension $N \times T$, $U$ and $V$ the usable and segment masks, $\odot$ the elementwise product, $\mathbf{1}$ a column of ones, and the superscripts $-$ and $+$ the left and right views of a matrix. All metrics are listed with their expressions in Table S1.1, together with whether each is computed by `opnca` and whether it was compared with an external program (PKNCA or NonCompart), and the sections below explain those that need more than a line. The expressions are a specification of the framework: most are implemented, and the exceptions, the concentration at time zero and the lag time, are marked as such. The five participants of the main text are used for illustration, and their results are in Table S1.2.
+
+Metrics that depend on analyst judgment (manually selected terminal windows, robust or iteratively weighted regression, adjudication of outliers) are not fixed expressions of the data and are not covered. Likewise, estimates from censored-likelihood fits or multiple imputation are a different estimand from the observed-only NCA metrics below and would be reported separately from them.
+
+# Summary of expressions
+
+```{r}
+#| label: summary-table
+#| results: asis
+cat("\n\n**Table S1.1.** Metrics of NCA, their tensor expressions, and the operations they use. Expressions are per profile; gather is defined below, the asterisk is the elementwise product, [...] 1 is a sum over the time axis, and a metric is undefined where a required mask is empty. In opnca: M, a named metric; L, a library function not offered as a named metric; S, specified here and not implemented. Compared: Y, with PKNCA or NonCompart (simulated profiles, fixtures, or Theoph); N, not compared with an external program (some are covered by tests within the suite, Supplemental 3).\n\n")
+t1 <- data.frame(
+  Metric = c("Cmax, Tmax", "Cmin, Tmin", "Clast, Tlast", "C0, Tlag", "AUClast", "AUMClast",
+             "AUC[a,b], AUCtau", "lambda_z", "t1/2", "AUCinf (observed, predicted)", "% AUC extrapolated",
+             "AUMCinf (observed, predicted)", "Terminal span, number of half-lives", "CL, CL/F", "Vz, Vz/F",
+             "MRT", "Vss, MRT(system)", "Cavg,ss", "Cmax,ss, Cmin,ss",
+             "Fluctuation, swing, peak-trough ratio", "Racc", "Ae, fe, CLr", "Cmax/D, AUClast/D"),
+  Expression = c(
+    "max over j of C[i,j] where U[i,j] = 1; gather(A, position of the maximum)",
+    "as above with the minimum",
+    "gather(C, jlast) and gather(A, jlast), with jlast the largest j where U[i,j] = 1",
+    "gather at the dose time (or back-extrapolation); time of the first usable positive concentration",
+    "[dA * Cbar * V] 1, with the logarithmic segment where L = 1",
+    "[dA * (A- C- + A+ C+)/2 * V] 1, with the logarithmic moment segment where L = 1",
+    "gather(P, jb) - gather(P, ja) + Gb - Ga, with P the forward scan of the segment values; tau as b with a = 0",
+    "-Qxy / Qxx at the selected suffix",
+    "ln 2 / lambda_z",
+    "AUClast + Clast / lambda_z; the predicted value uses the fitted concentration at Tlast",
+    "100 (AUCinf - AUClast) / AUCinf",
+    "AUMClast + Tlast Clast / lambda_z + Clast / lambda_z^2; the predicted value uses the fitted concentration",
+    "Tlast - gather(A, starting position of the selected suffix); span / t1/2",
+    "D / AUCinf",
+    "CL / lambda_z",
+    "AUMCinf / AUCinf",
+    "CL x MRT (intravenous bolus); MRT - Tinf / 2 (infusion), then CL x MRT(system)",
+    "AUCtau / tau",
+    "max and min over j where U[i,j] = 1 and A[i,j] <= tau",
+    "100 (Cmax,ss - Cmin,ss) / Cavg,ss; 100 (Cmax,ss - Cmin,ss) / Cmin,ss; Cmax,ss / Cmin,ss",
+    "AUCtau at steady state / gather(AUCtau, index of the first-dose profile)",
+    "(Cu * Vu) 1; Ae / D; Ae / AUClast",
+    "quotient by the dose"),
+  Operations = c("masked reduction, gather", "masked reduction, gather", "masked reduction, gather",
+                 "forward scan, gather", "shift, masked branch, reduction", "shift, masked branch, reduction",
+                 "forward scan, search, gather", "reverse scan, masked selection", "elementwise",
+                 "elementwise", "elementwise", "elementwise", "gather, elementwise",
+                 "route mask, elementwise", "route mask, elementwise", "elementwise", "route mask, elementwise",
+                 "elementwise", "comparison, masked reduction", "elementwise", "gather, elementwise",
+                 "elementwise, reduction", "elementwise"),
+  `In opnca` = c("M", "M", "M", "S", "M", "M", "M (AUCtau); L (AUC[a,b])", "M", "M", "M", "M", "M", "M", "M", "M", "M",
+                 "M", "M", "M", "M", "M", "M", "M"),
+  Compared = c("Y", "N", "Y", "N", "Y", "Y", "N", "Y", "Y", "Y", "N", "Y", "N", "Y", "Y", "Y",
+               "Y (Vss, intravenous bolus)", "N", "N", "N", "N", "N", "N"),
+  check.names = FALSE
+)
+stopifnot(lengths(t1)[1] == lengths(t1)[2], lengths(t1)[2] == lengths(t1)[3], lengths(t1)[3] == lengths(t1)[4], lengths(t1)[4] == lengths(t1)[5])
+flextable(t1) |> style_ft(c(1.3, 2.7, 1.2, 0.9, 0.7))
+```
+
+# Operations beyond those of the main text
+
+Four operations are needed in addition to the shifts, products, and sums of the main text. A masked reduction applies a sum, maximum, or minimum along the time axis over the entries where a mask is 1, so that an unusable entry cannot affect the result. A gather, $\mathrm{gather}(X, j)$, returns for each profile the entry of $X$ at the position $j$ given for that profile, which turns an index found by one operation (the position of the maximum, say) into a value in another tensor (the time at which it occurred). A forward scan, $\mathcal{P}$, replaces each entry by the sum of the entries up to and including it, and the reverse scan, $\mathcal{R}$, of the main text does the same from the end; both take $O(T)$ operations per profile. A predecessor scan is a forward scan that takes the maximum of position indices instead of a sum, so that each position receives the latest usable position before it.
+
+# Observed concentrations and times
+
+The maximum concentration is a masked reduction, and its time is a gather of the actual times at the position of the maximum. Ties are resolved explicitly, and the earliest maximum is conventional,
+
+$$
+C_{\max} = \max_j \left\{ C_{ij} : U_{ij} = 1 \right\}, \qquad
+j_{\max} = \arg\max_j \left\{ C_{ij} : U_{ij} = 1 \right\}, \qquad
+T_{\max} = \mathrm{gather}\left(A, j_{\max}\right)
+$$
+
+and the minimum, $C_{\min}$, and its time, $T_{\min}$, follow with the minimum in place of the maximum. The last usable observation is the largest position with a usable sample, which is also a masked reduction. With $j_{\mathrm{last}} = \max_j \left\{ j : U_{ij} = 1 \right\}$,
+
+$$
+C_{\mathrm{last}} = \mathrm{gather}\left(C, j_{\mathrm{last}}\right), \qquad
+T_{\mathrm{last}} = \mathrm{gather}\left(A, j_{\mathrm{last}}\right)
+$$
+
+where, as for every time in this supplement, the actual time is gathered and the nominal time is never used. The concentration at time zero, $C_0$, is the usable concentration at the dose or, after an intravenous bolus, an explicit back-extrapolation of the first samples to the dose time, and the lag time, $T_{\mathrm{lag}}$, is the time of the first usable and positive concentration. Both are gathers at an index found by a forward scan of the usable mask, and both depend on assay-state rules that must be stated by the analyst. They are defined in the framework but have not been implemented in `opnca`. Consequently the area before the first sample is not included, which matters for an intravenous bolus profile that has no sample at the dose time: its area is understated, and the clearance and volumes that are inversely related to it are overstated, unless a concentration at the dose time is supplied (Supplemental 3 gives the size of the difference for one data set).
+
+# Bridging across missing and excluded samples
+
+Adjacent columns of the tensors are adjacent observations only if every sample is usable. A missing or excluded sample leaves a hole, and the segments on either side of it are by default replaced by one segment between the usable samples that surround it (bridging), whereas under a no-bridge policy they are discarded. The predecessor scan finds the left end of each segment,
+
+$$
+J^{-}_{ij} = \max \left\{ k < j : U_{ik} = 1 \right\}
+$$
+
+with a sentinel when no earlier usable sample exists, and a gather of the concentrations and times at $J^{-}$ gives the left views in place of the shifted matrices, $C^{-} = \mathrm{gather}(C, J^{-})$ and $A^{-} = \mathrm{gather}(A, J^{-})$. The right ends are the usable positions themselves. A segment is valid when its right end is usable and a left end exists, $V_{ij} = U_{ij} \wedge \left[J^{-}_{ij} \ne \varnothing\right]$, and under the no-bridge policy it must in addition begin at the immediately preceding position, $J^{-}_{ij} = j - 1$. Structural padding is never bridged. Participant 3 has one missing sample, and the predecessor of the sample after it is the sample before it, skipping the hole.
+
+```{r}
+#| label: bridge
+#| results: asis
+x <- cx_example_prepared()
+u <- x$masks$usable
+ci <- which(rownames(x$tensors$concentration) == "P3")
+if (length(ci) == 0) ci <- 3L
+usable <- as.integer(u[ci, ])
+J <- vapply(seq_along(usable), function(j) {
+  k <- which(usable[seq_len(j - 1)] == 1L)
+  if (length(k)) max(k) else 0L
+}, integer(1))
+stopifnot(sum(usable == 0L) == 1L)
+cat(paste(c("$$", paste0("U_{3,\\cdot} = ", latex_matrix(matrix(usable, nrow = 1), "%d")), "$$", "",
+            "$$", paste0("J^{-}_{3,\\cdot} = ", latex_matrix(matrix(J, nrow = 1), "%d")), "$$"), collapse = "\n"))
+```
+
+Positions are counted from 1, and 0 is the sentinel. The same predecessor index serves the partial and cumulative exposures below, so bridging is stated once in the batch and not once per metric. A reverse predecessor scan, with the minimum in place of the maximum, gives the next usable sample in the same way.
+
+# Exposure beyond the area under the curve
+
+The segment value of the main text, $S$, is replaced by the segment value of the moment to obtain the area under the first moment curve (AUMC). For a linear segment the convention of PKNCA and Phoenix WinNonlin, the ordinary trapezoid on the sampled products $A\,C$, is the default,
+
+$$
+S^{\mathrm{mom}} = \Delta A \odot \tfrac{1}{2}\left(A^{-} \odot C^{-} + A^{+} \odot C^{+}\right) \odot V, \qquad
+\mathrm{AUMC}_{\mathrm{last}} = S^{\mathrm{mom}}\,\mathbf{1}
+$$
+
+whereas the exact integral of the moment of a linearly interpolated concentration differs from it by $\Delta A^{2} \Delta C / 6$ on every segment. For the segments assigned to the logarithmic branch by the mask $L$ of the main text, with $q = \ln\left(C^{-}/C^{+}\right)$ and $\phi_2(q) = \left[1 - (1+q)e^{-q}\right]/q^{2}$,
+
+$$
+S^{\mathrm{mom}} = A^{-} \odot S^{\log} + \Delta A^{2} \odot C^{-} \odot \phi_2(q)
+$$
+
+where $S^{\log}$ is the logarithmic segment of the main text, and $\phi_2$ is evaluated by its series expansion for small $q$ as $\phi_1$ was. The two branches are chosen by masks before they are evaluated, as for the area.
+
+Partial areas, such as the area over a dosing interval or between two times, reuse one cumulative quantity instead of integrating again for each interval. With the segment values $S$ already computed, the forward scan $P = \mathcal{P}(S)$ holds the area from the first sample to each position. For an interval with limits $a$ and $b$, a batched search of the actual times finds the last sample at or before each limit, $j_a$ and $j_b$, and
+
+$$
+\mathrm{AUC}_{[a,b]} = \mathrm{gather}\left(P, j_b\right) - \mathrm{gather}\left(P, j_a\right) + \Gamma_b - \Gamma_a
+$$
+
+where $\Gamma_a$ and $\Gamma_b$ are the small areas between each limit and the sample before it, evaluated with a linear segment, and are zero when the limit coincides with a sample. A limit outside the observed times requires an explicit extrapolation or rejection policy. For $K$ intervals this costs $O(NT)$ once and then $O(K \log T)$ per profile instead of $O(KT)$. The area over a dosing interval, $\mathrm{AUC}_\tau$, is this expression with $a = 0$ and $b = \tau$. Other integrals of a piecewise concentration, such as the time above a threshold, are obtained in the same way by replacing the segment value with another segment kernel.
+
+# Terminal-phase and extrapolated metrics
+
+The terminal statistics of the main text give, for each profile, the selected candidate with its number of points, $n$, its starting position, and the sums from which the regression follows. The slope, $\hat{b}_1 = Q_{xy}/Q_{xx}$, gives the terminal rate, $\lambda_z = -\hat{b}_1$, and the intercept follows from the same sums, $\hat{b}_0 = \left(S_y - \hat{b}_1 S_x\right)/n$. The concentration at the last time predicted by the fitted line is $\widehat{C}_{\mathrm{last}} = \exp\left(\hat{b}_0 + \hat{b}_1 x_{\mathrm{last}}\right)$, with $x_{\mathrm{last}}$ the anchored last time. The remaining metrics are elementwise transformations of $\lambda_z$ and of the quantities above, each defined only where $\lambda_z > 0$ and otherwise reported as not estimable,
+
+$$
+t_{1/2} = \frac{\ln 2}{\lambda_z}, \qquad
+\mathrm{AUC}_{\infty} = \mathrm{AUC}_{\mathrm{last}} + \frac{C_{\mathrm{last}}}{\lambda_z}, \qquad
+\%\mathrm{AUC}_{\mathrm{extra}} = 100\,\frac{\mathrm{AUC}_{\infty} - \mathrm{AUC}_{\mathrm{last}}}{\mathrm{AUC}_{\infty}}
+$$
+
+$$
+\mathrm{AUMC}_{\infty} = \mathrm{AUMC}_{\mathrm{last}} + \frac{T_{\mathrm{last}}\,C_{\mathrm{last}}}{\lambda_z} + \frac{C_{\mathrm{last}}}{\lambda_z^{2}}
+$$
+
+and the predicted variants, $\mathrm{AUC}_{\infty,\mathrm{pred}}$ and $\mathrm{AUMC}_{\infty,\mathrm{pred}}$, replace $C_{\mathrm{last}}$ by $\widehat{C}_{\mathrm{last}}$. The span of the terminal phase is the difference between $T_{\mathrm{last}}$ and the time gathered at the starting position of the selected candidate, and the number of terminal half-lives is that span divided by $t_{1/2}$. A span covering few half-lives indicates a terminal rate that was estimated over a short stretch of the decline and should be judged accordingly.
+
+# Clearance, volume, and residence time
+
+These metrics combine the dose with the exposure and terminal quantities, so they are elementwise operations on tensors of one value per profile, and the route enters as a mask on which expressions apply. With dose $D$,
+
+$$
+\mathrm{CL} = \frac{D}{\mathrm{AUC}_{\infty}}, \qquad
+V_z = \frac{\mathrm{CL}}{\lambda_z}, \qquad
+\mathrm{MRT}_{\infty} = \frac{\mathrm{AUMC}_{\infty}}{\mathrm{AUC}_{\infty}}
+$$
+
+after an intravenous dose, and the same expressions give the apparent values, $\mathrm{CL}/F$ and $V_z/F$, after an extravascular dose, for which bioavailability, $F$, is unknown. The volume at steady state after an intravenous bolus is $V_{ss} = \mathrm{CL} \cdot \mathrm{MRT}_{\infty}$. After a constant-rate infusion of duration $T_{\mathrm{inf}}$ the residence time is corrected for the input, $\mathrm{MRT}_{\mathrm{system}} = \mathrm{MRT}_{\infty} - T_{\mathrm{inf}}/2$, and $V_{ss} = \mathrm{CL} \cdot \mathrm{MRT}_{\mathrm{system}}$. After extravascular dosing the residence time includes the time for absorption, so a systemic $V_{ss}$ is not identifiable without further assumptions and is reported as such and not as a number.
+
+# Steady state and multiple doses
+
+Each profile is taken to be one dosing interval of length $\tau$ at steady state, with time measured from that dose, and the dosing interval is a per-profile entry of the metadata. The area over the interval, $\mathrm{AUC}_{\tau}$, is the partial area above, and the extrema are masked reductions over the window of usable samples up to $\tau$, which is a mask formed by comparing $A$ with $\tau$ broadcast along the time axis,
+
+$$
+C_{\max,ss} = \max_j \left\{ C_{ij} : U_{ij} = 1,\ A_{ij} \le \tau_i \right\}, \qquad
+C_{\min,ss} = \min_j \left\{ C_{ij} : U_{ij} = 1,\ A_{ij} \le \tau_i \right\}
+$$
+
+and then
+
+$$
+C_{\mathrm{avg},ss} = \frac{\mathrm{AUC}_{\tau}}{\tau}, \qquad
+\text{Fluctuation} = 100\,\frac{C_{\max,ss} - C_{\min,ss}}{C_{\mathrm{avg},ss}}, \qquad
+\text{Swing} = 100\,\frac{C_{\max,ss} - C_{\min,ss}}{C_{\min,ss}}, \qquad
+\text{Peak-trough ratio} = \frac{C_{\max,ss}}{C_{\min,ss}}
+$$
+
+with the swing and the ratio defined only for a positive trough. The accumulation ratio relates two profiles of the same participant, $R_{\mathrm{acc}} = \mathrm{AUC}_{\tau,ss}/\mathrm{AUC}_{\tau,\mathrm{first}}$, and the profile that holds the first-dose area is found by an explicit index per profile and gathered, since the order of the rows must not be assumed. A long profile that spans several doses is not segmented into intervals.
+
+# Urine and normalized metrics
+
+Urine collections have their own time axis, $U$ intervals per profile, with a concentration, $C_u$, and a volume, $V_u$, for each. The amount excreted in each interval and in total, the fraction of the dose, and the renal clearance relative to the plasma exposure of the same profile are
+
+$$
+\Delta A_e = C_u \odot V_u, \qquad
+A_e = \Delta A_e\,\mathbf{1}, \qquad
+f_e = \frac{A_e}{D}, \qquad
+\mathrm{CL}_R = \frac{A_e}{\mathrm{AUC}_{\mathrm{last}}}
+$$
+
+where a collection with an unknown volume or an incomplete interval is a distinct state and the recovery is reported as not estimable, not as zero. The dose-normalized metrics are the quotients of $C_{\max}$ and of $\mathrm{AUC}_{\mathrm{last}}$ by the dose. Ratios across analytes or periods, such as that of a metabolite to its parent, are gathers of the numerator and denominator on a deterministic key, with a mask for denominators that are invalid.
+
+# Below-quantification and missing data
+
+The policies for below-quantification (BLQ) samples are applied before any metric as transformations of the tensors. A substitution is a masked assignment, with the substituted value $0$, $L/2$, or $L/\sqrt{2}$, where $L$ is the quantification limit of the sample, and an exclusion removes the sample from the usable mask. The rule applied to a BLQ sample depends on its position, which is found by two scans of the mask of quantifiable samples: a sample at or before the dose time is pre-dose, a sample with no quantifiable sample after it (a reverse scan) is terminal, and any other is post-dose. A rule can therefore be set for each of the three positions, and the usual convention of zero for pre-dose and exclusion for the others is one choice among several. An explicit exclusion by the analyst takes precedence over a substitution, and each substituted or bridged sample is counted and flagged in the output of the profile. None of the substitutions is unbiased in general, so the choice is part of the estimand and not a detail of the calculation.
+
+# Sparse designs
+
+When each participant contributes few samples, as in destructive sampling, the mean exposure is calculated from the mean concentration at each scheduled occasion, $\bar{C}_j = \sum_i U_{ij} C_{ij} / \sum_i U_{ij}$, weighted by the trapezoidal weights, $w_j$, of the schedule,
+
+$$
+\widehat{\mathrm{AUC}} = \sum_j w_j \bar{C}_j, \qquad
+\widehat{\mathrm{Var}}\left(\widehat{\mathrm{AUC}}\right) = \sum_j w_j^{2}\,\frac{s_j^{2}}{n_j}
+$$
+
+where $s_j^2$ and $n_j$ are the variance and the number of samples at occasion $j$, and the variance is valid when different participants contribute at each occasion. If participants contribute at several occasions the covariance between occasions must be included, $w^\top \Sigma_{\bar{C}} w$. These are reductions and contractions over the participant axis. The composite curve is defined at the scheduled occasions, so it is a different estimand from an integral of individual profiles at their actual times, and the choice should be stated.
+
+# Metrics for the example
+
+Table S1.2 gives the metrics of the five participants of the main text, obtained by these expressions.
+
+```{r}
+#| label: example-metrics
+#| results: asis
+d <- cx_example_data()
+m <- c("cmax", "tmax", "clast", "tlast", "auclast", "aumclast", "lambda_z", "half_life",
+       "aucinf_obs", "pct_auc_extrapolated", "cl_f", "vz_f", "mrt_inf", "vss")
+fit <- opnca::opnca(d, lloq = "LLOQ", blq = "BLQ", missing = "MS", nominal_time = "NOMINAL",
+                    metrics = m, terminal = opnca::terminal_rules(exclude_tmax = TRUE))
+r <- as.data.frame(fit$results)
+lab <- c(cmax = "Cmax", tmax = "Tmax", clast = "Clast", tlast = "Tlast", auclast = "AUClast",
+         aumclast = "AUMClast", lambda_z = "lambda_z", half_life = "t1/2", aucinf_obs = "AUCinf",
+         pct_auc_extrapolated = "% extrapolated", cl_f = "CL/F", vz_f = "Vz/F", mrt_inf = "MRT",
+         vss = "Vss")
+ids <- unique(r$profile_id)
+tab <- sapply(ids, function(i) {
+  v <- r$value[r$profile_id == i][match(m, r$metric[r$profile_id == i])]
+  ifelse(is.na(v), ifelse(m == "vss", "not identifiable", "not estimable"), formatC(v, digits = 4, format = "g"))
+})
+tab <- data.frame(Metric = lab[m], tab, check.names = FALSE, row.names = NULL)
+cat("\n\n**Table S1.2.** Metrics of the five participants of the main text (default policy for BLQ samples; Vss is not identifiable after an oral dose).\n\n")
+flextable(tab) |> style_ft(c(1.3, rep(1.0, length(ids)))) |> align(j = 2:(length(ids) + 1), align = "right", part = "all")
+```

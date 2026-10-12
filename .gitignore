@@ -18,3 +18,9 @@
 
 /.luarc.json
 tensor_nca_learning_guide.md
+WRITING_STYLE.md
+Rplots.pdf
+__pycache__/
+scripts/fixture_agreement/target/
+.DS_Store
+unmatched_glossary_terms.log

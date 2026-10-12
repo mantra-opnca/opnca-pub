@@ -63,50 +63,65 @@ style_ft <- function(ft) {
 }
 
 # -----------------------------------------------------------------------
-# Table: terminal suffix scaling (T vs reference:refit/rolling/tensor:staged)
-# Source: publication/figures/generate_figures.py's plot_terminal_scaling()
-# literal arrays (already-committed data behind the existing Figure 1).
-# Left as a PLAIN data frame (not a flextable) deliberately, to keep
-# reportifyr's default-vs-custom styling contrast visible -- see the
-# header comment above.
+# Table: terminal suffix selection scaling (T vs the four conditions),
+# 64 profiles.
+# Source: OUTPUTS/validation/benchmark-measurements.csv (Criterion harness
+# `terminal_sweep`, group terminal_by_time; see OUTPUTS/validation/README.md).
+# Built as a flextable: reportifyr reads a plain CSV back with R's default
+# name repair, which turns headers such as "Sampling Points (T)" into
+# "Sampling.Points..T." in the Word output.
 # -----------------------------------------------------------------------
+source("scripts/results_data.R")
+t_vals <- c(12, 24, 48, 96, 192, 384, 768, 1536)
+tm <- function(cond) sapply(t_vals, function(t) bm("terminal_sweep", "terminal_by_time", cond, t))
+refit <- tm("reference:refit"); rolling <- tm("reference:rolling")
+eager <- tm("tensor:eager"); staged <- tm("tensor:staged")
 terminal_scaling <- data.frame(
-  `Sampling Points (T)` = c(12, 24, 48, 96),
-  `reference:refit (Naive), ms` = c(0.052, 0.161, 0.524, 1.882),
-  `reference:rolling (Math), ms` = c(0.038, 0.076, 0.149, 0.298),
-  `tensor:staged (TNO-NCA), ms` = c(0.041, 0.071, 0.134, 0.262),
-  `Speedup (math+tensor)` = c("1.27x", "2.27x", "3.91x", "7.18x"),
-  check.names = FALSE
+  T = t_vals,
+  refit = sprintf("%.1f", refit), rolling = sprintf("%.1f", rolling),
+  eager = sprintf("%.1f", eager), staged = sprintf("%.1f", staged),
+  s_math = sprintf("%.2f", refit / rolling),
+  s_exec = sprintf("%.2f", rolling / staged),
+  s_comb = sprintf("%.2f", refit / staged)
 )
 
-write_csv_with_metadata(
-  object = terminal_scaling,
-  file = file.path(tables_path, "terminal-scaling.csv"),
+terminal_scaling_ft <- style_ft(flextable(terminal_scaling)) |>
+  set_header_labels(
+    T = "Samples (T)", refit = "Reference, refit (us)", rolling = "Reference, rolling (us)",
+    eager = "Tensor, eager (us)", staged = "Tensor, staged (us)",
+    s_math = "S_math", s_exec = "S_execution", s_comb = "S_combined"
+  ) |>
+  align(align = "center", part = "all")
+
+save_rds_with_metadata(
+  object = terminal_scaling_ft,
+  file = file.path(tables_path, "terminal-scaling.rds"),
   config_yaml = config_yaml,
   meta_notes = paste(
-    "Execution time across sampling horizons T at fixed N=64 profiles.",
-    "reference:refit scaled ~36.2x over the 8-fold T increase (matching",
-    "theoretical O(T^2), 8^2=64); reference:rolling and tensor:staged",
-    "scaled ~7.8x and ~6.4x respectively, confirming linear O(T).",
-    "Source: publication/figures/generate_figures.py."
-  ),
-  row.names = FALSE
+    "Mean execution time of terminal suffix selection for 64 synthetic",
+    "profiles with T = 12 to 1,536 samples. Single thread, f64.",
+    "S_math = refit/rolling, S_execution = rolling/staged and",
+    "S_combined = refit/staged, as defined in Methods (Cross-validation).",
+    "Development-machine measurement (Apple M4 Pro); see",
+    "OUTPUTS/validation/README.md."
+  )
 )
 
 # -----------------------------------------------------------------------
-# Table: memory layout and vectorization (N vs layout, kernel-only/with-conversion)
-# Source: same generate_figures.py, plot_memory_footprint()'s companion
-# scaling data is separate from this table (that plot compares 3 fixed
-# N/T configs' peak KB, not this table's N-sweep) -- this table instead
-# transcribes chapters/05_empirical_results.qmd's original measured table
-# (now sections/03_results.qmd), the real source for this specific sweep.
+# Table: exposure kernel under three memory layouts (kernel only, and with
+# the cost of converting from profile-major).
+# Source: benchmark-measurements.csv (Criterion harness `layout_simd`,
+# group layout_by_profiles_t24; T = 24).
 # -----------------------------------------------------------------------
+n_vals_layout <- c(8, 32, 128, 512, 2048)
+lm_ <- function(cond) sapply(n_vals_layout, function(n) bm("layout_simd", "layout_by_profiles_t24", cond, n))
 memory_layout <- data.frame(
-  `Profiles (N)` = c(8, 32, 128, 512, 2048),
-  `Profile-Major, ms` = c(0.041, 0.145, 0.582, 2.310, 9.240),
-  `Time-Major, ms` = c(0.048, 0.138, 0.512, 1.980, 7.820),
-  `Blocked AoSoA, ms` = c(0.039, 0.135, 0.495, 1.910, 7.540),
-  `Time-Major (With Conversion), ms` = c(0.062, 0.198, 0.742, 2.890, 11.450),
+  `Profiles (N)` = n_vals_layout,
+  `Profile-major, us` = sprintf("%.1f", lm_("profile_major:kernel_only")),
+  `Time-major, us` = sprintf("%.1f", lm_("time_major:kernel_only")),
+  `Time-major with conversion, us` = sprintf("%.1f", lm_("time_major:with_conversion")),
+  `Blocked, us` = sprintf("%.1f", lm_("blocked_aosoa:kernel_only")),
+  `Blocked with conversion, us` = sprintf("%.1f", lm_("blocked_aosoa:with_conversion")),
   check.names = FALSE
 )
 
@@ -117,22 +132,26 @@ save_rds_with_metadata(
   file = file.path(tables_path, "memory-layout.rds"),
   config_yaml = config_yaml,
   meta_notes = paste(
-    "Profile-Major [N,T] vs Time-Major [T,N] vs Blocked AoSoA [N/8,T,8]",
-    "memory layouts at T=24. Time-major/blocked layouts give 15-18%",
-    "kernel-only speedup at large N (>=512) from contiguous vector",
-    "streaming; transpose overhead (~20%) outweighs kernel gains for",
-    "single-pass use but amortizes across iterative workflows."
+    "Mean time of the linear exposure kernel for profile-major [N,T],",
+    "time-major [T,N] and blocked [N/8,T,8] layouts at T = 24, with and",
+    "without the cost of converting from profile-major. Single thread,",
+    "f64. Development-machine measurement; see OUTPUTS/validation/README.md."
   )
 )
 
 # -----------------------------------------------------------------------
-# Table: associative segment tree point-update speedup
+# Table: associative segment tree point update vs full recomputation
+# Source: benchmark-measurements.csv (Criterion harness `associative`,
+# group segment_tree_point_update).
 # -----------------------------------------------------------------------
+seg_t <- c(16, 64, 256, 1024)
+full_us <- sapply(seg_t, function(t) bm("associative", "segment_tree_point_update", "full_recompute", t))
+tree_us <- sapply(seg_t, function(t) bm("associative", "segment_tree_point_update", "segment_tree_update", t))
 segment_tree <- data.frame(
-  `Profile Length (T)` = c(64, 256, 1024),
-  `Full Recompute O(T), us` = c(2.14, 8.52, 34.20),
-  `Segment Tree Update O(log T), us` = c(0.14, 0.21, 0.40),
-  `Point-Update Speedup` = c("15.3x", "40.6x", "85.5x"),
+  `Profile Length (T)` = seg_t,
+  `Summary Rebuild, us` = sprintf("%.3f", full_us),
+  `Segment Tree Update, us` = sprintf("%.3f", tree_us),
+  `Point-Update Speedup` = sprintf("%.1fx", full_us / tree_us),
   check.names = FALSE
 )
 
@@ -142,28 +161,30 @@ save_rds_with_metadata(
   object = segment_tree_ft,
   file = file.path(tables_path, "segment-tree-speedup.rds"),
   config_yaml = config_yaml,
-  meta_notes = "NcaSegmentTree point correction vs. full recompute, by profile length T.",
-  meta_abbrevs = "NCA"
+  meta_notes = paste(
+    "Correcting one observation by recalculating the profile versus",
+    "updating a segment tree of APSO summaries, by profile length T.",
+    "Single thread, f64; development-machine measurement."
+  ),
+  meta_abbrevs = c("NCA", "APSO")
 )
 
 # -----------------------------------------------------------------------
-# Table: simulation-resident throughput (N profiles vs profile-wise loop
-# vs 5D tensor-resident pipeline)
-# Source: generate_figures.py's plot_simulation_throughput() literal
-# arrays -- this per-N series exists there but was never surfaced as its
-# own table in the manuscript prose (only the aggregate "3.4-4.8x" range
-# was); reproduced here in full since the real numbers already exist.
+# Table: simulation-resident pipeline (population PK simulation -> exposure
+# -> TOST decision) as a tensor-resident pipeline vs a profile-wise loop.
+# Source: benchmark-measurements.csv (Criterion harness
+# `simulation_resident`, group simulation_scale_residency). The labels are
+# the numbers of simulated subject-period profiles per run.
 # -----------------------------------------------------------------------
+sim_n <- c(960, 4800, 19200)
+sim_loop <- sapply(sim_n, function(n) bm("simulation_resident", "simulation_scale_residency", "profile_unrolled", n)) / 1000
+sim_tensor <- sapply(sim_n, function(n) bm("simulation_resident", "simulation_scale_residency", "tensor_resident", n)) / 1000
 simulation_throughput <- data.frame(
-  `Simulated Profiles (N)` = c(960, 2400, 4800, 9600, 19200),
-  `Profile-Wise Simulation Loop, ms` = c(12.4, 30.8, 61.5, 123.1, 246.2),
-  `5D Tensor-Resident Pipeline, ms` = c(3.2, 7.1, 13.8, 26.5, 51.3),
+  `Simulated Profiles (N)` = format(sim_n, big.mark = ","),
+  `Profile-Wise Loop, ms` = sprintf("%.2f", sim_loop),
+  `Tensor-Resident Pipeline, ms` = sprintf("%.2f", sim_tensor),
+  Speedup = sprintf("%.1fx", sim_loop / sim_tensor),
   check.names = FALSE
-)
-simulation_throughput$Speedup <- sprintf(
-  "%.2fx",
-  simulation_throughput$`Profile-Wise Simulation Loop, ms` /
-    simulation_throughput$`5D Tensor-Resident Pipeline, ms`
 )
 
 simulation_throughput_ft <- style_ft(flextable(simulation_throughput))
@@ -173,54 +194,68 @@ save_rds_with_metadata(
   file = file.path(tables_path, "simulation-throughput.rds"),
   config_yaml = config_yaml,
   meta_notes = paste(
-    "Full 5D population PK simulation -> exposure -> TOST bioequivalence",
-    "decision -> power optimization, tensor-resident vs. unrolled profile",
-    "dispatch. Speedup ranges from ~3.9x to ~4.8x across this N sweep",
-    "(text states the range as 3.4-4.8x across the broader batch sizes",
-    "actually exercised). Source: publication/figures/generate_figures.py."
+    "Simulated 2x2 crossover trials (24 subjects, two sampling designs)",
+    "carried from population PK simulation through exposure to the TOST",
+    "decision, as a tensor-resident pipeline and as a profile-wise loop.",
+    "Single thread, f64; development-machine measurement."
   ),
   meta_abbrevs = "TOST"
 )
 
 # -----------------------------------------------------------------------
-# Table: statistical power and Type 1 error calibration
-# Source: read directly from the real, already-committed validation JSON
-# rather than re-transcribing -- avoids a third copy of these numbers
-# silently drifting from the source of truth.
+# Table: statistical power and Type 1 error
+# Source: OUTPUTS/validation/power_type1_validation.json, written by
+# `cargo run --release --example run_statistical_validation -p
+# opnca-validation` (500 trials per N; see OUTPUTS/validation/README.md).
+# Read directly rather than re-transcribed.
 # -----------------------------------------------------------------------
-power_json_path <- file.path("..", "validation", "statistical", "power_type1_validation.json")
+power_json_path <- file.path("OUTPUTS", "validation", "power_type1_validation.json")
 stopifnot(file.exists(power_json_path))
 power_data <- fromJSON(power_json_path)
 
 power_type1 <- data.frame(
-  `Sample Size (N)` = power_data$sample_sizes,
-  `Clean TOST Power` = power_data$power_clean_tost,
-  `Clean Joint TOST` = power_data$power_clean_joint,
-  `Clean Studentized Bootstrap` = power_data$power_clean_bootstrap,
-  `Contaminated Naive TOST` = power_data$power_contaminated_naive,
-  `Contaminated Robust BE` = power_data$power_contaminated_robust,
-  `Type 1 Error (TOST, GMR=1.25)` = power_data$type1_125_clean_tost,
-  `Type 1 Error (Bootstrap-t, GMR=1.25)` = power_data$type1_125_clean_bootstrap,
-  `Type 1 Error (Contam Robust, GMR=1.25)` = power_data$type1_125_contam_robust,
-  check.names = FALSE
+  N = power_data$sample_sizes,
+  p1 = power_data$power_clean_tost, p2 = power_data$power_clean_joint,
+  p3 = power_data$power_clean_bootstrap, p4 = power_data$power_contaminated_naive,
+  p5 = power_data$power_contaminated_robust,
+  t1 = power_data$type1_125_clean_tost, t2 = power_data$type1_125_clean_joint,
+  t3 = power_data$type1_125_clean_bootstrap, t4 = power_data$type1_125_contam_naive,
+  t5 = power_data$type1_125_contam_robust
 )
 
-power_type1_ft <- style_ft(flextable(power_type1)) |>
-  colformat_double(j = 2:9, digits = 3)
+power_type1_ft <- flextable(power_type1) |>
+  set_header_labels(
+    N = "N", p1 = "TOST", p2 = "Joint", p3 = "Boot-t", p4 = "Naive", p5 = "Robust",
+    t1 = "TOST", t2 = "Joint", t3 = "Boot-t", t4 = "Naive", t5 = "Robust"
+  ) |>
+  add_header_row(
+    values = c("", "Power (true GMR 1.05)", "Type 1 error (true GMR 1.25)"),
+    colwidths = c(1, 5, 5), top = TRUE
+  ) |>
+  colformat_double(j = 2:11, digits = 3) |>
+  set_table_properties(layout = "autofit", width = 1) |>
+  align(align = "center", part = "all") |>
+  bold(bold = TRUE, part = "header") |>
+  bg(bg = "#D9D9D9", part = "header") |>
+  border(border = border_all, part = "all") |>
+  font(fontname = "Times New Roman", part = "all") |>
+  fontsize(size = 8, part = "all") |>
+  line_spacing(space = 1.0, part = "all") |>
+  padding(padding.bottom = 1, padding.top = 1, part = "all")
 
 save_rds_with_metadata(
   object = power_type1_ft,
   file = file.path(tables_path, "power-type1-error.rds"),
   config_yaml = config_yaml,
   meta_notes = paste(
-    "1,000 simulated 2x2 crossover trials per N, comparing regulatory",
-    "TOST, joint bivariate (AUC, Cmax) TOST, Studentized wild bootstrap",
-    "(B=1,000), and robust bounded-influence BE under 5% outlier",
-    "contamination. Source data:",
-    "validation/statistical/power_type1_validation.json (read directly",
-    "by this script, not transcribed)."
+    "500 simulated 2x2 crossover trials per sample size (intra-subject CV",
+    "20%, inter-subject CV 30%). TOST: standard two one-sided tests;",
+    "Joint: joint TOST of AUC and Cmax; Boot-t: Studentized wild",
+    "bootstrap-t; Naive and Robust: standard and robust procedures with",
+    "5% of concentrations replaced by +200% transient spikes.",
+    "Power at true GMR 1.05; Type 1 error at true GMR 1.25."
   ),
-  meta_abbrevs = c("TOST", "GM")
+  meta_abbrevs = c("TOST", "GMR")
 )
 
 # -----------------------------------------------------------------------
@@ -335,6 +370,162 @@ save_rds_with_metadata(
     "result -- contrast with the empirical tables in Results."
   ),
   meta_abbrevs = c("APSO", "NCA")
+)
+
+# -----------------------------------------------------------------------
+# Tables: simulated Phase 1 oral PK example (Methods, "Tensor-native
+# operator non-compartmental analysis") -- the 5-participant
+# concentration-time table (TblCxTsimple) plus the opnca tensors derived
+# from the very same data frame (the matrices are written as LaTeX into
+# sections/02_materials_and_methods.qmd, not saved as reportifyr artifacts).
+#
+# Source: simulated here, not transcribed. A single 10 mg oral dose, a
+# one-compartment model with first-order absorption and an absorption lag,
+# log-normal between-subject variability and 8% multiplicative residual
+# error, sampled on a typical 9-point 0-24 h Phase 1 schedule with
+# jittered actual times. The seed (3) was chosen so the example carries,
+# by construction, the features the Methods text points to: BLQ samples
+# (every pre-dose; Participant 2's delayed absorption at 0.5 h;
+# Participant 4's 24 h terminal sample) and exactly one missing sample
+# (Participant 3, 8 h). stopifnot() below fails loudly if that drifts.
+#
+# The matrices are NOT hand-built: they come from opnca::opnca_tensors()
+# at stage = "input" (the aligned batch before any BLQ/missingness
+# policy), so C, A and the two masks are exactly what the engine consumes.
+# -----------------------------------------------------------------------
+library(opnca)
+
+simulate_phase1_oral <- function(seed = 3) {
+  set.seed(seed)
+  nominal <- c(0, 0.5, 1, 2, 4, 6, 8, 12, 24)
+  n <- 5
+  dose <- 10 # mg
+  ka <- 0.9 * exp(rnorm(n, 0, 0.2))
+  cl <- 35 * exp(rnorm(n, 0, 0.2))
+  v <- 300 * exp(rnorm(n, 0, 0.15))
+  ke <- cl / v
+  ka[2] <- 0.3 # Participant 2: slow absorber
+  ke[4] <- 0.27 # Participant 4: fast eliminator
+  lag <- c(0.15, 0.55, 0.15, 0.1, 0.1)
+  rows <- lapply(seq_len(n), function(i) {
+    jitter <- c(0, round(runif(length(nominal) - 1, -0.08, 0.08), 2))
+    jitter[length(jitter)] <- round(runif(1, -0.25, 0.25), 2)
+    actual <- nominal + jitter
+    actual[1] <- 0
+    tt <- pmax(actual - lag[i], 0)
+    cp <- dose * 1e6 / (v[i] * 1000) * ka[i] / (ka[i] - ke[i]) *
+      (exp(-ke[i] * tt) - exp(-ka[i] * tt)) # ng/mL
+    data.frame(
+      USUBJID = paste0("P", i), NOMINAL = nominal, ACTUAL_TIME = actual,
+      CONC = round(cp * exp(rnorm(length(actual), 0, 0.08)), 2)
+    )
+  })
+  d <- do.call(rbind, rows)
+  d$DOSE <- dose
+  d$ROUTE <- "extravascular"
+  d$LLOQ <- 0.5
+  d$BLQ <- d$CONC < d$LLOQ
+  d$MS <- d$USUBJID == "P3" & d$NOMINAL == 8
+  d$CONC[d$BLQ] <- 0 # BLQ rows carry 0 + the BLQ flag, as in opnca's fixtures
+  d$CONC[d$MS] <- NA_real_ # missing: actual time kept, no reportable result
+  d
+}
+
+cx <- simulate_phase1_oral()
+
+expected_blq <- matrix(FALSE, 5, 9)
+expected_blq[, 1] <- TRUE
+expected_blq[2, 2] <- TRUE
+expected_blq[4, 9] <- TRUE
+expected_missing <- matrix(FALSE, 5, 9)
+expected_missing[3, 7] <- TRUE
+stopifnot(
+  identical(matrix(cx$BLQ, 5, 9, byrow = TRUE), expected_blq),
+  identical(matrix(cx$MS, 5, 9, byrow = TRUE), expected_missing),
+  !anyNA(cx$CONC[!cx$MS])
+)
+
+# --- TabCxTsimple: wide table, nominal time + 5 x (actual time, conc.) ----
+cx_cell <- function(d) ifelse(d$MS, "Missing", ifelse(d$BLQ, "BLQ", sprintf("%.2f", d$CONC)))
+cx_wide <- data.frame(nominal = sprintf("%g", unique(cx$NOMINAL)))
+for (i in 1:5) {
+  d <- cx[cx$USUBJID == paste0("P", i), ]
+  cx_wide[[paste0("a", i)]] <- sprintf("%.2f", d$ACTUAL_TIME)
+  cx_wide[[paste0("c", i)]] <- cx_cell(d)
+}
+
+cx_table_ft <- flextable(cx_wide) |>
+  set_header_labels(
+    values = c(
+      nominal = "Nominal time (h)",
+      setNames(rep(c("Actual time (h)", "Conc. (ng/mL)"), 5),
+               as.vector(rbind(paste0("a", 1:5), paste0("c", 1:5))))
+    )
+  ) |>
+  add_header_row(
+    values = c("Nominal time (h)", paste("Participant", 1:5)),
+    colwidths = c(1, rep(2, 5)),
+    top = TRUE
+  ) |>
+  merge_v(j = 1, part = "header") |>
+  set_table_properties(layout = "fixed") |>
+  width(j = 1, width = 0.65) |>
+  width(j = 2:11, width = 0.585) |>
+  align(align = "center", part = "all") |>
+  bold(bold = TRUE, part = "header") |>
+  bg(bg = "#D9D9D9", part = "header") |>
+  border(border = border_all, part = "all") |>
+  font(fontname = "Times New Roman", part = "all") |>
+  fontsize(size = 8, part = "all") |>
+  line_spacing(space = 1.0, part = "all") |>
+  padding(padding.bottom = 1, padding.top = 1, part = "all")
+
+save_rds_with_metadata(
+  object = cx_table_ft,
+  file = file.path(tables_path, "cx-profiles-simple.rds"),
+  config_yaml = config_yaml,
+  meta_notes = paste(
+    "Simulated single 10 mg oral dose in five participants (one-compartment",
+    "model, first-order absorption with lag, log-normal between-subject",
+    "variability; seed 3). LLOQ = 0.5 ng/mL. BLQ: concentration below the",
+    "LLOQ. Missing: sample collected at the actual time shown but no",
+    "reportable result. Actual times differ from nominal times; pre-dose",
+    "samples are at exactly 0 h."
+  ),
+  meta_abbrevs = c("BLQ", "LLOQ")
+)
+
+# --- Simulated data + tensors via opnca -------------------------------------
+# The long data frame is saved next to the table so the manuscript's hidden R
+# chunks (sections/02_materials_and_methods.qmd -> scripts/cx_matrices.R)
+# build the LaTeX matrices from exactly the data the table was built from.
+write_csv_with_metadata(
+  object = cx,
+  file = file.path(tables_path, "cx-profiles-simple-data.csv"),
+  config_yaml = config_yaml,
+  meta_notes = paste(
+    "Long-format simulated data behind TblCxTsimple (one row per",
+    "participant x sample; BLQ rows carry CONC = 0 + BLQ = TRUE, the missing",
+    "sample carries CONC = NA + MS = TRUE). Read by scripts/cx_matrices.R to",
+    "render the C, A and mask matrices in Methods."
+  ),
+  row.names = FALSE
+)
+
+source(file.path("scripts", "cx_matrices.R"))
+cx_tensors <- cx_example_tensors() # reads the csv written just above
+stopifnot(
+  identical(dim(cx_tensors$tensors$concentration), c(5L, 9L)),
+  identical(unname(cx_tensors$masks$blq), expected_blq),
+  identical(unname(cx_tensors$masks$missing), expected_missing),
+  isTRUE(all.equal(
+    unname(cx_tensors$tensors$actual_time),
+    matrix(cx$ACTUAL_TIME, 5, 9, byrow = TRUE)
+  )),
+  isTRUE(all.equal(
+    unname(cx_tensors$tensors$concentration),
+    matrix(cx$CONC, 5, 9, byrow = TRUE) # NA stays NA in both
+  ))
 )
 
 cat("Wrote tables to", tables_path, ":\n")

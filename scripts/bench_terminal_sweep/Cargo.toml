@@ -1,0 +1,23 @@
+[package]
+name = "opnca-terminal-sweep"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dev-dependencies]
+opnca-types = { path = "/Users/jprybylski/opnca/crates/opnca-types" }
+opnca-backend-api = { path = "/Users/jprybylski/opnca/crates/opnca-backend-api" }
+opnca-backend-ndarray = { path = "/Users/jprybylski/opnca/crates/opnca-backend-ndarray" }
+opnca-tensor-engine = { path = "/Users/jprybylski/opnca/crates/opnca-tensor-engine" }
+opnca-reference-engine = { path = "/Users/jprybylski/opnca/crates/opnca-reference-engine" }
+opnca-io = { path = "/Users/jprybylski/opnca/crates/opnca-io" }
+opnca-policy = { path = "/Users/jprybylski/opnca/crates/opnca-policy" }
+ndarray = { version = "0.17", features = ["serde"] }
+criterion = "0.5"
+
+[[bench]]
+name = "terminal_sweep"
+harness = false
+path = "benches/terminal_sweep.rs"

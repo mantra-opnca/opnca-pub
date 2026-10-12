@@ -52,7 +52,7 @@
         "pkgconfig.version": "2.0.3",
         "pillar.version": "1.11.1",
         "gtable.version": "0.3.6",
-        "data.table.version": "1.18.6.1",
+        "data.table.version": "1.18.4",
         "glue.version": "1.8.1",
         "Rcpp.version": "1.1.2",
         "systemfonts.version": "1.3.2",
@@ -66,7 +66,7 @@
         "datasets.version": "4.6.1",
         "htmltools.version": "0.5.9",
         "patchwork.version": "1.3.2",
-        "rmarkdown.version": "2.32",
+        "rmarkdown.version": "2.31",
         "compiler.version": "4.6.1",
         "S7.version": "0.2.2",
         "askpass.version": "1.2.1",
@@ -76,24 +76,24 @@
   },
   "source_meta": {
     "type": "script",
-    "creation_author": "FILE NOT TRACKED BY GIT",
-    "latest_author": "FILE NOT TRACKED BY GIT",
+    "creation_author": "John Prybylski <jprybylski@gmail.com>",
+    "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01_generate_tables.R",
-    "creation_time": "FILE NOT TRACKED BY GIT",
-    "latest_time": "2026-09-05 13:02:03"
+    "creation_time": "2026-09-05 17:11:27",
+    "latest_time": "2026-09-05 17:11:27"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/memory-layout.rds",
-    "creation_time": "2026-09-05 13:02:03",
+    "creation_time": "2026-10-12 17:24:08",
     "file_type": "rds",
     "meta_type": "NA",
-    "hash": "9718a2ca9433281968f2c4a0c8b2cb19d914d1197c63ca9743359924f100d88a",
+    "hash": "c64c3597e70f547d62644cb3ab6d2fa64966e219da09ad7bc8ac4376735e4a93",
     "table1": false,
     "footnotes": {
       "equations": [],
       "notes": [
-        "Profile-Major [N,T] vs Time-Major [T,N] vs Blocked AoSoA [N/8,T,8] memory layouts at T=24. Time-major/blocked layouts give 15-18% kernel-only speedup at large N (>=512) from contiguous vector streaming; transpose overhead (~20%) outweighs kernel gains for single-pass use but amortizes across iterative workflows."
+        "Mean time of the linear exposure kernel for profile-major [N,T], time-major [T,N] and blocked [N/8,T,8] layouts at T = 24, with and without the cost of converting from profile-major. Single thread, f64. Development-machine measurement; see OUTPUTS/validation/README.md."
       ],
       "abbreviations": []
     }

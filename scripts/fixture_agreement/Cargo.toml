@@ -1,0 +1,15 @@
+[package]
+name = "opnca-fixture-agreement"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+opnca-io = { path = "/Users/jprybylski/opnca/crates/opnca-io" }
+opnca-likelihood = { path = "/Users/jprybylski/opnca/crates/opnca-likelihood" }
+opnca-types = { path = "/Users/jprybylski/opnca/crates/opnca-types" }
+ndarray = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -1,0 +1,50 @@
+---
+title: "Supplemental 2: Specifications of the simulations and benchmarks"
+format:
+  docx:
+    reference-doc: ../templates/aaps-reference.docx
+execute:
+  echo: false
+  warning: false
+  freeze: false
+---
+
+# Scope
+
+This document gives the specifications of the synthetic work described in Materials and Methods and reported in Results, for `opnca` version 0.1.4 (commit c46b44c). The validation of the implementation is in Supplemental 3.
+
+# Environment and timing
+
+Timings were measured on an Apple M4 Pro (48 GB) with rustc 1.98.0, using one thread, double precision, and the release profile. Each comparison used the Criterion benchmark harness with a warm-up of 1 s, a measurement time of 3 s, and 20 samples (10 for the simulation workflow); the values reported are the mean time and the bounds of the confidence interval of the mean. Peak allocation of eager and staged terminal selection was measured on 512 profiles of 96 samples. The Criterion harnesses are in the `benches` directory of the `opnca` repository. The timings are measurements of the stated workloads on one machine and are not general performance laws.
+
+# Exposure benchmark
+
+The panel computed, for every profile, the maximum, minimum, and last usable concentration with their times, and the AUC and AUMC to the last sample by the linear rule and by the linear-up/log-down rule. The batches were synthetic: 8, 32, 128, 512, and 2,048 profiles of 24 samples, and 128 profiles of 12, 24, 48, and 96 samples.
+
+Three implementations produced the panel. The reference loops over profiles in code written independently of the tensor engine. The eager implementation is the whole-batch operator graph: the extrema are separate masked reductions and gathers, and the linear and the linear-up/log-down areas are separate segment integrations, each of which stores arrays of dimension $[N,T]$ (shifted views, predecessor indices, gathered values, and segment values) before they are reduced. The fused kernel computes the whole panel in one pass over the batch and keeps only the reduced vectors, so that no array of dimension $[N,T]$ is stored apart from the inputs.
+
+The fused kernel was then run on three arrangements of the same arrays in memory. In the profile-major arrangement, $[N,T]$, the samples of one profile are adjacent. In the time-major arrangement, $[T,N]$, the values of all profiles at one sample index are adjacent. In the blocked arrangement, $[N/8,T,8]$, profiles are grouped in blocks of eight, and the eight values at one sample index are adjacent within a block. The time-major and blocked arrangements were timed with the kernel alone and with the cost of converting from profile-major included. The results of the reference, eager, and fused implementations were required to agree before timing.
+
+# Associative summaries
+
+Four properties were tested on random profiles, 100 cases each, with strictly increasing times (steps of 0.5 to 5), concentrations of 0.1 to 100, and each sample usable with a probability of 0.85 and a barrier with a probability of 0.1. (1) A summary reduced along an arbitrary binary tree of merges, and the summary of observations appended one at a time to a streaming accumulator, equal the result of the tensor engine for the whole batch and a sequential fold. (2) After a point correction, the root of a segment tree equals the summary rebuilt from all observations. (3) A segmented scan with reset flags at occasion starts equals the separate calculation of each occasion. (4) The exposure panel computed row by row from summaries equals that of the fused kernel, for both settings of bridging of missing samples and both rules for the AUMC of linear segments. Four further tests with fixed inputs check that hard barriers block a bridge, that a missing gap blocks or allows a bridge according to the policy, and that an early barrier does not suppress a later gap.
+
+The cost of correcting one observation was timed for profiles of 16, 64, 256, and 1,024 samples, with a concentration of 100 e^(-0.1 t) + 1 at hourly times, by replacing the observation at the middle position with a concentration of 42 and reading the root summary. Two conditions were compared: the update of a segment tree already built on the profile, and a rebuild of the summary of the corrected profile by a binary-tree reduction of all of its observations. The rebuild is the cost of recomputing the summary, not a direct integration of the profile.
+
+The one-shot reduction compared the fused exposure kernel with the calculation of the same panel by reducing summaries, on synthetic batches of 8 to 2,048 profiles of 24 samples and of 64 profiles of 12 to 96 samples. The equivalence of the results was checked before timing.
+
+# Worked bioequivalence trial
+
+Twenty-four subjects (12 per sequence) received a single 100 mg oral dose in each of two periods. Concentrations followed a one-compartment model with first-order absorption and a lag time, with variability in clearance, volume, and absorption rate between subjects and between periods, a proportional residual error, and a test bioavailability 95% that of the reference. The trial was analyzed for $\mathrm{AUC}_{\mathrm{last}}$ and $C_{\max}$ by the 2 x 2 contrast of the main text, and also jointly. The data were generated with a fixed seed (11) by a script that also checks the geometric mean ratio and the coefficient of variation against an independent analysis written in base R.
+
+# Operating characteristics
+
+Two-sequence, two-period trials of 8, 12, 16, 20, 24, 32, 48, and 64 subjects were simulated, 500 per size, with an intra-subject coefficient of variation of 20% and an inter-subject coefficient of variation of 30%, and sampling at 0, 0.5, 1, 2, 4, 8, 12, and 24 h. Concentrations followed a one-compartment model with first-order absorption (absorption rate 1.8 per hour, elimination rate 0.15 per hour) scaled by subject and occasion effects, with a proportional residual error of 5%, and the test formulation scaled by the true geometric mean ratio. The standard TOST was applied to $\mathrm{AUC}_{\mathrm{last}}$ and the joint TOST to $\mathrm{AUC}_{\mathrm{last}}$ and $C_{\max}$. The Studentized wild bootstrap-$t$ (200 resamples) was evaluated in the first 100 of the 500 trials of each size, so its Monte Carlo error is larger. In the scenarios with contamination, every post-dose concentration was multiplied by 2.5 with a probability of 5%. The screened analysis excluded the observations flagged by three point-level rules (a z-score above 2.5, a kinetic curvature above 30, and Dixon's Q test at the 5% level) before the standard TOST, which is a data-dependent exclusion and not a recognized regulatory procedure. Decisions of the standard TOST, the joint TOST, the bootstrap, and the screened analysis were compared by agreement and Cohen's kappa in 500 further trials of 24 subjects at a true geometric mean ratio of 1.05, in which 3% of the post-dose concentrations were multiplied by 2.5. The seeded simulation is the example `run_statistical_validation` of the `opnca-validation` crate.
+
+# Simulation-to-decision workflow
+
+The workflow simulated a population, calculated exposure, applied the TOST, and optimized power over the design. It was run as a tensor-resident pipeline and as a profile-wise loop for 960, 4,800, and 19,200 simulated subject-period profiles, and the optimization was run with analytical derivatives and, for comparison, with finite differences.
+
+# Terminal-phase benchmark
+
+Suffix selection was timed on 64 profiles of 12, 24, 48, 96, 192, 384, 768, and 1,536 samples, and on 8 to 8,192 profiles of 24 samples, for the profile-wise reference refitting every suffix, the reference with rolling sufficient statistics, tensor selection in stages, and an eager tensor variant that materializes every candidate. In staged selection the regression state is updated in three passes over the batch and the candidates are not retained, so the additional memory is of the order of $N$; the eager variant stores the state of every suffix, an array of dimension $[N,T]$ per statistic. The selections of all conditions were required to agree before timing. The grid is wider than that of the harness shipped with `opnca`.

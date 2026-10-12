@@ -1,0 +1,275 @@
+---
+title: "Supplemental 3: Validation of the TNO-NCA implementation"
+format:
+  docx:
+    reference-doc: ../templates/aaps-reference.docx
+execute:
+  echo: false
+  warning: false
+  freeze: false
+---
+
+```{r}
+#| label: setup
+library(flextable)
+root <- normalizePath("..")
+stopifnot(basename(root) == "publication")
+
+val <- file.path(root, "OUTPUTS", "validation")
+tab <- file.path(root, "OUTPUTS", "tables")
+
+# One look for every table of this document.
+style_ft <- function(ft, widths) {
+  ft <- ft |>
+    set_table_properties(layout = "fixed") |>
+    width(width = widths) |>
+    align(align = "left", part = "all") |>
+    bold(part = "header") |>
+    bg(bg = "#D9D9D9", part = "header") |>
+    border_outer() |> border_inner_h() |> border_inner_v() |>
+    font(fontname = "Times New Roman", part = "all") |>
+    fontsize(size = 8, part = "all") |>
+    valign(valign = "top", part = "all") |>
+    padding(padding = 2, part = "all")
+  ft
+}
+tab_title <- function(id, text) {
+  cat(sprintf("\n\n**Table S3.%d.** %s\n\n", id, text))
+}
+sig <- function(x, d = 8) formatC(x, digits = d, format = "g", flag = "#") |> sub(pattern = "\\.$", replacement = "")
+rel_fmt <- function(x) ifelse(x == 0, "0", formatC(x, format = "e", digits = 1))
+```
+
+# Scope
+
+This document describes the validation of `opnca` version 0.1.4 (commit c46b44c), the implementation of the framework used for the results of the main text. It lists the tests of the validation suite, the oracle and the comparison rule of each, and gives the values behind the comparisons with PKNCA and NonCompart. The comparisons run from R used the R interface to `opnca` (package version 0.2.3). The suite was run with `cargo test --release -p opnca-validation`, the fixtures with `opnca validate --fixtures validation/pknca-fixtures`, and the censored terminal fit with `cargo test --release -p opnca-likelihood --test pknca_tobit_equivalence`. All 83 tests of the suite, the 15 fixture cases, and the censored terminal test passed.
+
+# Oracles and comparison rules
+
+Every test compares a result with an oracle, something that gives the expected answer without relying on the code under test. The oracles are of six kinds (Table S3.1). The kinds differ in how much agreement can be taken to show: agreement with a closed form is evidence about correctness, and agreement with an external calculation such as PKNCA shows that the same conventions were implemented, while agreement with the reference engine shows that two separately written implementations coincide, and a consistency check shows only that a behavior is stable.
+
+```{r}
+#| results: asis
+tab_title(1, "Kinds of oracle used by the validation tests.")
+oracles <- data.frame(
+  Oracle = c("Closed form", "Reference engine", "Random inputs", "Independent computation", "External calculation", "Consistency"),
+  Description = c(
+    "The expected value is derived by hand or from an analytical expression, for example the area under a constant concentration or the clearance of an intravenous bolus.",
+    "A profile-wise implementation of the same calculations that shares only low-level numerical helpers with the tensor-native implementation, run with the naive and the rolling terminal modes.",
+    "A property that must hold for any input (homogeneity, invariance to a time shift, agreement of two implementations), evaluated on randomly generated batches. The number of cases is given in parentheses.",
+    "The quantity is recomputed in the test by separate code: a textbook analysis of variance, a central finite difference, or the per-profile result of the calculation path.",
+    "Values stored from, or computed by, PKNCA (version 0.12.1 or the development version 0.12.1.9000, commit e11248199f52) or NonCompart (version 0.8.4), independently written open-source implementations of NCA conventions. Agreement shows that the same conventions were implemented, and neither package is treated as a standard of truth.",
+    "A contract, guard, or regression: a policy takes effect, an error is raised, a result is reproducible, or an input is left unchanged. No external value is involved."
+  )
+)
+flextable(oracles) |> style_ft(c(1.5, 5)) |> autofit(add_w = 0) |> width(j = 1, width = 1.5) |> width(j = 2, width = 5)
+```
+
+Comparisons use one of three rules (Table S3.2). The tests that compare a value with a hand-written expression use the absolute rule, and those that compare two implementations over values of varying size use the relative rule, which is absolute below 1 (some tests write the floor as $\tau(1 + |b|)$, which differs by at most a factor of 2). The comparison with the textbook analysis of variance and with the Tobit method is purely relative.
+
+```{r}
+#| results: asis
+tab_title(2, "Comparison rules, with $a$ the value tested, $b$ the oracle, and $\\tau$ the tolerance.")
+rules <- data.frame(
+  Rule = c("abs", "rel", "exact"),
+  Definition = c(
+    "|a - b| < tau",
+    "|a - b| <= tau max(|a|, |b|, 1)",
+    "a = b, or the same flags, indices, counts, or text"
+  ),
+  Note = c(
+    "Closed-form tests and most comparisons of the tensor-native and reference implementations.",
+    "Properties, dose metrics, likelihood, fixtures, and the built-in battery (tau = 10^-6).",
+    "Masks, indices, identifiability flags, and some extrema."
+  )
+)
+flextable(rules) |> style_ft(c(1.0, 2.4, 3.4)) |> width(j = 1:3, width = c(1.0, 2.4, 3.4))
+```
+
+The backend tests use a relative floor: a stated absolute tolerance is replaced by 10^-9 times the larger of the two values if that is larger, so a stated tolerance of 10^-12 on a value near 300 allows about 3 x 10^-7. This is noted where it applies in Table S3.3.
+
+# Tests of the validation suite
+
+The suite has 83 tests, grouped by the calculation they test (Table S3.3). Randomly generated batches have times that increase by steps uniform on 0.01 to 5, concentrations uniform on 0 to 100, the first two samples of each profile always usable, later samples missing with probability one half, a dose of 100, and an extravascular route. They contain no BLQ or excluded samples; those are covered by the deterministic tests of data preparation, exposure, and bioequivalence.
+
+```{r}
+#| results: asis
+cat_ <- read.csv(file.path(val, "test-catalog.csv"), stringsAsFactors = FALSE)
+stopifnot(sum(cat_$n) == 83)
+cat_$area <- factor(cat_$area, levels = unique(cat_$area))
+tab_title(3, "Tests of the validation suite by calculation, with the oracle and comparison rule of each group. The column n is the number of tests in the group; tau values are as written in the tests.")
+out <- data.frame(Area = as.character(cat_$area), File = cat_$file, n = cat_$n,
+                  Checks = cat_$checks, Oracle = cat_$oracle, Comparison = cat_$comparison)
+ft <- flextable(out) |> style_ft(c(0.85, 1.4, 0.3, 2.3, 1.0, 1.15)) |>
+  merge_v(j = 1) |> valign(j = 1, valign = "top")
+width(ft, j = 1:6, width = c(0.85, 1.4, 0.3, 2.3, 1.0, 1.15))
+```
+
+```{r}
+#| results: asis
+tab_title(4, "Number of tests by area.")
+by_area <- aggregate(n ~ area, cat_, sum)
+by_area <- by_area[order(match(by_area$area, levels(cat_$area))), ]
+names(by_area) <- c("Area", "Tests")
+by_area <- rbind(by_area, data.frame(Area = "Total", Tests = sum(by_area$Tests)))
+flextable(by_area) |> style_ft(c(3, 0.8)) |> width(j = 1:2, width = c(3, 0.8)) |> bold(i = nrow(by_area))
+```
+
+# Closed-form fixtures and the built-in battery
+
+The command `opnca validate` runs a battery of 12 randomly generated cases at a fixed seed (1 profile of 6 samples, 4 of 12, and 16 of 24, each generated without a fixed route and with each of the three routes), comparing 26 scalar metrics of the tensor-native and the profile-wise implementation with the relative rule at $\tau = 10^{-6}$. It also runs three closed-form fixtures (Table S3.5), for which both implementations are compared with the expected values.
+
+```{r}
+#| results: asis
+tab_title(5, "Closed-form fixtures (validation/analytical).")
+cf <- data.frame(
+  Fixture = c("Linear ramp", "Duplicated maximum", "Monoexponential, intravenous bolus"),
+  Scenario = c("Linear integration; concentrations 10, 20, 15, 5 at 0 to 3 h.",
+               "Linear integration; two samples tie at the maximum (1 h and 2 h), and the first is taken.",
+               "Log-down integration; lambda_z 0.2, C0 80, dose 500; concentrations rounded to 6 decimals."),
+  Quantities = c("Cmax 20, Tmax 1, Clast 5, Tlast 3, AUClast 42.5",
+                 "Cmax 20, Tmax 1.0, AUClast 47.5",
+                 "lambda_z 0.2, t1/2 3.4657, CL 1.25, Vz 6.25, Vss 6.25"),
+  Tolerance = c("1e-9", "1e-9", "1e-6")
+)
+flextable(cf) |> style_ft(c(1.5, 2.6, 2.3, 0.7)) |> width(j = 1:4, width = c(1.5, 2.6, 2.3, 0.7))
+```
+
+# Comparison with PKNCA
+
+Agreement with an external program depends on equivalent estimands, conventions, and policies. PKNCA and NonCompart codify NCA conventions in open-source code. They were used as external calculations and never for timing.
+
+## Matched policies
+
+Both programs used linear-up/log-down integration. For the five participants, pre-dose BLQ samples were kept as zero, terminal BLQ samples were dropped, and internal missing samples were bridged; the BLQ sample after the dose and before the first quantifiable one was kept as zero by PKNCA and by opnca with its post-dose rule set to zero (the default of opnca excludes it, Table S3.10). Terminal windows had at least three points, an adjusted $R^2$ tolerance of $10^{-4}$, a positive slope, and $T_{\max}$ excluded. For linear segments of the AUMC, both used the trapezoid on the sampled products $t\,C$, in place of the exact integral of $t\,C(t)$.
+
+## Fixtures
+
+Four sets of values were generated from PKNCA and stored (Table S3.6). The first three are checked by `opnca validate --fixtures`, in which both the tensor-native and the profile-wise implementation must agree with the stored values; the censored terminal fit is checked by its own test.
+
+```{r}
+#| results: asis
+tab_title(6, "PKNCA fixtures.")
+fixtures <- data.frame(
+  Fixture = c("BLQ and missing samples", "AUMC, linear integration", "AUMC, clearance, and volumes, linear-up/log-down integration", "Censored terminal fit"),
+  `PKNCA version` = c("0.12.1", "0.12.1.9000", "0.12.1.9000", "0.12.1.9000"),
+  Scenario = c(
+    "One extravascular profile (0, 1, 2, 4, 6 h): pre-dose BLQ kept as zero, terminal BLQ excluded, one internal missing sample bridged.",
+    "One extravascular profile of 11 samples to 24 h; AUMC of linear segments as the trapezoid on the sampled t C.",
+    "The extravascular profile above, and an intravenous bolus profile of 9 samples (50 mg).",
+    "One profile, six terminal samples chosen by hand (four quantifiable, two BLQ, LLOQ 0.5); the Tobit half-life method on that window."),
+  Quantities = c("Cmax, Tmax, Clast, Tlast, AUClast",
+                 "AUClast, AUMClast, AUCinf, AUMCinf (observed and predicted), MRT, lambda_z, t1/2",
+                 "As above; CL, Vz, and Vss for the intravenous profile",
+                 "Intercept, slope, residual SD, t1/2"),
+  Tolerance = c("1e-10", "1e-8", "1e-8", "1e-3"),
+  check.names = FALSE
+)
+flextable(fixtures) |> style_ft(c(1.3, 0.8, 2.5, 1.9, 0.6)) |> width(j = 1:5, width = c(1.3, 0.8, 2.5, 1.9, 0.6))
+```
+
+The tolerances of the two first-moment fixtures were set before the values were inspected. With the exact-piecewise-linear rule for the AUMC of linear segments, the linear fixture fails on the values derived from the first moment ($\mathrm{AUMC}_{\mathrm{last}}$ of 649.573 against 625.861 from PKNCA), because PKNCA and Phoenix WinNonlin form the AUMC of a linear segment as the trapezoid on the sampled products $t\,C$.
+
+```{r}
+#| results: asis
+fx <- read.csv(file.path(val, "pknca-fixture-agreement.csv"))
+rd <- function(a, b) abs(a - b) / abs(b)
+fx$rel <- pmax(rd(fx$tensor, fx$comparator), rd(fx$reference, fx$comparator))
+nice <- c(aucinf_obs = "AUCinf", auclast = "AUClast", aumcinf_obs = "AUMCinf (obs)", aumcinf_pred = "AUMCinf (pred)",
+          aumclast = "AUMClast", cl = "CL", clast = "Clast", cmax = "Cmax", half_life = "t1/2",
+          lambda_z = "lambda_z", mrt_inf = "MRT", tlast = "Tlast", tmax = "Tmax", vss = "Vss", vz = "Vz")
+fxn <- c(conventional_blq_missing.json = "BLQ and missing", aumc_linear_extravascular.json = "AUMC, linear",
+         aumc_hybrid_extravascular_and_iv.json = "AUMC, linear-up/log-down")
+tab_title(7, "Values of the three fixtures: PKNCA, the tensor-native implementation, the profile-wise reference implementation, and the largest relative difference of the two implementations from PKNCA.")
+o <- data.frame(Fixture = fxn[fx$fixture], Profile = fx$profile, Quantity = nice[fx$metric],
+                PKNCA = sig(fx$comparator), `Tensor-native` = sig(fx$tensor), Reference = sig(fx$reference),
+                `Relative difference` = rel_fmt(fx$rel), check.names = FALSE)
+flextable(o) |> style_ft(c(1.3, 0.5, 1.0, 1.0, 1.0, 1.0, 0.8)) |> width(j = 1:7, width = c(1.3, 0.5, 1.0, 1.0, 1.0, 1.0, 0.8)) |> merge_v(j = 1)
+```
+
+```{r}
+#| results: asis
+tb <- read.csv(file.path(val, "tobit-agreement.csv"))
+tb$rel <- rd(tb$opnca, tb$comparator)
+tab_title(8, "Censored terminal fit: PKNCA (Tobit half-life method) and opnca on the same six samples.")
+o <- data.frame(Quantity = c("Intercept", "Slope", "Residual SD", "t1/2"),
+                PKNCA = sig(tb$comparator), opnca = sig(tb$opnca), `Relative difference` = rel_fmt(tb$rel),
+                check.names = FALSE)
+flextable(o) |> style_ft(c(1.5, 1.4, 1.4, 1.2)) |> width(j = 1:4, width = c(1.5, 1.4, 1.4, 1.2))
+```
+
+## Simulated profiles
+
+The 300 profiles followed a one-compartment model with first-order absorption and a dose of 100. The absorption rate (median 1.5 per hour), elimination rate (0.15 per hour), and volume (50) varied between profiles with log-normal standard deviations of 0.4, 0.4, and 0.25, and the sampling times were taken from the schedule 0, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, and 24 h, keeping 8 to 12 samples per profile and perturbing the times with a log-normal standard deviation of 0.03. Concentrations had a log-normal proportional error with a standard deviation of 0.10, and the concentration at time zero was zero. There were no BLQ or missing samples. Both programs used linear-up/log-down integration, terminal windows of at least three points with an adjusted $R^2$ tolerance of $10^{-4}$, and $T_{\max}$ excluded from the terminal window (Table S3.9). The seed was 20261012.
+
+```{r}
+#| results: asis
+sim <- read.csv(file.path(tab, "pknca-simulated-data.csv"))
+qn <- c(cmax = "Cmax", tmax = "Tmax", clast.obs = "Clast", tlast = "Tlast", auclast = "AUClast",
+        aumclast = "AUMClast", aucinf.obs = "AUCinf", aumcinf.obs = "AUMCinf", lambda.z = "lambda_z",
+        half.life = "t1/2", cl.obs = "CL/F", vz.obs = "Vz/F")
+rows <- lapply(names(qn), function(k) {
+  d <- sim[sim$metric == k, ]
+  both <- !is.na(d$pknca) & !is.na(d$opnca)
+  data.frame(Quantity = qn[[k]], `Profiles compared` = sum(both),
+             `No value from either program` = sum(is.na(d$pknca) & is.na(d$opnca)),
+             `Value from one program only` = sum(xor(is.na(d$pknca), is.na(d$opnca))),
+             `Largest relative difference` = rel_fmt(max(d$rel_diff[both])),
+             `Profiles above 1e-12` = sum(d$rel_diff[both] > 1e-12), check.names = FALSE)
+})
+o <- do.call(rbind, rows)
+tab_title(9, "Comparison of opnca and PKNCA on 300 simulated profiles.")
+flextable(o) |> style_ft(c(0.9, 0.9, 1.2, 1.2, 1.2, 1.0)) |> width(j = 1:6, width = c(0.9, 0.9, 1.2, 1.2, 1.2, 1.0))
+```
+
+## Five participants of the example
+
+```{r}
+#| results: asis
+m5 <- read.csv(file.path(tab, "pknca-crosscheck-data.csv"))
+d5 <- read.csv(file.path(tab, "pknca-crosscheck-default-policy.csv"))
+stopifnot(identical(m5$participant, d5$participant), identical(m5$metric, d5$metric))
+q5 <- c(cmax = "Cmax", tmax = "Tmax", auclast = "AUClast", lambda.z = "lambda_z", half.life = "t1/2", aucinf.obs = "AUCinf")
+o <- data.frame(Participant = m5$participant, Quantity = q5[m5$metric], PKNCA = sig(m5$pknca),
+                `opnca, matched rule` = sig(m5$opnca), `Relative difference` = rel_fmt(m5$rel_diff),
+                `opnca, default rule` = sig(d5$opnca), `Relative difference ` = rel_fmt(d5$rel_diff), check.names = FALSE)
+o <- o[order(o$Participant, match(o$Quantity, q5)), ]
+tab_title(10, "The five participants of the example analyzed in both programs. The matched rule keeps the BLQ sample after the dose and before the first quantifiable one as zero, as PKNCA does; the default rule of opnca excludes it, which changes Participant 2 only.")
+flextable(o) |> style_ft(c(0.8, 0.8, 1.0, 1.1, 0.9, 1.1, 0.9)) |> width(j = 1:7, width = c(0.8, 0.8, 1.0, 1.1, 0.9, 1.1, 0.9)) |> merge_v(j = 1)
+```
+
+## Theoph data set
+
+The 12 profiles of the Theoph data set of R (oral theophylline, dose in mg from the dose per kilogram and the weight) were analyzed in opnca, PKNCA, and NonCompart (`sNCA` with log-down integration and no minimum adjusted $R^2$), each program choosing its own terminal window by its default rule, with $T_{\max}$ excluded and at least three points. The CL/F and Vz/F of NonCompart, which reports them for a dose in mg and a concentration in $\mu$g/L, were divided by 1000. The three programs selected the same window for every profile (Table S3.11).
+
+```{r}
+#| results: asis
+th <- read.csv(file.path(tab, "reference-datasets-data.csv"))
+qt <- c(cmax = "Cmax", tmax = "Tmax", clast = "Clast", tlast = "Tlast", auclast = "AUClast", aumclast = "AUMClast",
+        aucinf_obs = "AUCinf", aumcinf_obs = "AUMCinf", lambda_z = "lambda_z", half_life = "t1/2", cl_f = "CL/F", vz_f = "Vz/F")
+o <- do.call(rbind, lapply(names(qt), function(k) {
+  d <- th[th$metric == k, ]
+  data.frame(Quantity = qt[[k]], Profiles = nrow(d),
+             `Largest relative difference, opnca and PKNCA` = rel_fmt(max(d$rel_opnca_pknca)),
+             `Largest relative difference, opnca and NonCompart` = rel_fmt(max(d$rel_opnca_noncompart)),
+             check.names = FALSE)
+}))
+tab_title(11, "Comparison of opnca with PKNCA and NonCompart on the 12 profiles of the Theoph data set.")
+flextable(o) |> style_ft(c(1.3, 0.8, 2.2, 2.2)) |> width(j = 1:4, width = c(1.3, 0.8, 2.2, 2.2))
+```
+
+The data set is public, and the profiles have the irregular times and unequal numbers of samples of real data, but they have no BLQ or missing samples, so the policies for those are not tested by it.
+
+### Intravenous bolus without a time-zero sample
+
+The six profiles of the Indometh data set of R (intravenous indomethacin, samples from 0.25 h) were analyzed in opnca and NonCompart for $\mathrm{AUC}_{\mathrm{last}}$ only, since PKNCA, run with an interval from 0 and no route specified, returned no area for these profiles and was not included. NonCompart extrapolates the concentration at time zero for a bolus and includes the area from the dose to the first sample, and opnca does not. The $\mathrm{AUC}_{\mathrm{last}}$ of opnca was lower by 18% to 31% (relative to NonCompart). This is a difference of convention and not of arithmetic, but it shows that an intravenous profile must include a concentration at the dose time (supplied or extrapolated outside opnca), and that the clearance and volumes of opnca for a profile without it are overstated, since they are inversely related to the area (issue 58 of the opnca repository).
+
+# Limits of the suite
+
+Agreement with the profile-wise reference implementation shows that two separately written implementations coincide, not that both are correct, and both were written by the same group. External agreement rests on PKNCA, which codifies conventions and does not define them, with NonCompart added only for the Theoph data set: three fixtures, the simulated profiles, the example, and Theoph. Partial intervals, steady-state metrics, and sparse composite designs have no comparison with PKNCA, and unequal actual times are covered only by the simulated profiles.
+
+Some comparisons are loose by design. The backend tests have the relative floor noted above. The decision-sensitivity test in the bioequivalence differential file uses one cell and an absolute tolerance of $10^{-4}$, while the sensitivity tests in the exposure-policy file use several cells with relative tolerances of $10^{-6}$ and $10^{-5}$. The wild bootstrap is checked against bounds rather than a reference value. Optimizers of the censored likelihood are compared on the maximized log-likelihood and not on the parameters. The test against a textbook analysis of variance uses one data set and a fixed-effects model, and compares the critical value of $t$ from an approximation written in the test. The simulation tests of imputation and censoring check reproducibility and monotonic behavior, and have no numerical oracle for the estimators. The operating characteristics of the bioequivalence procedures in the main text are simulation results and are not part of this suite.
+
+# Reproduction
+
+The Rust workspace is at https://github.com/jprybylski/opnca and the R interface at https://github.com/jprybylski/opnca-r; the validation suite and the fixtures run from the workspace with the commands above. The value-level comparison of the fixtures used the fixture runner with a negative tolerance, so that every value is returned. The comparisons on simulated profiles, the example, and the Theoph data set were run with scripts that are not part of those repositories, and the seeds, settings, and software versions given in this document specify them.

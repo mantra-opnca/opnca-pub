@@ -1,0 +1,79 @@
+    Finished `bench` profile [optimized] target(s) in 0.12s
+     Running simulation_resident.rs (target/release/deps/simulation_resident-0c26a991403beca2)
+Gnuplot not found, using plotters backend
+Benchmarking simulation_scale_residency/tensor_resident/960
+Benchmarking simulation_scale_residency/tensor_resident/960: Warming up for 1.0000 s
+Benchmarking simulation_scale_residency/tensor_resident/960: Collecting 10 samples in estimated 3.0044 s (20k iterations)
+Benchmarking simulation_scale_residency/tensor_resident/960: Analyzing
+simulation_scale_residency/tensor_resident/960
+                        time:   [150.15 µs 151.37 µs 152.73 µs]
+                        change: [-3.8147% -1.5288% +0.7859%] (p = 0.31 > 0.05)
+                        No change in performance detected.
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking simulation_scale_residency/profile_unrolled/960
+Benchmarking simulation_scale_residency/profile_unrolled/960: Warming up for 1.0000 s
+Benchmarking simulation_scale_residency/profile_unrolled/960: Collecting 10 samples in estimated 3.0257 s (3575 iterations)
+Benchmarking simulation_scale_residency/profile_unrolled/960: Analyzing
+simulation_scale_residency/profile_unrolled/960
+                        time:   [838.71 µs 843.27 µs 846.99 µs]
+                        change: [-2.3234% -1.6594% -1.0377%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking simulation_scale_residency/tensor_resident/4800
+Benchmarking simulation_scale_residency/tensor_resident/4800: Warming up for 1.0000 s
+Benchmarking simulation_scale_residency/tensor_resident/4800: Collecting 10 samples in estimated 3.0314 s (2695 iterations)
+Benchmarking simulation_scale_residency/tensor_resident/4800: Analyzing
+simulation_scale_residency/tensor_resident/4800
+                        time:   [1.1123 ms 1.1161 ms 1.1211 ms]
+                        change: [-1.5330% -0.8053% -0.0591%] (p = 0.06 > 0.05)
+                        No change in performance detected.
+Benchmarking simulation_scale_residency/profile_unrolled/4800
+Benchmarking simulation_scale_residency/profile_unrolled/4800: Warming up for 1.0000 s
+Benchmarking simulation_scale_residency/profile_unrolled/4800: Collecting 10 samples in estimated 3.0342 s (660 iterations)
+Benchmarking simulation_scale_residency/profile_unrolled/4800: Analyzing
+simulation_scale_residency/profile_unrolled/4800
+                        time:   [4.5626 ms 4.5867 ms 4.6068 ms]
+                        change: [-0.5522% -0.0693% +0.3786%] (p = 0.80 > 0.05)
+                        No change in performance detected.
+Benchmarking simulation_scale_residency/tensor_resident/19200
+Benchmarking simulation_scale_residency/tensor_resident/19200: Warming up for 1.0000 s
+Benchmarking simulation_scale_residency/tensor_resident/19200: Collecting 10 samples in estimated 3.1978 s (660 iterations)
+Benchmarking simulation_scale_residency/tensor_resident/19200: Analyzing
+simulation_scale_residency/tensor_resident/19200
+                        time:   [4.8806 ms 4.9096 ms 4.9381 ms]
+                        change: [-0.3647% +0.5046% +1.2821%] (p = 0.23 > 0.05)
+                        No change in performance detected.
+Benchmarking simulation_scale_residency/profile_unrolled/19200
+Benchmarking simulation_scale_residency/profile_unrolled/19200: Warming up for 1.0000 s
+Benchmarking simulation_scale_residency/profile_unrolled/19200: Collecting 10 samples in estimated 3.0582 s (165 iterations)
+Benchmarking simulation_scale_residency/profile_unrolled/19200: Analyzing
+simulation_scale_residency/profile_unrolled/19200
+                        time:   [18.410 ms 18.631 ms 18.825 ms]
+                        change: [+0.2781% +1.1510% +2.0747%] (p = 0.02 < 0.05)
+                        Change within noise threshold.
+
+Benchmarking differentiable_design_optimization/analytical_gradient_adam
+Benchmarking differentiable_design_optimization/analytical_gradient_adam: Warming up for 1.0000 s
+Benchmarking differentiable_design_optimization/analytical_gradient_adam: Collecting 10 samples in estimated 3.0002 s (366k iterations)
+Benchmarking differentiable_design_optimization/analytical_gradient_adam: Analyzing
+differentiable_design_optimization/analytical_gradient_adam
+                        time:   [8.1038 µs 8.1438 µs 8.1899 µs]
+                        change: [+0.6438% +1.1996% +1.8209%] (p = 0.00 < 0.05)
+                        Change within noise threshold.
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking differentiable_design_optimization/finite_difference_adam
+Benchmarking differentiable_design_optimization/finite_difference_adam: Warming up for 1.0000 s
+Benchmarking differentiable_design_optimization/finite_difference_adam: Collecting 10 samples in estimated 3.0025 s (53k iterations)
+Benchmarking differentiable_design_optimization/finite_difference_adam: Analyzing
+differentiable_design_optimization/finite_difference_adam
+                        time:   [56.500 µs 56.742 µs 57.117 µs]
+                        change: [-2.5307% -1.5965% -0.6512%] (p = 0.01 < 0.05)
+                        Change within noise threshold.
+
+marking differentiable_design_optimization/finite_difference_adam: Analyzing
+differentiable_design_optimization/finite_difference_adam
+                        time:   [57.177 µs 57.574 µs 58.019 µs]
+                        change: [+44.653% +46.048% +47.462%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+
