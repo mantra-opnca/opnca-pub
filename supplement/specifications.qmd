@@ -9,42 +9,105 @@ execute:
   freeze: false
 ---
 
+```{r}
+#| label: facts
+#| include: false
+fct <- local({
+  root <- normalizePath("..")
+  stopifnot(basename(root) == "publication")
+  owd <- setwd(root); on.exit(setwd(owd))
+  e <- new.env()
+  sys.source("scripts/facts.R", envir = e)
+  e$fct
+})
+```
+
 # Scope
 
-This document gives the specifications of the synthetic work described in Materials and Methods and reported in Results, for `opnca` version 0.1.4 (commit c46b44c). The validation of the implementation is in Supplemental 3.
+This document gives the specifications of the synthetic work described in Materials and Methods and reported in Results, for opnca version `r fct$core_version`. The validation of the implementation is in Supplemental 3.
 
 # Environment and timing
 
-Timings were measured on an Apple M4 Pro (48 GB) with rustc 1.98.0, using one thread, double precision, and the release profile. Each comparison used the Criterion benchmark harness with a warm-up of 1 s, a measurement time of 3 s, and 20 samples (10 for the simulation workflow); the values reported are the mean time and the bounds of the confidence interval of the mean. Peak allocation of eager and staged terminal selection was measured on 512 profiles of 96 samples. The Criterion harnesses are in the `benches` directory of the `opnca` repository. The timings are measurements of the stated workloads on one machine and are not general performance laws.
+Timings were measured on an Apple M4 Pro (48 GB) with rustc 1.98.0, using one thread, double precision, and the release profile. Each comparison used Criterion, a benchmarking library for Rust. For every timed computation it first ran the computation repeatedly for a warm-up of 1 s, then collected 20 samples within a measurement time of 3 s, each sample being a run of consecutive calls timed together, and reported the estimated time per call with a 95% bootstrap confidence interval. The intervals are narrow (median width `r fct$ci_width_median` of the mean time, at most `r fct$ci_width_max`) because they measure only the noise of repeating one computation on one batch; they do not include variation between batches, runs, or machines, and the departure between two complete runs (median `r fct$drift_times_median`, Table S2.2) is larger than most of them. The intervals are shown as bars in the figures and are mostly hidden by the points. Peak allocation of eager and staged terminal selection was measured on `r fct$mem_profiles` profiles of `r fct$mem_samples` samples. The Criterion harnesses are in the `benches` directory of the opnca repository. The timings are measurements of the stated workloads on one machine and are not general performance laws.
+
+# Benchmark batches
+
+All timed batches were built by `realistic_batch` of the `opnca-io` crate (seed 20261012), $N$ profiles of $T$ samples each, with a dose of 100 mg by the extravascular route. Each profile follows a one-compartment model with first-order absorption, $C(t) = D k_a/\left(V(k_a - k_e)\right)\left(e^{-k_e t} - e^{-k_a t}\right)$, with $k_a = 1.5\,e^{0.4 z_1}$, $k_e = 0.15\,e^{0.4 z_2}$, and $V = 50\,e^{0.25 z_3}$ per hour and per volume unit, where the $z$ are independent standard normal draws for each profile, and a multiplicative log-normal error $e^{0.10 z}$ on every concentration. The samples are placed evenly between 0 and 24 h, $24\,j/(T-1)$ for $j = 0, \ldots, T-1$, and the actual time of every sample after the first is moved by a uniform amount of up to a quarter of the spacing, so that times stay increasing at any $T$. The concentration at time zero is 0. Each sample after the first is missing with a probability of 3%, and a sample after the time of the peak whose concentration is below 0.05 is marked below the limit of quantification (0.05). Missing and below-quantification samples are not usable, and missing samples are bridged. The generator is deterministic, so the same batches are produced on any machine. The profile-wise reference, the whole-batch implementations, and the layouts all read the same batch.
+
+The terminal benchmark used log-down integration, at least three points, an adjusted $R^2$ tolerance of $10^{-4}$, no exclusion of $T_{\max}$, a positive slope, and the PKNCA compatibility mode. The peak-allocation test used `r fct$mem_profiles` profiles of `r fct$mem_samples` samples from the same generator.
+
+An earlier set of timings used the noiseless batches of `synthetic_batch` (a concentration of $100\,e^{-\lambda t}$, $\lambda = 0.15 + 0.01\,(i \bmod 7)$, sampled every 0.5 h, with no missing or below-quantification samples). In those batches every segment declines, so the logarithmic branch applies throughout and the linear branch and the handling of missing samples are not exercised, and every terminal suffix fits almost perfectly. They are kept as a sensitivity comparison (Table S2.2).
+
+# Agreement before timing
+
+The harnesses compare the implementations on every batch before it is timed, and stop if any scaled difference, $|a - b|/\max(|a|, |b|, 1)$, exceeds $10^{-9}$. For exposure, the profile-wise reference, the eager implementation, and the fused kernel are compared on the twelve quantities of the panel (the extrema with their times, the last observation, and the linear, linear-up/log-down, and log-down AUC and AUMC); for the layouts, the time-major and blocked kernels are compared with the standard kernel, and the time-major terminal selection with the standard one, with identical selected windows; for terminal selection, the rolling reference, the eager, and the staged implementations are compared with the refitting reference on whether a window was selected, its number of points, the rate, half-life, start time, adjusted $R^2$, and AUC extrapolated to infinity; for summaries, the root of an updated segment tree is compared with the summary rebuilt from all observations, and the one-shot reduction by summaries with the fused kernel. Table S2.1 gives the largest difference for each comparison.
+
+```{r}
+#| label: agreement
+#| results: asis
+#| echo: false
+library(flextable)
+root <- normalizePath("..")
+stopifnot(basename(root) == "publication")
+val <- file.path(root, "OUTPUTS", "validation")
+style_ft <- function(ft, widths) {
+  ft |> set_table_properties(layout = "fixed") |> width(width = widths) |> align(align = "left", part = "all") |>
+    bold(part = "header") |> bg(bg = "#D9D9D9", part = "header") |>
+    border_outer() |> border_inner_h() |> border_inner_v() |>
+    font(fontname = "Times New Roman", part = "all") |> fontsize(size = 8, part = "all") |>
+    valign(valign = "top", part = "all") |> padding(padding = 2, part = "all")
+}
+ag <- read.csv(file.path(val, "benchmark-agreement.csv"))
+agg <- aggregate(max_diff ~ harness + comparison, ag, function(x) c(n = length(x), m = max(x)))
+agg <- data.frame(Harness = agg$harness, Comparison = gsub("_", " ", agg$comparison), Batches = agg$max_diff[, "n"],
+                  `Largest scaled difference` = formatC(agg$max_diff[, "m"], format = "e", digits = 1), check.names = FALSE)
+cat("\n\n**Table S2.1.** Agreement of the implementations on the timed batches, before timing. The number of batches and the largest scaled difference of each comparison.\n\n")
+flextable(agg) |> style_ft(c(1.4, 2.6, 0.8, 1.4)) |> width(j = 1:4, width = c(1.4, 2.6, 0.8, 1.4))
+```
+
+# Repeated runs, earlier code, and noiseless batches
+
+The whole set of timings was run twice on the same machine with the same code, and the first run is the one reported in the main text. The second run reproduced the times with a median difference of `r fct$drift_times_median`, and `r fct$ratios_over_10` of the `r fct$ratios_n` ratios differed by more than 10% (`r fct$over10_list`); these are the quantities for which the main text gives both values or a range.
+
+Two further sets of timings are kept for comparison (Table S2.2). The first was made on the version of the code before the pure log-down rule and the dose-time segment of an intravenous bolus were added to the exposure kernels. To separate the effect of the code from run-to-run variation, the harnesses for exposure, layouts, summaries, and peak allocation were run alternately on the earlier and on the current code (twice each) on the same batches. Repeated runs of the same code differed by a median of `r fct$ctl_same_range` in time, and the current code took longer than the earlier code by a median of `r fct$ctl_code_range`: at 128 profiles of 24 samples, for example, the mean time of the reference exposure was about `r fct$ctl_ref_old` and `r fct$ctl_ref_new` µs, of the fused kernel `r fct$ctl_fused_old` and `r fct$ctl_fused_new` µs, and of the blocked kernel `r fct$ctl_blocked_old` and `r fct$ctl_blocked_new` µs on the earlier and the current code. This is consistent with the kernels of both engines now computing a third rule in the same pass; the peak allocation of staged terminal selection also rose, from `r fct$mem_staged_old` to `r fct$mem_staged`. The ratios moved accordingly (columns 1 and 3 of Table S2.2): the blocked layout took `r fct$blk128_old` of the profile-major time at 128 profiles on the earlier code and `r fct$blk128_new` on the current code, and the reduction by summaries took `r fct$apso128_old` and `r fct$apso128_new` times as long as the fused kernel. The second set is the earliest timings, on the noiseless batches of `synthetic_batch`, also on the earlier code, so that columns 3 and 4 differ only in the data. The conclusions of the main text hold in each set: reuse of sums accounts for the saving in terminal selection at long profiles, the ratio attributed to tensor execution falls below 1 at long profiles and in very large batches, the eager implementation is slower than the profile-wise reference, the blocked layout is the fastest, and the segment tree is faster than rebuilding.
+
+```{r}
+#| label: replicate
+#| results: asis
+#| echo: false
+rt <- read.csv(file.path(val, "benchmark-ratios.csv"))
+pick <- c("terminal S_math, T=12", "terminal S_execution, T=12", "terminal S_combined, T=12",
+          "terminal S_execution, T=192", "terminal S_execution, T=384", "terminal S_execution, T=768",
+          "terminal S_math, T=1536", "terminal S_execution, T=1536", "terminal S_combined, T=1536",
+          "terminal S_execution, N=8192", "terminal S_combined, N=8192",
+          "exposure fused/reference, T=48", "exposure fused/reference, N=2048", "exposure eager/reference, N=8",
+          "exposure eager/reference, N=128", "layout blocked/profile-major, N=128", "layout blocked/profile-major, T=96",
+          "layout time-major/profile-major, N=2048", "segment tree factor, T=16", "segment tree factor, T=1024",
+          "apso/fused, N=128", "apso/fused, T=96")
+stopifnot(all(pick %in% rt$ratio))
+o <- rt[match(pick, rt$ratio), ]
+o <- data.frame(Ratio = o$ratio, `Current code, first run` = sprintf("%.2f", o$primary), `Current code, second run` = sprintf("%.2f", o$replicate),
+                `Earlier code` = sprintf("%.2f", o$earlier), `Earlier code, noiseless batches` = sprintf("%.2f", o$noiseless), check.names = FALSE)
+cat("\n\n**Table S2.2.** Principal timing ratios in the first run on the current code (reported in the main text), in a second run of the same code, on the earlier code, and on the earlier code with the noiseless batches of the first set of timings. S is the time ratio of the main text; N is the number of profiles (24 samples each) and T the number of samples per profile (64 profiles for terminal selection, 128 for exposure, 64 for summaries).\n\n")
+flextable(o) |> style_ft(c(2.4, 0.9, 0.9, 0.9, 1.1)) |> width(j = 1:5, width = c(2.4, 0.9, 0.9, 0.9, 1.1))
+```
 
 # Exposure benchmark
 
-The panel computed, for every profile, the maximum, minimum, and last usable concentration with their times, and the AUC and AUMC to the last sample by the linear rule and by the linear-up/log-down rule. The batches were synthetic: 8, 32, 128, 512, and 2,048 profiles of 24 samples, and 128 profiles of 12, 24, 48, and 96 samples.
+The panel computed, for every profile, the maximum, minimum, and last usable concentration with their times, and the AUC and AUMC to the last sample by the linear rule, by the linear-up/log-down rule, and by the pure log-down rule (the kernels compute the three rules in one pass). The batches were synthetic: `r fct$grid_exp_N` profiles of 24 samples, and 128 profiles of `r fct$grid_exp_T` samples.
 
 Three implementations produced the panel. The reference loops over profiles in code written independently of the tensor engine. The eager implementation is the whole-batch operator graph: the extrema are separate masked reductions and gathers, and the linear and the linear-up/log-down areas are separate segment integrations, each of which stores arrays of dimension $[N,T]$ (shifted views, predecessor indices, gathered values, and segment values) before they are reduced. The fused kernel computes the whole panel in one pass over the batch and keeps only the reduced vectors, so that no array of dimension $[N,T]$ is stored apart from the inputs.
 
-The fused kernel was then run on three arrangements of the same arrays in memory. In the profile-major arrangement, $[N,T]$, the samples of one profile are adjacent. In the time-major arrangement, $[T,N]$, the values of all profiles at one sample index are adjacent. In the blocked arrangement, $[N/8,T,8]$, profiles are grouped in blocks of eight, and the eight values at one sample index are adjacent within a block. The time-major and blocked arrangements were timed with the kernel alone and with the cost of converting from profile-major included. The results of the reference, eager, and fused implementations were required to agree before timing.
+The fused kernel was then run on three memory layouts of the same arrays. In the profile-major layout, $[N,T]$, the samples of one profile are adjacent. In the time-major layout, $[T,N]$, the values of all profiles at one sample index are adjacent. In the blocked layout, $[N/8,T,8]$, profiles are grouped in blocks of eight, and the eight values at one sample index are adjacent within a block. The time-major and blocked layouts were timed with the kernel alone and with the cost of converting from profile-major included.
 
 # Associative summaries
 
 Four properties were tested on random profiles, 100 cases each, with strictly increasing times (steps of 0.5 to 5), concentrations of 0.1 to 100, and each sample usable with a probability of 0.85 and a barrier with a probability of 0.1. (1) A summary reduced along an arbitrary binary tree of merges, and the summary of observations appended one at a time to a streaming accumulator, equal the result of the tensor engine for the whole batch and a sequential fold. (2) After a point correction, the root of a segment tree equals the summary rebuilt from all observations. (3) A segmented scan with reset flags at occasion starts equals the separate calculation of each occasion. (4) The exposure panel computed row by row from summaries equals that of the fused kernel, for both settings of bridging of missing samples and both rules for the AUMC of linear segments. Four further tests with fixed inputs check that hard barriers block a bridge, that a missing gap blocks or allows a bridge according to the policy, and that an early barrier does not suppress a later gap.
 
-The cost of correcting one observation was timed for profiles of 16, 64, 256, and 1,024 samples, with a concentration of 100 e^(-0.1 t) + 1 at hourly times, by replacing the observation at the middle position with a concentration of 42 and reading the root summary. Two conditions were compared: the update of a segment tree already built on the profile, and a rebuild of the summary of the corrected profile by a binary-tree reduction of all of its observations. The rebuild is the cost of recomputing the summary, not a direct integration of the profile.
+The cost of correcting one observation was timed for profiles of `r fct$grid_seg_T` samples, each one profile of the generator described above (with its missing and below-quantification samples unusable), by replacing the middle observation with the same sample at twice its concentration (at least 0.2) and reading the root summary. Two conditions were compared: the update of a segment tree already built on the profile, and a rebuild of the summary of the corrected profile by a binary-tree reduction of all of its observations. The rebuild is the cost of recomputing the summary, not a direct integration of the profile. Before timing, the updated root was required to equal the rebuilt summary.
 
-The one-shot reduction compared the fused exposure kernel with the calculation of the same panel by reducing summaries, on synthetic batches of 8 to 2,048 profiles of 24 samples and of 64 profiles of 12 to 96 samples. The equivalence of the results was checked before timing.
-
-# Worked bioequivalence trial
-
-Twenty-four subjects (12 per sequence) received a single 100 mg oral dose in each of two periods. Concentrations followed a one-compartment model with first-order absorption and a lag time, with variability in clearance, volume, and absorption rate between subjects and between periods, a proportional residual error, and a test bioavailability 95% that of the reference. The trial was analyzed for $\mathrm{AUC}_{\mathrm{last}}$ and $C_{\max}$ by the 2 x 2 contrast of the main text, and also jointly. The data were generated with a fixed seed (11) by a script that also checks the geometric mean ratio and the coefficient of variation against an independent analysis written in base R.
-
-# Operating characteristics
-
-Two-sequence, two-period trials of 8, 12, 16, 20, 24, 32, 48, and 64 subjects were simulated, 500 per size, with an intra-subject coefficient of variation of 20% and an inter-subject coefficient of variation of 30%, and sampling at 0, 0.5, 1, 2, 4, 8, 12, and 24 h. Concentrations followed a one-compartment model with first-order absorption (absorption rate 1.8 per hour, elimination rate 0.15 per hour) scaled by subject and occasion effects, with a proportional residual error of 5%, and the test formulation scaled by the true geometric mean ratio. The standard TOST was applied to $\mathrm{AUC}_{\mathrm{last}}$ and the joint TOST to $\mathrm{AUC}_{\mathrm{last}}$ and $C_{\max}$. The Studentized wild bootstrap-$t$ (200 resamples) was evaluated in the first 100 of the 500 trials of each size, so its Monte Carlo error is larger. In the scenarios with contamination, every post-dose concentration was multiplied by 2.5 with a probability of 5%. The screened analysis excluded the observations flagged by three point-level rules (a z-score above 2.5, a kinetic curvature above 30, and Dixon's Q test at the 5% level) before the standard TOST, which is a data-dependent exclusion and not a recognized regulatory procedure. Decisions of the standard TOST, the joint TOST, the bootstrap, and the screened analysis were compared by agreement and Cohen's kappa in 500 further trials of 24 subjects at a true geometric mean ratio of 1.05, in which 3% of the post-dose concentrations were multiplied by 2.5. The seeded simulation is the example `run_statistical_validation` of the `opnca-validation` crate.
-
-# Simulation-to-decision workflow
-
-The workflow simulated a population, calculated exposure, applied the TOST, and optimized power over the design. It was run as a tensor-resident pipeline and as a profile-wise loop for 960, 4,800, and 19,200 simulated subject-period profiles, and the optimization was run with analytical derivatives and, for comparison, with finite differences.
+The one-shot reduction compared the fused exposure kernel with the calculation of the same panel by reducing summaries, on batches of `r fct$apso_N_min` to `r fct$apso_N_max` profiles of 24 samples and of `r fct$apso_T_profiles` profiles of `r fct$apso_T_min` to `r fct$apso_T_max` samples from the same generator. The equivalence of the results was checked before timing.
 
 # Terminal-phase benchmark
 
-Suffix selection was timed on 64 profiles of 12, 24, 48, 96, 192, 384, 768, and 1,536 samples, and on 8 to 8,192 profiles of 24 samples, for the profile-wise reference refitting every suffix, the reference with rolling sufficient statistics, tensor selection in stages, and an eager tensor variant that materializes every candidate. In staged selection the regression state is updated in three passes over the batch and the candidates are not retained, so the additional memory is of the order of $N$; the eager variant stores the state of every suffix, an array of dimension $[N,T]$ per statistic. The selections of all conditions were required to agree before timing. The grid is wider than that of the harness shipped with `opnca`.
+Suffix selection was timed on `r fct$tsw_profiles` profiles of `r fct$grid_term_T` samples, and on `r fct$tN_min` to `r fct$tN_max` profiles of `r fct$tsw_samples_N` samples, for the profile-wise reference refitting every suffix, the reference with rolling sufficient statistics, tensor selection in stages, and an eager tensor variant that materializes every candidate. In staged selection the regression state is updated in three passes over the batch and the candidates are not retained, so the additional memory is of the order of $N$; the eager variant stores the state of every suffix, an array of dimension $[N,T]$ per statistic. The grid is wider than that of the harness shipped with opnca.

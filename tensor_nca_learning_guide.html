@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>tensor_nca_learning_guide</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="tensor_nca_learning_guide_files/libs/clipboard/clipboard.min.js"></script>
+<script src="tensor_nca_learning_guide_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="tensor_nca_learning_guide_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="tensor_nca_learning_guide_files/libs/quarto-html/popper.min.js"></script>
+<script src="tensor_nca_learning_guide_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="tensor_nca_learning_guide_files/libs/quarto-html/anchor.min.js"></script>
+<link href="tensor_nca_learning_guide_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="tensor_nca_learning_guide_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="tensor_nca_learning_guide_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="tensor_nca_learning_guide_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="tensor_nca_learning_guide_files/libs/bootstrap/bootstrap-917079515d91bccb85b543faf8aa8bb6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+
+
+
+<section id="understanding-tensor-native-nca-from-pharmacometrics-first" class="level1">
+<h1>Understanding tensor-native NCA from pharmacometrics first</h1>
+<p>An author’s learning guide, with derivations, worked examples, and a plan for the mathematical supplement.</p>
+<p>Prepared 23 September 2026 against the working manuscript and the top-level <code>opnca</code> source at commit <code>2cf8ae8</code> (publication base commit <code>4ec639e</code>, with the author’s existing Introduction and Methods edits present).</p>
+<p>This is a teaching document, not proposed manuscript prose. Its purpose is to make the calculations reconstructible with pencil and paper. The manuscript’s wording and the software’s design documents are starting points to examine, not evidence that a mathematical claim is true. Implementation observations below refer to the top-level Rust workspace; the R package contains a separate vendored copy and was not audited here.</p>
+<section id="how-to-use-this-guide" class="level2">
+<h2 class="anchored" data-anchor-id="how-to-use-this-guide">How to use this guide</h2>
+<p>Read Sections 1–7 first, stopping to reproduce the small calculations. They connect familiar NCA to arrays and operators without requiring abstract algebra. Sections 8–12 explain the strongest algorithmic result and the associative construction. Sections 13–17 connect these to the broader manuscript. Sections 18–21 provide a supplement outline, exercises, and evidence pointers.</p>
+<p>For an initial explanation to a colleague, you should eventually be able to answer three questions:</p>
+<ol type="1">
+<li>Which quantities does each operation consume and produce?</li>
+<li>What information can be reused without changing the NCA calculation?</li>
+<li>Which conclusions are mathematical identities, which are scientific policies, and which require measured evidence?</li>
+</ol>
+<p>The important distinction throughout is between <strong>representation</strong>, <strong>algorithm</strong>, and <strong>execution</strong>. A tensor represents indexed data. An algorithm describes how to obtain an answer and which work can be reused. Execution determines how that algorithm runs on a particular machine. None of these alone proves the other two are advantageous.</p>
+<p><strong>Practical convention throughout:</strong> linear-up/log-down is the industry-standard NCA approach taken as the baseline for this guide. The linear-only derivation is a teaching step that makes the array and matrix operations easy to see; it is not a proposal to replace linear-up/log-down. Section 6 completes the same batch example using linear-up/log-down, and Section 7 derives its partial-interval calculation. PKNCA documents this as its default integration method, and Phoenix documents both the segment rule and matching interpolation for partial intervals. Software also offers other conventions, so the publication should still name the chosen rule explicitly. See <a href="https://humanpred.github.io/pknca/articles/v40-options-for-controlling-PKNCA.html">PKNCA options</a> and <a href="https://www.certara.com/knowledge-base/calculating-auc-linear-and-log-linear/">Certara’s integration-method explanation</a>.</p>
+<section id="reading-map" class="level3">
+<h3 class="anchored" data-anchor-id="reading-map">Reading map</h3>
+<ul>
+<li><a href="#arrays-and-operators">Arrays and operators</a></li>
+<li><a href="#linear-auc-teaching-step">Linear AUC as a teaching step</a></li>
+<li><a href="#actual-times-and-masks">Actual times and missing observations</a></li>
+<li><a href="#linear-up-log-down">Linear-up/log-down and AUMC</a></li>
+<li><a href="#terminal-regression">Terminal regression and its reuse</a></li>
+<li><a href="#stable-statistics">Stable statistics and selection</a></li>
+<li><a href="#associative-summaries">Associative summaries and their proof</a></li>
+<li><a href="#endpoint-mapping">Common endpoint mapping</a></li>
+<li><a href="#contribution-and-performance">Contribution and performance claims</a></li>
+<li><a href="#implementation-qualifications">Current implementation qualifications</a></li>
+<li><a href="#supplement-structure">Supplement structure</a></li>
+<li><a href="#exercises">Exercises</a></li>
+</ul>
+</section>
+</section>
+<section id="start-with-the-nca-you-already-know" class="level2">
+<h2 class="anchored" data-anchor-id="start-with-the-nca-you-already-know">1. Start with the NCA you already know</h2>
+<p>For one profile, you have paired observations</p>
+<p><span class="math display">\[
+(t_0,c_0),(t_1,c_1),\ldots,(t_{T-1},c_{T-1}).
+\]</span></p>
+<p>Assume for now that times are increasing, observations are usable, and the time origin is the relevant dose. Familiar operations include:</p>
+<ul>
+<li>Identifying the largest concentration and its collection time.</li>
+<li>Integrating exposure between successive observations.</li>
+<li>Fitting candidate terminal lines to log concentration versus actual time.</li>
+<li>Selecting a candidate under explicit rules.</li>
+<li>Adding an extrapolated tail and deriving clearance, volumes, or residence time.</li>
+</ul>
+<p>These operations have different mathematical structures. A maximum is a comparison. An integral estimate is a sum of segment contributions. A fitted slope is a ratio of centered cross-products. A terminal selection is a discrete choice among fitted candidates. Calling all of them “linear algebra” hides distinctions that matter.</p>
+<p>The project asks whether these calculations can be specified as a small collection of operations applied to a whole batch, with scientific policies made explicit. A second question is whether intermediate information can be reused: neighboring terminal candidates share most observations; interval queries share most exposure segments; a corrected observation leaves most of the profile unchanged.</p>
+<p>Those are concrete questions. They are more informative than asking whether NCA “works on tensors.”</p>
+<section id="what-the-main-mapping-saysand-does-not-say" class="level3">
+<h3 class="anchored" data-anchor-id="what-the-main-mapping-saysand-does-not-say">1.1 What the main mapping says—and does not say</h3>
+<p>The Methods draft starts from</p>
+<p><span class="math display">\[
+\mathcal F_\theta:(C,A,M,D,Q)\longrightarrow(Y,G).
+\]</span></p>
+<p>Read this aloud as: “Under specified analysis rules, map concentrations, actual times, observation states, dosing information, and assay limits to estimates and diagnostic information.”</p>
+<p>Here <span class="math inline">\(\theta\)</span> denotes analysis policy: integration rule, missing-data handling, terminal eligibility, score tolerances, tie rules, and related choices. It need not be an estimated PK parameter vector. Later likelihood sections use their own model parameters.</p>
+<p>This mapping alone is not a mathematical contribution: any deterministic NCA program could be described this way. The substantive content is a constructive factorization of <span class="math inline">\(\mathcal F_\theta\)</span>: the actual formulas, intermediate shapes, recurrence relations, selection order, and invalid-result rules. The supplement should supply that construction.</p>
+<p><a id="arrays-and-operators" href=""></a></p>
+</section>
+</section>
+<section id="from-a-profile-to-a-tensor" class="level2">
+<h2 class="anchored" data-anchor-id="from-a-profile-to-a-tensor">2. From a profile to a tensor</h2>
+<section id="scalars-vectors-matrices-and-additional-axes" class="level3">
+<h3 class="anchored" data-anchor-id="scalars-vectors-matrices-and-additional-axes">2.1 Scalars, vectors, matrices, and additional axes</h3>
+<p>A scalar is one number, such as one AUC. A vector is an indexed sequence, such as one profile’s concentrations. A matrix has two indices. A tensor, in the array sense used here, can have additional indices.</p>
+<p>For two profiles with four observations each, let</p>
+<p><span class="math display">\[
+C=\begin{bmatrix}0&amp;8&amp;4&amp;1\\0&amp;6&amp;3&amp;1\end{bmatrix},\qquad
+A=\begin{bmatrix}0&amp;1&amp;3&amp;6\\0&amp;1.5&amp;3&amp;6.5\end{bmatrix}.
+\]</span></p>
+<p>Both have shape <span class="math inline">\([2,4]\)</span>: two profiles, four sample positions. The pair <span class="math inline">\((A_{ij},C_{ij})\)</span> is the actual time and concentration for profile <span class="math inline">\(i\)</span> at position <span class="math inline">\(j\)</span>. Concentrations are in mg/L and times in hours in this example.</p>
+<p>The second column does <strong>not</strong> mean that both samples were collected at the same time. It pairs observations with their own times. A column may represent a planned occasion or simply chronological position. If later analysis pools observations across that axis, the alignment must then have the scientific meaning that pooling requires.</p>
+<p>An example with more axes is</p>
+<p><span class="math display">\[
+C_{s,i,p,a,j,r},
+\]</span></p>
+<p>for study <span class="math inline">\(s\)</span>, subject <span class="math inline">\(i\)</span>, period <span class="math inline">\(p\)</span>, analyte <span class="math inline">\(a\)</span>, time position <span class="math inline">\(j\)</span>, and imputation replicate <span class="math inline">\(r\)</span>. Integrating over <span class="math inline">\(j\)</span> removes the time axis and retains the others. It does not average subjects, combine analytes, or pool imputations unless an additional operation explicitly does so.</p>
+<p>The core implementation commonly folds the non-time identifiers into one profile index. A row may therefore identify a subject–period–analyte combination, not a whole subject. This reshape is bookkeeping; it does not assume independence among a subject’s periods. Correlation matters when a subsequent statistical analysis combines the outputs.</p>
+</section>
+<section id="how-much-mathematical-meaning-should-tensor-carry" class="level3">
+<h3 class="anchored" data-anchor-id="how-much-mathematical-meaning-should-tensor-carry">2.2 How much mathematical meaning should “tensor” carry?</h3>
+<p>Finite arrays can be placed in tensor-product vector spaces. An operation acting on the time axis while leaving all other axes alone can then be written using an identity operator on those other axes. That is useful formal notation.</p>
+<p>However, these data axes are primarily scientific indices. The method does not require a physical tensor transformation law, a coordinate-invariant geometric object, or a Riemannian manifold. Calling a matrix a tensor does not add such properties. “Named-axis numerical arrays with explicit operators” is already a substantive, explainable description.</p>
+</section>
+<section id="unequal-profile-lengths" class="level3">
+<h3 class="anchored" data-anchor-id="unequal-profile-lengths">2.3 Unequal profile lengths</h3>
+<p>If one profile has four observations and another has three, a dense representation can reserve four positions for both. The fourth position in the shorter profile is structural padding. It is neither a zero concentration nor an uncollected planned sample.</p>
+<p>Dense padding gives a simple rectangular shape. Grouping profiles by similar lengths or storing segmented ragged data can reduce wasted work. The mathematical operation and the storage layout are separate decisions.</p>
+</section>
+</section>
+<section id="the-small-vocabulary-of-operations" class="level2">
+<h2 class="anchored" data-anchor-id="the-small-vocabulary-of-operations">3. The small vocabulary of operations</h2>
+<p>You already use analogues of these operations in ordinary NCA:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Operation</th>
+<th>Meaning</th>
+<th>NCA example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Elementwise map</td>
+<td>Apply a rule separately at each position</td>
+<td>Log each eligible positive concentration</td>
+</tr>
+<tr class="even">
+<td>Elementwise product <span class="math inline">\(\odot\)</span></td>
+<td>Multiply matching entries</td>
+<td>Interval width × segment mean concentration</td>
+</tr>
+<tr class="odd">
+<td>Broadcast</td>
+<td>Apply one value along another axis</td>
+<td>Divide each profile’s concentration by its dose</td>
+</tr>
+<tr class="even">
+<td>Reduction</td>
+<td>Combine an axis into a smaller result</td>
+<td>Sum segment areas over time</td>
+</tr>
+<tr class="odd">
+<td>Scan</td>
+<td>Retain the cumulative result at every position</td>
+<td>Exposure accumulated through every sample</td>
+</tr>
+<tr class="even">
+<td>Reverse scan</td>
+<td>Accumulate from the end toward the beginning</td>
+<td>Regression summaries for every terminal suffix</td>
+</tr>
+<tr class="odd">
+<td>Masked selection</td>
+<td>Choose or admit entries according to logical conditions</td>
+<td>Use log integration only on positive declining segments</td>
+</tr>
+<tr class="even">
+<td>Gather</td>
+<td>Retrieve values using an array of indices</td>
+<td>Retrieve each profile’s actual time at its selected maximum</td>
+</tr>
+<tr class="odd">
+<td>Argmax</td>
+<td>Return the location of a maximum</td>
+<td>Locate <span class="math inline">\(C_{\max}\)</span>, with an explicit tie rule</td>
+</tr>
+</tbody>
+</table>
+<p>A reduction of <span class="math inline">\([4,12,7.5]\)</span> by addition is <span class="math inline">\(23.5\)</span>. An inclusive prefix scan is <span class="math inline">\([4,16,23.5]\)</span>. An inclusive reverse scan is <span class="math inline">\([23.5,19.5,7.5]\)</span>. An exclusive scan omits the current position from its accumulation. That distinction matters when asking for the previous usable observation.</p>
+<p>A scan is not intrinsically parallel: it can run sequentially. Associativity permits other groupings, including tree implementations. This general computational idea is established prior art; see <a href="https://www.cs.cmu.edu/afs/cs.cmu.edu/project/scandal/public/papers/CMU-CS-90-190.html">Blelloch’s scan report</a>.</p>
+<p>“Applied to the batch” does not mean that every value physically executes at the same instant. It means the scientific program operates on arrays or batches, with the backend implementing the iteration and storage strategy.</p>
+<p><a id="linear-auc-teaching-step" href=""></a></p>
+</section>
+<section id="linear-auc-a-complete-worked-tensor-calculation" class="level2">
+<h2 class="anchored" data-anchor-id="linear-auc-a-complete-worked-tensor-calculation">4. Linear AUC: a complete worked tensor calculation</h2>
+<p>This section deliberately holds the integration rule at linear-only to introduce the notation. Keep the operator sequence—form endpoints, evaluate each segment, reduce—in mind. The industry-standard linear-up/log-down calculation retains that sequence and changes the segment evaluation, as shown in Section 6.</p>
+<section id="start-with-individual-trapezoids" class="level3">
+<h3 class="anchored" data-anchor-id="start-with-individual-trapezoids">4.1 Start with individual trapezoids</h3>
+<p>For the first profile, <span class="math inline">\((0,0),(1,8),(3,4),(6,1)\)</span>:</p>
+<p><span class="math display">\[
+E_0=1(0+8)/2=4,
+\quad E_1=2(8+4)/2=12,
+\quad E_2=3(4+1)/2=7.5.
+\]</span></p>
+<p>Thus <span class="math inline">\(\mathrm{AUC}=23.5\ \mathrm{mg\,h/L}\)</span>.</p>
+<p>There are three intervals for four samples. Keep this distinction visible: concentration and time arrays have shape <span class="math inline">\([N,T]\)</span>; complete adjacent-segment arrays have shape <span class="math inline">\([N,T-1]\)</span>.</p>
+</section>
+<section id="do-exactly-the-same-calculation-for-the-batch" class="level3">
+<h3 class="anchored" data-anchor-id="do-exactly-the-same-calculation-for-the-batch">4.2 Do exactly the same calculation for the batch</h3>
+<p>The left and right overlapping time views give</p>
+<p><span class="math display">\[
+H=A^+-A^-=
+\begin{bmatrix}1&amp;2&amp;3\\1.5&amp;1.5&amp;3.5\end{bmatrix}.
+\]</span></p>
+<p>The matching concentration means are</p>
+<p><span class="math display">\[
+G=(C^-+C^+)/2=
+\begin{bmatrix}4&amp;6&amp;2.5\\3&amp;4.5&amp;2\end{bmatrix}.
+\]</span></p>
+<p>Multiply matching entries:</p>
+<p><span class="math display">\[
+E=H\odot G=
+\begin{bmatrix}4&amp;12&amp;7.5\\4.5&amp;6.75&amp;7\end{bmatrix}.
+\]</span></p>
+<p>Reduce over the time-interval axis:</p>
+<p><span class="math display">\[
+\mathrm{AUC}=\begin{bmatrix}23.5\\18.25\end{bmatrix}.
+\]</span></p>
+<p>No concentration was interpolated onto another profile’s time grid. No information was exchanged between profiles. This is the familiar quadrature, written once for every row.</p>
+<p>The scalar indexed equation and the array equation are two descriptions of the same operation:</p>
+<p><span class="math display">\[
+\mathrm{AUC}_i=\sum_{j=0}^{T-2}
+(A_{i,j+1}-A_{ij})\frac{C_{ij}+C_{i,j+1}}2.
+\]</span></p>
+</section>
+<section id="build-the-linear-algebra-rather-than-invoking-it" class="level3">
+<h3 class="anchored" data-anchor-id="build-the-linear-algebra-rather-than-invoking-it">4.3 Build the linear algebra rather than invoking it</h3>
+<p>Matrix multiplication forms weighted sums. For four observations define</p>
+<p><span class="math display">\[
+D_t=\begin{bmatrix}-1&amp;1&amp;0&amp;0\\0&amp;-1&amp;1&amp;0\\0&amp;0&amp;-1&amp;1\end{bmatrix},
+\quad
+B_t=\frac12\begin{bmatrix}1&amp;1&amp;0&amp;0\\0&amp;1&amp;1&amp;0\\0&amp;0&amp;1&amp;1\end{bmatrix}.
+\]</span></p>
+<p>Each row of <span class="math inline">\(D_t\)</span> subtracts one time from its successor. Each row of <span class="math inline">\(B_t\)</span> averages two neighboring concentrations. The transpose, denoted <span class="math inline">\(\top\)</span>, switches rows and columns so these operators act on our row-oriented data:</p>
+<p><span class="math display">\[
+H=AD_t^\top,\qquad G=CB_t^\top.
+\]</span></p>
+<p>Multiplication by the column vector <span class="math inline">\(\mathbf1_3=(1,1,1)^\top\)</span> sums three entries. Therefore</p>
+<p><span class="math display">\[
+\boxed{\mathrm{AUC}(A,C)=
+\left[(AD_t^\top)\odot(CB_t^\top)\right]\mathbf1_{T-1}.}
+\]</span></p>
+<p>Check the shapes: <span class="math inline">\([N,T]\,[T,T-1]=[N,T-1]\)</span>, followed by an elementwise product and <span class="math inline">\([N,T-1]\,[T-1,1]=[N,1]\)</span>.</p>
+<p>These sparse matrices explain the operation; the program need not allocate them. Adjacent slices and subtraction implement the difference directly. A dense matrix calculation could add unnecessary work.</p>
+<p>Do not confuse <span class="math inline">\(D_t\)</span>, the difference operator introduced here, with <span class="math inline">\(D\)</span>, the dosing metadata in the overall input mapping.</p>
+</section>
+<section id="what-is-linear-bilinear-or-nonlinear" class="level3">
+<h3 class="anchored" data-anchor-id="what-is-linear-bilinear-or-nonlinear">4.4 What is linear, bilinear, or nonlinear?</h3>
+<p>A function <span class="math inline">\(f\)</span> is linear if <span class="math inline">\(f(ax+by)=af(x)+bf(y)\)</span> for scalar constants <span class="math inline">\(a,b\)</span>.</p>
+<p>For fixed times and fixed segment connectivity, linear trapezoidal AUC is linear in concentration. Doubling every concentration doubles AUC, and integrating the sum of two concentration arrays equals the sum of their integrals.</p>
+<p>For fixed concentrations, the algebraic expression is also linear in the time entries. It is <strong>bilinear</strong> in the pair <span class="math inline">\((A,C):\)</span> linear separately in either argument. It is not jointly linear: doubling both time intervals and concentrations multiplies AUC by four, not two. These statements assume the same admissible ordering, segments, and policies; they do not authorize physically nonsensical time transformations.</p>
+<p>The full pipeline includes maxima, logarithms, eligibility tests, ratios, and candidate selection. It is not one linear transformation.</p>
+</section>
+<section id="trapezoidal-weights-and-a-useful-pmx-connection" class="level3">
+<h3 class="anchored" data-anchor-id="trapezoidal-weights-and-a-useful-pmx-connection">4.5 Trapezoidal weights and a useful PMx connection</h3>
+<p>Collect each concentration’s coefficient in the scalar AUC expression. For the first profile:</p>
+<p><span class="math display">\[
+w=(0.5,1.5,2.5,1.5),\qquad
+\mathrm{AUC}=w^\top c=23.5.
+\]</span></p>
+<p>For an interior sample <span class="math inline">\(j\)</span>, <span class="math inline">\(w_j=(t_{j+1}-t_{j-1})/2\)</span>. The endpoints receive half the adjacent interval width.</p>
+<p>This immediately gives <span class="math inline">\(\partial\mathrm{AUC}/\partial c_j=w_j\)</span>. Increasing the 3-hour concentration by 1 mg/L increases linear AUC by exactly 2.5 mg·h/L while times and connectivity are fixed. This is a local sensitivity with a direct PK interpretation, not merely a matrix identity.</p>
+<p><a id="actual-times-and-masks" href=""></a></p>
+</section>
+</section>
+<section id="actual-times-masks-and-the-meaning-of-a-gap" class="level2">
+<h2 class="anchored" data-anchor-id="actual-times-masks-and-the-meaning-of-a-gap">5. Actual times, masks, and the meaning of a gap</h2>
+<section id="actual-time-deviations-have-an-exact-expression" class="level3">
+<h3 class="anchored" data-anchor-id="actual-time-deviations-have-an-exact-expression">5.1 Actual-time deviations have an exact expression</h3>
+<p>Write actual time as nominal time plus deviation: <span class="math inline">\(t_j=\tau_j+\delta_j\)</span>. Keeping concentrations and endpoint pairs fixed,</p>
+<p><span class="math display">\[
+\mathrm{AUC}(t,c)-\mathrm{AUC}(\tau,c)
+=\frac12\sum_j(c_j+c_{j+1})(\delta_{j+1}-\delta_j).
+\]</span></p>
+<p>Derivation: substitute <span class="math inline">\(t_{j+1}-t_j=(\tau_{j+1}-\tau_j)+(\delta_{j+1}-\delta_j)\)</span> into each trapezoid and subtract the nominal-time expression. No approximation is involved.</p>
+<p>Move only the 1-hour observation in our first profile to 1.2 hours. The first segment gains <span class="math inline">\(0.2\times4=0.8\)</span>; the second loses <span class="math inline">\(0.2\times6=1.2\)</span>. The new AUC is <span class="math inline">\(23.5-0.4=23.1\)</span>.</p>
+<p>This comparison holds the measured concentrations fixed. It is not a prediction of what concentration would have been observed under another sampling schedule. That second question needs a concentration–time model.</p>
+<p>For linear-up/log-down the same timing argument holds with a segment-specific mean concentration: the arithmetic mean on linear segments and the logarithmic mean on positive declining segments. Writing that mean as <span class="math inline">\(g(c_L,c_R)\)</span> gives the exact difference <span class="math inline">\(\sum g(c_L,c_R)(\delta_R-\delta_L)\)</span> when connectivity and branch selection remain unchanged. It does not require linear-only integration.</p>
+</section>
+<section id="a-mask-records-a-scientific-state" class="level3">
+<h3 class="anchored" data-anchor-id="a-mask-records-a-scientific-state">5.2 A mask records a scientific state</h3>
+<p>A Boolean mask is an array of true/false values. Separate masks can record structural padding, missingness, exclusion, BLQ status, and observed values. They should not be treated as one undifferentiated collection of “bad numbers.”</p>
+<p>In the current core engine, after any conventional-policy preparation, the usable mask is</p>
+<p><span class="math display">\[
+U=\mathrm{observed}\land\neg\mathrm{structural}
+\land\neg\mathrm{BLQ}\land\neg\mathrm{missing}\land\neg\mathrm{excluded}.
+\]</span></p>
+<p>Here <span class="math inline">\(\land\)</span> means “and” and <span class="math inline">\(\neg\)</span> means “not.” There can be different masks for different operations: a usable zero can contribute to linear exposure but cannot enter ordinary log-concentration regression.</p>
+<p>Never substitute <span class="math inline">\(0\)</span> for a missing concentration merely to obtain a rectangular array. A zero is a scientific value and can change both the integral and interpolation branch. A storage placeholder must be kept separate from the mask that governs its use.</p>
+</section>
+<section id="adjacent-columns-are-not-always-adjacent-usable-observations" class="level3">
+<h3 class="anchored" data-anchor-id="adjacent-columns-are-not-always-adjacent-usable-observations">5.3 Adjacent columns are not always adjacent usable observations</h3>
+<p>Suppose the first profile’s 1-hour sample is missing:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Position</th>
+<th style="text-align: right;">Time</th>
+<th style="text-align: right;">Concentration</th>
+<th>Usable</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td>yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">missing</td>
+<td>no</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td>yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p>If the policy bridges ordinary missing samples, the retained edges are <span class="math inline">\(0\to2\)</span> and <span class="math inline">\(2\to3\)</span>. AUC is <span class="math inline">\(3(0+4)/2+3(4+1)/2=13.5\)</span>. This reflects a different interpolation over the observed data; it does not recover the missing 1-hour value.</p>
+<p>For each position define the previous usable index</p>
+<p><span class="math display">\[
+J^-_{ij}=\max\{k&lt;j:U_{ik}=1\},
+\]</span></p>
+<p>with a sentinel when none exists. For this row, the indices are <span class="math inline">\([\varnothing,0,0,2]\)</span>. A prefix maximum over masked indices constructs them. Gathering times and concentrations at those indices supplies the left endpoints. A usable current position supplies the right endpoint.</p>
+<p>This is how deletion-style adjacency can be expressed without constructing a separate compact vector and rerunning a complete NCA routine for every profile.</p>
+</section>
+<section id="usability-and-permission-to-bridge-are-different" class="level3">
+<h3 class="anchored" data-anchor-id="usability-and-permission-to-bridge-are-different">5.4 Usability and permission to bridge are different</h3>
+<p>A sample can be unusable while also forbidding a connection across its position. In the current exposure engine, explicit exclusions and structural cells are hard barriers. Ordinary missing cells are barriers only when bridging is disabled. BLQ behavior also depends on the preceding conventional-policy transformation; do not infer it solely from an unprocessed BLQ flag.</p>
+<p>For endpoints <span class="math inline">\(r&lt;s\)</span>, a valid segment requires usable endpoints, increasing valid times, and no blocking barrier between them. A predecessor scan can reset at barriers, or a separately computed barrier condition can reject the candidate edge.</p>
+<p>Under the no-bridge policy in the example above, only the 3-to-6-hour segment contributes: 7.5. The result needs corresponding coverage/quality information. It is not evidence that unobserved exposure before 3 hours was zero.</p>
+<p>If no valid segment exists, an integral accumulator may internally contain zero, but the reported AUC can be undefined. The production exposure kernel tracks whether any segment was formed and reports <code>NaN</code> when none was. <span class="math inline">\(C_{\max}\)</span> can nevertheless remain defined.</p>
+<p>The numbers 13.5 and 7.5 above retain the linear-only teaching convention. Under linear-up/log-down, the bridged 0-to-3-hour rise still contributes 6, but the 3-to-6-hour decline contributes <span class="math inline">\(9/\log4\approx6.492128\)</span>. The corresponding totals are about 12.492128 with bridging and 6.492128 without it. The mask/connectivity construction is unchanged; the segment kernel changes.</p>
+</section>
+<section id="why-multiplication-by-zero-is-not-enough" class="level3">
+<h3 class="anchored" data-anchor-id="why-multiplication-by-zero-is-not-enough">5.5 Why multiplication by zero is not enough</h3>
+<p>Mathematical notation often writes a contribution as <span class="math inline">\(U_{ij}f(C_{ij})\)</span>. In floating-point arithmetic, <span class="math inline">\(0\times\mathrm{NaN}\)</span> remains <code>NaN</code>; evaluating <span class="math inline">\(\log(0)\)</span> before masking can also cause trouble. The implementation must skip invalid evaluations or sanitize inputs before an eager array expression evaluates them. The mask is part of the algorithm, not decorative notation.</p>
+<p><a id="linear-up-log-down" href=""></a></p>
+</section>
+</section>
+<section id="log-integration-and-aumc-derive-the-segment-model" class="level2">
+<h2 class="anchored" data-anchor-id="log-integration-and-aumc-derive-the-segment-model">6. Log integration and AUMC: derive the segment model</h2>
+<section id="log-trapezoids-integrate-an-exponential-between-endpoints" class="level3">
+<h3 class="anchored" data-anchor-id="log-trapezoids-integrate-an-exponential-between-endpoints">6.1 Log trapezoids integrate an exponential between endpoints</h3>
+<p>For a positive declining segment from <span class="math inline">\((t_L,c_L)\)</span> to <span class="math inline">\((t_R,c_R)\)</span>, write <span class="math inline">\(h=t_R-t_L\)</span> and</p>
+<p><span class="math display">\[
+q=\log(c_L/c_R),\qquad
+c(t_L+u)=c_L e^{-qu/h},\quad 0\le u\le h.
+\]</span></p>
+<p>This local interpolant passes through both endpoints. Integrating it gives</p>
+<p><span class="math display">\[
+E_{\log}=\int_0^h c_L e^{-qu/h}\,du
+=hc_L\frac{1-e^{-q}}q
+=h\frac{c_L-c_R}{\log c_L-\log c_R}.
+\]</span></p>
+<p>For <span class="math inline">\(h=2\)</span>, <span class="math inline">\(c_L=4\)</span>, <span class="math inline">\(c_R=2\)</span>, linear AUC is 6 and logarithmic AUC is <span class="math inline">\(4/\log2\approx5.770780\)</span>. Neither formula is universally “the true AUC”; each exactly integrates its chosen local interpolant.</p>
+<p>Linear-up/log-down uses a logical condition to choose this exponential segment when endpoints are positive and declining, and a linear segment otherwise. The local exponential is an interpolation convention, not a fitted whole-profile compartmental model.</p>
+<p>This decision is local to each adjacent usable pair. A secondary rise after the global peak receives linear integration; a positive decline before the global peak receives logarithmic integration. It is not the same rule as “linear until global <span class="math inline">\(T_{\max}\)</span>, logarithmic thereafter.” Equal concentrations use the constant-concentration limit; nonpositive endpoints cannot enter a log segment and require the declared linear/observation policy.</p>
+</section>
+<section id="a-the-main-practical-example-linear-uplog-down-for-both-profiles" class="level3">
+<h3 class="anchored" data-anchor-id="a-the-main-practical-example-linear-uplog-down-for-both-profiles">6.1a The main practical example: linear-up/log-down for both profiles</h3>
+<p>For every valid segment, define the log-branch mask</p>
+<p><span class="math display">\[
+L=V\land(C^-&gt;0)\land(C^+&gt;0)\land(C^+&lt;C^-),
+\]</span></p>
+<p>where <span class="math inline">\(V\)</span> is segment validity. Then</p>
+<p><span class="math display">\[
+E_{ij}=\begin{cases}
+H_{ij}\dfrac{C^-_{ij}-C^+_{ij}}{\log C^-_{ij}-\log C^+_{ij}},&amp;L_{ij},\\[6pt]
+H_{ij}(C^-_{ij}+C^+_{ij})/2,&amp;V_{ij}\land\neg L_{ij},\\
+0,&amp;\neg V_{ij}.
+\end{cases}
+\]</span></p>
+<p>The zero in the last case is an internal reduction contribution; coverage and reportability are handled separately. Inactive log branches must not be evaluated on invalid endpoints.</p>
+<p>For the two rows introduced in Section 2:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Profile</th>
+<th style="text-align: right;">First segment: linear rise</th>
+<th style="text-align: right;">Second segment: log decline</th>
+<th style="text-align: right;">Third segment: log decline</th>
+<th style="text-align: right;">Linear-up/log-down AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;"><span class="math inline">\(4\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(8/\log2=11.541560\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(9/\log4=6.492128\)</span></td>
+<td style="text-align: right;"><strong>22.033688</strong></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;"><span class="math inline">\(4.5\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(4.5/\log2=6.492128\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(7/\log3=6.371675\)</span></td>
+<td style="text-align: right;"><strong>17.363802</strong></td>
+</tr>
+</tbody>
+</table>
+<p>All entries use each profile’s actual interval widths. There is one local policy decision per segment and one reduction over time. The tensor formulation does not simplify away the standard rule; it represents that rule explicitly.</p>
+<p>This calculation is nonlinear in the concentration array. It still has useful structure: for any positive constant <span class="math inline">\(a\)</span>, multiplying all concentrations by <span class="math inline">\(a\)</span> leaves their ratios and integration branches unchanged and multiplies AUC by <span class="math inline">\(a\)</span>. That property is positive homogeneity, not full linearity. Integrating the sum of two profiles does not generally equal the sum of their hybrid integrals.</p>
+<p>You therefore do not need to prove that linear-up/log-down is a matrix multiplication. The broader claim is a composition of differences, masked nonlinear segment maps, and reductions.</p>
+</section>
+<section id="why-the-special-numerical-functions-appear" class="level3">
+<h3 class="anchored" data-anchor-id="why-the-special-numerical-functions-appear">6.2 Why the special numerical functions appear</h3>
+<p>Define</p>
+<p><span class="math display">\[
+\phi_1(q)=\frac{1-e^{-q}}q.
+\]</span></p>
+<p>If concentrations are nearly equal, both numerator and denominator are small. Subtracting two nearly equal floating-point numbers loses relative precision. Expanding the exponential gives</p>
+<p><span class="math display">\[
+\phi_1(q)=1-\frac q2+\frac{q^2}{6}-\frac{q^3}{24}+\cdots,
+\qquad \phi_1(0)=1.
+\]</span></p>
+<p>Thus the equal-concentration limit is <span class="math inline">\(hc_L\)</span>, as it should be. <code>expm1(z)</code> evaluates <span class="math inline">\(e^z-1\)</span> accurately near zero; a short series handles the limiting region. This is a numerical evaluation technique, not a new PK estimator.</p>
+</section>
+<section id="linear-concentration-interpolation-and-its-exact-first-moment" class="level3">
+<h3 class="anchored" data-anchor-id="linear-concentration-interpolation-and-its-exact-first-moment">6.3 Linear concentration interpolation and its exact first moment</h3>
+<p>AUMC integrates <span class="math inline">\(t\,c(t)\)</span>. For a linear concentration segment,</p>
+<p><span class="math display">\[
+c(t_L+u)=c_L+(c_R-c_L)u/h.
+\]</span></p>
+<p>Multiply by <span class="math inline">\(t_L+u\)</span> and integrate:</p>
+<p><span class="math display">\[
+\begin{aligned}
+M_{\mathrm{lin}}
+&amp;=\int_0^h(t_L+u)\left[c_L+(c_R-c_L)u/h\right]du\\
+&amp;=t_Lh\frac{c_L+c_R}{2}
++h^2\left[\frac{c_L}{2}+\frac{c_R-c_L}{3}\right]\\
+&amp;=\boxed{\frac h6\left[(2t_L+t_R)c_L+(t_L+2t_R)c_R\right]}.
+\end{aligned}
+\]</span></p>
+<p>This is the expression used by the top-level <code>opnca</code> exposure kernel. It is linear in concentrations but generally quadratic in times. Its units are concentration × time squared.</p>
+<p><strong>A consequential convention:</strong> applying the trapezoidal rule directly to the sampled values <span class="math inline">\(t_Lc_L\)</span> and <span class="math inline">\(t_Rc_R\)</span> instead gives</p>
+<p><span class="math display">\[
+M_{tC\text{-trap}}=\frac h2(t_Lc_L+t_Rc_R).
+\]</span></p>
+<p>These expressions differ:</p>
+<p><span class="math display">\[
+M_{tC\text{-trap}}-M_{\mathrm{lin}}=\frac{h^2}{6}(c_R-c_L).
+\]</span></p>
+<p>For <span class="math inline">\((t_L,c_L)=(0,4)\)</span> and <span class="math inline">\((t_R,c_R)=(2,2)\)</span>, the exact moment of the linear concentration interpolant is <span class="math inline">\(16/3\)</span>, whereas trapezoidal integration of sampled <span class="math inline">\(tC\)</span> is 4. Both are recognizable numerical conventions, but they are different estimators. The manuscript must define its AUMC convention, and comparator agreement must be checked against that convention. The name “linear AUMC” is insufficient by itself.</p>
+<p>For our full first profile, the three implemented linear-moment contributions are <span class="math inline">\(8/3\)</span>, <span class="math inline">\(68/3\)</span>, and <span class="math inline">\(31.5\)</span>, totaling <span class="math inline">\(341/6\approx56.833333\ \mathrm{mg\,h^2/L}\)</span>.</p>
+</section>
+<section id="a-is-that-the-conventional-software-estimator" class="level3">
+<h3 class="anchored" data-anchor-id="a-is-that-the-conventional-software-estimator">6.3a Is that the conventional software estimator?</h3>
+<p><strong>Follow-up verification, 23 September 2026:</strong> Phoenix WinNonlin 8.4 documents <span class="math inline">\(h(t_Lc_L+t_Rc_R)/2\)</span> for a linear AUMC segment. Its logarithmic AUMC expression is algebraically equivalent to the exponential-moment formula in Section 6.4. See the <a href="https://onlinehelp.certara.com/phoenix/8.4/responsive_html5_%21MasterPage%21/WinNonlin_Guide.pdf#page=173">WinNonlin guide, printed page 173, “Partial area calculation”</a>. Inspection and execution of the locally installed PKNCA 0.12.1.9000 confirmed the same distinction using its linear and logarithmic AUMC functions. Thus the current <code>opnca</code> linear-segment formula is a departure from these conventional software implementations, even when all packages use the name linear-up/log-down.</p>
+<p>For the first teaching profile, PKNCA returns hybrid AUMC <strong>52.793839359</strong>, compared with <strong>51.460506025</strong> for the integral-of-interpolant convention. The difference is entirely the rising 0-to-1-hour segment: conventional AUMC is 4, while integrating <span class="math inline">\(t(8t)\)</span> gives <span class="math inline">\(8/3\)</span>. The logarithmic contributions agree. AUC is unaffected by this AUMC convention difference; MRT and applicable volume estimates can change.</p>
+<p>Both methods target the same underlying quantity, <span class="math inline">\(\int tC(t)\,dt\)</span>. The difference is in the estimator, not the biological estimand. If <span class="math inline">\(C(t)=a+bt\)</span> within a segment, then <span class="math inline">\(tC(t)=at+bt^2\)</span>. Our expression integrates this quadratic exactly; the conventional expression approximates it by a straight chord. That makes our calculation internally consistent with the chosen concentration interpolant. It does not establish lower error for every true, incompletely sampled, noisy PK profile.</p>
+<p><strong>Correction after reading the full paper supplied by the author:</strong> <a href="https://doi.org/10.1007/BF01062525">Purves (1992)</a> identifies our linear moment formula as <strong>Method 1A, Equation 12</strong>, and the conventional sampled-<span class="math inline">\(tC\)</span> trapezoid as <strong>Method 1B, Equation 18</strong>. The unfavorable full-profile results discussed on page 222 concern Method 1A. His preferred parabolas-through-the-origin construction fits a parabola to <strong>concentration itself</strong>, not merely to <span class="math inline">\(tC\)</span> after assuming linear concentration. The earlier abstract-based suggestion of a favorable connection to our formula was misleading; the full-text distinctions below supersede it.</p>
+<p>For publication, distinguish <strong>compatibility with conventional software</strong> from <strong>accuracy under a stated interpolation model</strong>. Both AUMC formulas can be expressed as local tensor kernels and chronological bridge contributions. The operator architecture does not require choosing the integral-of-interpolant formula. Any claim that it improves empirical accuracy needs a dedicated comparison; any claim of software parity needs the same moment convention on both sides.</p>
+</section>
+<section id="b-what-the-full-purves-paper-establishes" class="level3">
+<h3 class="anchored" data-anchor-id="b-what-the-full-purves-paper-establishes">6.3b What the full Purves paper establishes</h3>
+<p>Printed page numbers below refer to the journal article, pages 211–226. The equations and table entries were checked against the page images of the supplied PDF.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Purves designation</th>
+<th>Construction</th>
+<th>Relationship to <code>opnca</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1A, Eq. 12, p.&nbsp;216</td>
+<td>Interpolate concentration linearly and integrate <span class="math inline">\(tC(t)\)</span></td>
+<td>Exactly our linear-segment AUMC formula</td>
+</tr>
+<tr class="even">
+<td>1B, Eq. 18, p.&nbsp;218</td>
+<td>Integrate the straight line between sampled <span class="math inline">\(tC\)</span> values</td>
+<td>Conventional linear AUMC formula used by the checked Phoenix/PKNCA implementations</td>
+</tr>
+<tr class="odd">
+<td>2A, Eq. 13, p.&nbsp;216</td>
+<td>Exponential concentration interpolation, integrated against time</td>
+<td>Algebraically equivalent to our logarithmic-segment formula</td>
+</tr>
+<tr class="even">
+<td>8A, p.&nbsp;217</td>
+<td>Use Eq. 18 on nondeclining concentration segments; Eq. 13 on declining segments</td>
+<td>Conventional linear-up/log-down AUMC structure, not our current hybrid; near-equality numerical handling also differs</td>
+</tr>
+<tr class="odd">
+<td>9 / 9A, Eqs. 7 / 15, pp.&nbsp;214 / 217</td>
+<td>Parabolic concentration interpolation in the early phase, followed by logarithmic integration</td>
+<td>Different AUC and AUMC construction from our current implementation</td>
+</tr>
+</tbody>
+</table>
+<p>The equation match is direct. Purves’s Eq. 12 contains</p>
+<p><span class="math display">\[
+\frac h6\left[t_R(c_L+2c_R)+t_L(2c_L+c_R)\right],
+\]</span></p>
+<p>which rearranges to the expression in Section 6.3. Importantly, although the label 8A suggests the first class of methods, its definition explicitly selects <strong>Eq. 18</strong>, the 1B formula, on rising or flat concentration segments. It must not be identified with our current 1A/2A hybrid simply from the letter A.</p>
+<p><strong>What the performance evidence says.</strong> Table II (p.&nbsp;221) reports the following grouped AUMC errors for well-sampled simulations:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 26%">
+<col style="width: 26%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Bolus: bias / RMSE (%)</th>
+<th style="text-align: right;">Oral: bias / RMSE (%)</th>
+<th style="text-align: right;">Infusion: bias / RMSE (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1A</td>
+<td style="text-align: right;">6.1 / 7.4</td>
+<td style="text-align: right;">5.0 / 6.3</td>
+<td style="text-align: right;">3.7 / 5.1</td>
+</tr>
+<tr class="even">
+<td>1B</td>
+<td style="text-align: right;">1.8 / 4.3</td>
+<td style="text-align: right;">1.2 / 4.0</td>
+<td style="text-align: right;">1.4 / 3.7</td>
+</tr>
+<tr class="odd">
+<td>8A</td>
+<td style="text-align: right;">0.2 / 3.5</td>
+<td style="text-align: right;">−0.2 / 3.7</td>
+<td style="text-align: right;">0.6 / 3.4</td>
+</tr>
+<tr class="even">
+<td>9A</td>
+<td style="text-align: right;">0.2 / 3.5</td>
+<td style="text-align: right;">−0.2 / 3.7</td>
+<td style="text-align: right;">0.3 / 3.3</td>
+</tr>
+</tbody>
+</table>
+<p>The study used nine basic PK profiles (two bolus, five oral, two infusion), 15 sample times per profile, and 800 simulated datasets per profile with additive normal measurement errors having standard deviation 10% of the theoretical concentration. Table IV repeats the AUMC comparison after removing four sample times, using 1,600 datasets per basic profile. Its 1A results also had the largest RMSE in each reported route group. Table II’s lettered footnotes identify the largest, second-largest, and smallest errors; these rankings describe the tested designs, not all possible PK settings. The discussion also notes sensitivity of bias to the chosen sampling times. Tail-extrapolation accuracy was outside the study’s evaluation (p.&nbsp;225).</p>
+<p>The all-linear 1A calculation is therefore established prior art with unfavorable evidence in these simulations. <strong>The paper does not directly report our particular hybrid of 1A on non-log segments and 2A on positive declines.</strong> Replacing the declining part by log integration changes the estimator materially. It would be wrong either to transfer the all-linear 1A error percentages to our hybrid or to cite this paper as demonstrating that our hybrid is superior.</p>
+<p><strong>Why the preferred parabola is different.</strong> In Method 9, concentration itself is interpolated as</p>
+<p><span class="math display">\[
+g(t)=at^2+bt.
+\]</span></p>
+<p>The two observed concentrations at positive times and the imposed origin determine the parabola. Its AUMC contribution integrates the cubic <span class="math inline">\(tg(t)=at^3+bt^2\)</span>:</p>
+<p><span class="math display">\[
+\int_{t_L}^{t_R}tg(t)\,dt
+=\frac a4(t_R^4-t_L^4)+\frac b3(t_R^3-t_L^3).
+\]</span></p>
+<p>Purves applies this construction through the observed concentration peak, with special first-interval handling and an extension to the third sample when the peak is the second sample. Logarithmic integration follows. For a nonzero initial concentration, the method instead starts with the logarithmic route. These are additional boundary and switching rules; Method 9A is not simply another formula substituted on each rising segment.</p>
+<p>As a numerical cross-check, independently evaluating Eqs. 7, 13, and 15 on the appendix’s seven-point example reproduces the printed values: AUC <strong>19.12</strong> and AUMC <strong>256.58</strong> (unrounded: 19.119332 and 256.581922). On those same observations, our current hybrid formulas give AUC <strong>18.952665</strong> and AUMC <strong>256.415255</strong>; the conventional hybrid gives the same AUC and AUMC <strong>256.748588</strong>. The appendix example demonstrates formula distinctions and successful reproduction of the reported calculation; it does not provide a true biological integral against which these three estimates can be ranked.</p>
+<p><strong>What remains true mathematically.</strong> Exact integration of an assumed interpolant removes quadrature error for that interpolant. It leaves the error from choosing the interpolant. A linear approximation to a curved concentration profile can have systematic error, especially over long intervals, and weighting by time changes its effect on AUMC. A method’s internal consistency therefore does not establish lower bias or RMSE against known PK truth. Conventional 1B and integral-based 1A can both be represented by tensor operators and associative boundary summaries. Their choice is an explicit numerical policy, separate from the tensor-execution claim.</p>
+</section>
+<section id="logarithmic-first-moment" class="level3">
+<h3 class="anchored" data-anchor-id="logarithmic-first-moment">6.4 Logarithmic first moment</h3>
+<p>For the exponential segment,</p>
+<p><span class="math display">\[
+M_{\log}=t_LE_{\log}+h^2c_L\phi_2(q),
+\qquad
+\phi_2(q)=\frac{1-(1+q)e^{-q}}{q^2}.
+\]</span></p>
+<p>The second term follows by integrating <span class="math inline">\(u c_L e^{-qu/h}\)</span>, for example by integration by parts. Its small-<span class="math inline">\(q\)</span> expansion is</p>
+<p><span class="math display">\[
+\phi_2(q)=\frac12-\frac q3+\frac{q^2}{8}-\frac{q^3}{30}+\cdots.
+\]</span></p>
+<p>At equal concentrations, this becomes <span class="math inline">\(t_Lhc_L+h^2c_L/2\)</span>, the moment of a constant concentration. The symbol <span class="math inline">\(\phi_2\)</span> here is defined by this equation; do not assume it is identical to every function named <span class="math inline">\(\phi_2\)</span> in the exponential-integrator literature.</p>
+<p>For linear-up/log-down AUMC, use the linear-concentration moment on rising/non-log segments and the exponential moment on log-declining segments, with the same segment mask as AUC. For the first profile, the contributions are approximately <span class="math inline">\(2.666667\)</span>, <span class="math inline">\(21.760343\)</span>, and <span class="math inline">\(27.033496\)</span>, totaling <strong>51.460506 mg·h²/L</strong>. The second profile totals <strong>46.812952 mg·h²/L</strong>. These numbers use the explicitly derived <code>opnca</code> moment convention; naming the AUC rule alone does not settle every software package’s AUMC convention.</p>
+</section>
+<section id="exact-has-several-meanings" class="level3">
+<h3 class="anchored" data-anchor-id="exact-has-several-meanings">6.5 “Exact” has several meanings</h3>
+<p>An expression can be exact for an interpolating curve in real arithmetic while still approximating biological exposure between samples. Its floating-point evaluation also incurs rounding. Separately, a terminal extrapolation assumes a suitable exponential tail. A publication should say which of these senses of exactness it means.</p>
+</section>
+</section>
+<section id="reusing-exposure-for-interval-questions" class="level2">
+<h2 class="anchored" data-anchor-id="reusing-exposure-for-interval-questions">7. Reusing exposure for interval questions</h2>
+<p>For the first profile, cumulative linear exposure through times <span class="math inline">\([0,1,3,6]\)</span> is</p>
+<p><span class="math display">\[
+P=[0,4,16,23.5].
+\]</span></p>
+<p>If interval endpoints are sample times, <span class="math inline">\(\mathrm{AUC}_{[1,6]}=23.5-4=19.5\)</span>. The same cumulative array answers many such questions.</p>
+<p>For an endpoint inside a valid segment, add the integral from that segment’s left endpoint to the requested boundary. At <span class="math inline">\(t=2\)</span> on the 1-to-3-hour linear segment, the interpolated concentration is 6. Thus</p>
+<p><span class="math display">\[
+F(2)=4+1(8+6)/2=11,
+\qquad \mathrm{AUC}_{[2,6]}=23.5-11=12.5.
+\]</span></p>
+<p>More generally, if <span class="math inline">\(j(b)\)</span> brackets a boundary <span class="math inline">\(b\)</span> and <span class="math inline">\(\Gamma(b)\)</span> is its within-segment correction,</p>
+<p><span class="math display">\[
+F(b)=P_{j(b)}+\Gamma(b),\qquad
+\mathrm{AUC}_{[L,U]}=F(U)-F(L).
+\]</span></p>
+<p>The correction must use the same interpolation rule as the corresponding full segment. It must also respect barriers and out-of-support rules. This endpoint interpolation is different from reconstructing every measurement at nominal times.</p>
+<section id="the-same-partial-interval-under-linear-uplog-down" class="level3">
+<h3 class="anchored" data-anchor-id="the-same-partial-interval-under-linear-uplog-down">7.1 The same partial interval under linear-up/log-down</h3>
+<p>For our first profile, hybrid cumulative exposure through <span class="math inline">\([0,1,3,6]\)</span> is approximately</p>
+<p><span class="math display">\[
+P_{\mathrm{hybrid}}=[0,4,15.541560,22.033688].
+\]</span></p>
+<p>The boundary <span class="math inline">\(t=2\)</span> falls inside the positive decline from 8 to 4 over two hours. Its local decay rate is <span class="math inline">\(k=\log2/2\)</span>, so</p>
+<p><span class="math display">\[
+c(2)=8e^{-k}=4\sqrt2\approx5.656854,
+\]</span></p>
+<p><span class="math display">\[
+\Gamma(2)=\int_0^1 8e^{-ku}du
+=\frac{8-4\sqrt2}{k}\approx6.760890.
+\]</span></p>
+<p>Thus <span class="math inline">\(F(2)\approx10.760890\)</span> and</p>
+<p><span class="math display">\[
+\boxed{\mathrm{AUC}_{[2,6],\mathrm{hybrid}}\approx11.272799.}
+\]</span></p>
+<p>Using the linear boundary concentration 6 from the earlier teaching example would be inconsistent with this segment’s exponential interpolation. Both cumulative reuse and the boundary correction need to preserve the chosen standard integration rule.</p>
+<p>With <span class="math inline">\(K\)</span> queries, repeated integration can require <span class="math inline">\(O(NKT)\)</span> work. One cumulative pass plus already-known boundary indices needs <span class="math inline">\(O(NT+NK)\)</span>. Binary searches give <span class="math inline">\(O(NT+NK\log T)\)</span> on suitable sorted storage. <strong>These are achievable algorithmic bounds, not automatic properties of a function named <code>searchsorted</code>.</strong> Section 17 records the limitations of the current helper implementation.</p>
+<p><a id="terminal-regression" href=""></a></p>
+</section>
+</section>
+<section id="terminal-regression-where-the-major-reuse-occurs" class="level2">
+<h2 class="anchored" data-anchor-id="terminal-regression-where-the-major-reuse-occurs">8. Terminal regression: where the major reuse occurs</h2>
+<section id="define-the-candidate-family-first" class="level3">
+<h3 class="anchored" data-anchor-id="define-the-candidate-family-first">8.1 Define the candidate family first</h3>
+<p>After identifying eligible positive observations, ordinary terminal candidates share an endpoint and differ in where they start. For eligible positions <span class="math inline">\(1,2,3,4\)</span>, candidates with at least three points are <span class="math inline">\(\{2,3,4\}\)</span> and <span class="math inline">\(\{1,2,3,4\}\)</span>.</p>
+<p>These are <strong>suffixes</strong> of the eligible sequence. They are not all subsets. Missing or ineligible positions can be skipped by a mask, but the remaining candidates must retain the nested suffix structure for the following reuse argument.</p>
+<p>For a candidate, let <span class="math inline">\(x_k=t_k\)</span> and <span class="math inline">\(y_k=\log c_k\)</span>. Fit</p>
+<p><span class="math display">\[
+y_k=\alpha+\beta x_k+\epsilon_k,\qquad \lambda_z=-\beta.
+\]</span></p>
+<p>Taking logarithms numerically presumes a fixed concentration unit; formally one can write <span class="math inline">\(\log(c_k/c_{\mathrm{ref}})\)</span>. Changing concentration units shifts the intercept but does not change the slope.</p>
+</section>
+<section id="derive-what-ols-actually-needs" class="level3">
+<h3 class="anchored" data-anchor-id="derive-what-ols-actually-needs">8.2 Derive what OLS actually needs</h3>
+<p>Ordinary least squares minimizes</p>
+<p><span class="math display">\[
+\mathrm{SSE}(\alpha,\beta)=\sum_k(y_k-\alpha-\beta x_k)^2.
+\]</span></p>
+<p>Setting the derivative with respect to <span class="math inline">\(\alpha\)</span> to zero gives <span class="math inline">\(\alpha=\bar y-\beta\bar x\)</span>. Substituting into the derivative with respect to <span class="math inline">\(\beta\)</span> gives</p>
+<p><span class="math display">\[
+\beta=
+\frac{\sum_k(x_k-\bar x)(y_k-\bar y)}
+{\sum_k(x_k-\bar x)^2}.
+\]</span></p>
+<p>Define the centered sums <span class="math inline">\(Q_{xx},Q_{xy},Q_{yy}\)</span> as the denominator, numerator, and corresponding centered sum of squared <span class="math inline">\(y\)</span> values. Then</p>
+<p><span class="math display">\[
+\beta=Q_{xy}/Q_{xx},\quad
+\alpha=\bar y-\beta\bar x,
+\quad \mathrm{SSE}=Q_{yy}-Q_{xy}^2/Q_{xx}.
+\]</span></p>
+<p>Provided <span class="math inline">\(n&gt;2\)</span>, <span class="math inline">\(Q_{xx}&gt;0\)</span>, and <span class="math inline">\(Q_{yy}&gt;0\)</span>,</p>
+<p><span class="math display">\[
+R^2=1-\mathrm{SSE}/Q_{yy},\qquad
+R^2_{\mathrm{adj}}=1-(1-R^2)\frac{n-1}{n-2}.
+\]</span></p>
+<p>The adjusted score is a selection criterion. It does not prove that the fitted interval represents the physiological terminal phase.</p>
+</section>
+<section id="six-summaries-replace-repeatedly-rereading-the-observations" class="level3">
+<h3 class="anchored" data-anchor-id="six-summaries-replace-repeatedly-rereading-the-observations">8.3 Six summaries replace repeatedly rereading the observations</h3>
+<p>The same candidate can be described by</p>
+<p><span class="math display">\[
+n,\quad S_x=\sum x,\quad S_y=\sum y,\quad
+S_{xx}=\sum x^2,\quad S_{xy}=\sum xy,\quad S_{yy}=\sum y^2.
+\]</span></p>
+<p>For example,</p>
+<p><span class="math display">\[
+Q_{xy}=\sum(x-\bar x)(y-\bar y)
+=S_{xy}-S_xS_y/n.
+\]</span></p>
+<p>Similarly, <span class="math inline">\(Q_{xx}=S_{xx}-S_x^2/n\)</span> and <span class="math inline">\(Q_{yy}=S_{yy}-S_y^2/n\)</span>.</p>
+<p>These are “sufficient” in the computational sense that they contain everything needed for this OLS fit and score. No additional Gaussian assumption is needed to compute the OLS point estimates. Distributional assumptions matter for inferential interpretations.</p>
+<p>If the summary for suffix <span class="math inline">\(j+1\)</span> is known, adding the one eligible observation at <span class="math inline">\(j\)</span> gives</p>
+<p><span class="math display">\[
+S_j=S_{j+1}+(1,x_j,y_j,x_j^2,x_jy_j,y_j^2).
+\]</span></p>
+<p>The tuple addition is componentwise. An ineligible observation contributes the identity tuple of zeros, with unsafe evaluations avoided. Walking backward supplies every suffix summary with fixed work per added observation.</p>
+</section>
+<section id="a-complete-numerical-suffix-example" class="level3">
+<h3 class="anchored" data-anchor-id="a-complete-numerical-suffix-example">8.4 A complete numerical suffix example</h3>
+<p>Take eligible times <span class="math inline">\([1,2,3,4]\)</span> and log concentrations <span class="math inline">\([3.1,2,1,0]\)</span>; the concentrations themselves are <span class="math inline">\([e^{3.1},e^2,e,1]\)</span>. Assume all four positions are allowed in this teaching example, with no peak-exclusion filter.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Suffix start</th>
+<th style="text-align: right;"><span class="math inline">\(n\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(S_x\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(S_y\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(S_{xx}\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(S_{xy}\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(S_{yy}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">6.1</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">10.1</td>
+<td style="text-align: right;">14.61</td>
+</tr>
+</tbody>
+</table>
+<p>Each row adds exactly one observation to the preceding row. The one- and two-point states are useful intermediate summaries but are not reportable candidates under a three-point minimum.</p>
+<p>For the last three points,</p>
+<p><span class="math display">\[
+Q_{xx}=29-81/3=2,\quad
+Q_{xy}=7-27/3=-2,\quad Q_{yy}=5-9/3=2.
+\]</span></p>
+<p>Thus <span class="math inline">\(\beta=-1\)</span>, <span class="math inline">\(\alpha=4\)</span>, and <span class="math inline">\(R^2_{\mathrm{adj}}=1\)</span>.</p>
+<p>For all four points,</p>
+<p><span class="math display">\[
+Q_{xx}=5,\quad Q_{xy}=-5.15,\quad Q_{yy}=5.3075.
+\]</span></p>
+<p>Thus <span class="math inline">\(\beta=-1.03\)</span>, <span class="math inline">\(\alpha=4.1\)</span>, <span class="math inline">\(\mathrm{SSE}=0.003\)</span>, and <span class="math inline">\(R^2_{\mathrm{adj}}\approx0.999152143\)</span>.</p>
+<p>With a near-best tolerance of <span class="math inline">\(0.001\)</span> and preference for more points, the four-point candidate is selected. With tolerance <span class="math inline">\(0.0001\)</span>, only the three-point candidate is close enough. Their half-lives are about 0.672958 and 0.693147 hours, respectively. The data and regression mathematics did not change; the policy did.</p>
+</section>
+<section id="why-the-work-changes-from-quadratic-to-linear" class="level3">
+<h3 class="anchored" data-anchor-id="why-the-work-changes-from-quadratic-to-linear">8.5 Why the work changes from quadratic to linear</h3>
+<p>If a fresh fit rereads all points in every suffix, the number of point contributions is</p>
+<p><span class="math display">\[
+3+4+\cdots+T=\frac{T(T+1)}2-3.
+\]</span></p>
+<p>For <span class="math inline">\(T=100\)</span>, that is 5,047 point contributions. A reverse recurrence adds 100 observations and scores at most 98 candidates. Each addition and each score uses a fixed amount of work, independent of suffix length.</p>
+<p>Therefore fresh suffix refitting is <span class="math inline">\(O(T^2)\)</span> per profile and the recurrence is <span class="math inline">\(O(T)\)</span>. Across <span class="math inline">\(N\)</span> profiles, those become <span class="math inline">\(O(NT^2)\)</span> and <span class="math inline">\(O(NT)\)</span>.</p>
+<p>The 5,047-versus-100 illustration counts observation accumulation, not total machine instructions or a promised speedup. Candidate scoring, masking, preparation, and multiple passes also cost time.</p>
+<p>Crucially, a profile-wise program can use the same recurrence. <strong>The linear-work improvement comes from reusing nested suffix summaries, not from adding the word tensor.</strong> The additional tensor-execution benefit is a separate empirical question.</p>
+</section>
+<section id="the-batch-version" class="level3">
+<h3 class="anchored" data-anchor-id="the-batch-version">8.6 The batch version</h3>
+<p>Let <span class="math inline">\(B_{ij}\)</span> denote terminal eligibility. The raw pedagogical expression is six reverse scans along time:</p>
+<p><span class="math display">\[
+\mathcal R_t(B),\quad\mathcal R_t(BX),\quad\mathcal R_t(BY),\quad
+\mathcal R_t(BX^2),\quad\mathcal R_t(BXY),\quad\mathcal R_t(BY^2).
+\]</span></p>
+<p>Products here are elementwise, and masking must avoid invalid evaluations. Every retained position represents a suffix start for its own profile. Candidate coefficients and scores are then elementwise functions of these summaries; selection reduces the candidate axis.</p>
+<p>A reverse sum can also be written as multiplication by a triangular matrix containing ones above and on its diagonal. That proves it is a linear operator, but dense multiplication would reintroduce quadratic work. A recurrence exploits its structure.</p>
+<p><a id="stable-statistics" href=""></a></p>
+</section>
+</section>
+<section id="stable-summaries-and-staged-selection" class="level2">
+<h2 class="anchored" data-anchor-id="stable-summaries-and-staged-selection">9. Stable summaries and staged selection</h2>
+<section id="why-the-raw-formulas-are-a-teaching-device" class="level3">
+<h3 class="anchored" data-anchor-id="why-the-raw-formulas-are-a-teaching-device">9.1 Why the raw formulas are a teaching device</h3>
+<p>If times are near <span class="math inline">\(10^9\)</span> hours but differ by only a few hours, both <span class="math inline">\(S_{xx}\)</span> and <span class="math inline">\(S_x^2/n\)</span> are enormous relative to their difference. Subtracting them may destroy the small variance being estimated. The algebra is valid; its numerical evaluation is fragile.</p>
+<p>The inspected production path uses time anchoring and centered updates. Its state is</p>
+<p><span class="math display">\[
+(n,\mu_x,\mu_y,Q_{xx},Q_{xy},Q_{yy}).
+\]</span></p>
+<p>When adding <span class="math inline">\((x,y)\)</span>, define <span class="math inline">\(n'=n+1\)</span>, <span class="math inline">\(d_x=x-\mu_x\)</span>, <span class="math inline">\(d_y=y-\mu_y\)</span>. Then</p>
+<p><span class="math display">\[
+\mu_x'=\mu_x+d_x/n',\quad\mu_y'=\mu_y+d_y/n',
+\]</span></p>
+<p><span class="math display">\[
+Q_{xx}'=Q_{xx}+d_x(x-\mu_x'),\quad
+Q_{xy}'=Q_{xy}+d_x(y-\mu_y'),\quad
+Q_{yy}'=Q_{yy}+d_y(y-\mu_y').
+\]</span></p>
+<p>These update the same mathematical centered sums while avoiding subtraction of huge raw totals. They are established online-moment ideas, not new estimators invented for NCA. The broader mergeable-moment literature is documented by <a href="https://www.sandia.gov/research/publications/details/formulas-for-robust-parallel-computation-of-arbitrary-order-arbitrary-varia-2015-02-01/">Pébay and colleagues at Sandia</a>.</p>
+<p>The last eligible time provides a per-profile anchor <span class="math inline">\(a\)</span>, with <span class="math inline">\(x=t-a\)</span>. This changes the intercept’s coordinate system, not the slope. If the fitted centered-time intercept is <span class="math inline">\(\alpha_a\)</span>, the uncentered intercept is <span class="math inline">\(\alpha=\alpha_a-\beta a\)</span>. Predictions must use the matching coordinate system.</p>
+</section>
+<section id="why-keeping-only-the-current-winner-can-be-wrong" class="level3">
+<h3 class="anchored" data-anchor-id="why-keeping-only-the-current-winner-can-be-wrong">9.2 Why keeping only the current winner can be wrong</h3>
+<p>Selection is often defined relative to the <strong>global best</strong> adjusted score. As more candidates are examined, that best value may change, and a formerly acceptable candidate may cease to be within tolerance.</p>
+<p>A pairwise “pick whichever is good enough” rule need not preserve the information required to implement a final global threshold. The regression state is mergeable; the globally thresholded winner does not automatically have the same simple fixed-size merge rule.</p>
+<p>The current selector avoids that issue with stages:</p>
+<ol type="1">
+<li>Find the time anchor for each profile.</li>
+<li>Scan suffixes to find the best score admitted by the relevant base filters.</li>
+<li>Rescan suffixes, now knowing that best score, and retain the winning eligible state under the specified near-best, sign, and tie rules.</li>
+</ol>
+<p>Detailed output is computed for the selected candidate. A fixed number of <span class="math inline">\(O(NT)\)</span> passes remains <span class="math inline">\(O(NT)\)</span> work. This trades recomputation of cheap summaries for less stored intermediate data.</p>
+<p>Staged candidate state uses <span class="math inline">\(O(N)\)</span> additional memory. An eager frontier containing each candidate’s statistics uses <span class="math inline">\(O(NT)\)</span>. The complete input arrays and eligibility mask still occupy <span class="math inline">\(O(NT)\)</span>; claiming total memory is <span class="math inline">\(O(N)\)</span> would be incorrect.</p>
+</section>
+<section id="selection-order-is-part-of-the-method" class="level3">
+<h3 class="anchored" data-anchor-id="selection-order-is-part-of-the-method">9.3 Selection order is part of the method</h3>
+<p>The documented PKNCA-style rule requires a positive elimination rate and a score within tolerance of the best fitted score simultaneously. A rising candidate can set the best score, leaving no descending candidate close enough. Selecting the best score only after discarding rising lines can produce another answer. See the <a href="https://humanpred.github.io/pknca/articles/v06-half-life-calculation.html">PKNCA half-life method</a>.</p>
+<p>For example, suppose a rising candidate has adjusted score 0.99 and a descending candidate has 0.98, with tolerance 0.005. A best-score-first rule rejects the descending candidate as too far from 0.99. A sign-first rule can select it.</p>
+<p>The current code exposes these two orderings and breaks near-best ties by point count, then score, then earliest start. Additional configured filters, such as a minimum half-life span, are also relevant to the admitted set. An exact compatibility claim must specify the full policy and software versions, not just “uses adjusted <span class="math inline">\(R^2\)</span>.”</p>
+<p><a id="associative-summaries" href=""></a></p>
+</section>
+</section>
+<section id="associative-pk-summaries-without-unexplained-abstraction" class="level2">
+<h2 class="anchored" data-anchor-id="associative-pk-summaries-without-unexplained-abstraction">10. Associative PK summaries, without unexplained abstraction</h2>
+<section id="why-block-aucs-alone-are-not-enough" class="level3">
+<h3 class="anchored" data-anchor-id="why-block-aucs-alone-are-not-enough">10.1 Why block AUCs alone are not enough</h3>
+<p>Split our first profile into two nonoverlapping observation blocks:</p>
+<p><span class="math display">\[
+L=[(0,0),(1,8)],\qquad R=[(3,4),(6,1)].
+\]</span></p>
+<p>Their internal AUCs are 4 and 7.5. Adding them gives 11.5, omitting the 1-to-3-hour trapezoid. Store the last usable observation of <span class="math inline">\(L\)</span> and first usable observation of <span class="math inline">\(R\)</span>, and that bridge can be reconstructed as <span class="math inline">\(2(8+4)/2=12\)</span>.</p>
+<p>The merged AUC is then <span class="math inline">\(4+12+7.5=23.5\)</span>.</p>
+<p>That arithmetic is the linear-only illustration. Under the main linear-up/log-down convention, the left internal area is 4, the right internal area is <span class="math inline">\(9/\log4\)</span>, and the bridge is <span class="math inline">\(8/\log2\)</span>. Their sum is <strong>22.033688</strong>, exactly the full-profile hybrid result. Associativity depends on retaining boundary information and using the same local segment rule; it does not require the segment kernel to be linear in concentration.</p>
+<p>This motivates a summary containing internal AUC/AUMC, first and last usable observations, extrema with tie information, counts, and relevant boundary/quality state. Denote the summary of block <span class="math inline">\(L\)</span> by <span class="math inline">\(s(L)\)</span>, and its chronological merge with <span class="math inline">\(s(R)\)</span> by <span class="math inline">\(s(L)\star s(R)\)</span>.</p>
+</section>
+<section id="what-associative-means-here" class="level3">
+<h3 class="anchored" data-anchor-id="what-associative-means-here">10.2 What “associative” means here</h3>
+<p>Associative means</p>
+<p><span class="math display">\[
+(s(L)\star s(M))\star s(R)
+=s(L)\star(s(M)\star s(R)).
+\]</span></p>
+<p>You may change the parentheses while retaining observation order. You may not swap blocks. In general, <span class="math inline">\(s(L)\star s(R)\ne s(R)\star s(L)\)</span>; chronological exposure is order-sensitive.</p>
+<p>The identity <span class="math inline">\(e\)</span> is the summary of <strong>no observations</strong>: <span class="math inline">\(e\star s=s\star e=s\)</span>. An associative operation with an identity is called a <strong>monoid</strong>. The terminology packages two useful guarantees; it does not supply a proof.</p>
+</section>
+<section id="a-proof-you-can-explain-in-pk-terms" class="level3">
+<h3 class="anchored" data-anchor-id="a-proof-you-can-explain-in-pk-terms">10.3 A proof you can explain in PK terms</h3>
+<p>Fix the observation order, usable/barrier decisions, integration policy, and coordinate system. For any split into left and right blocks:</p>
+<ol type="1">
+<li>Every valid segment entirely in the left block contributes to the left summary.</li>
+<li>Every valid segment entirely in the right block contributes to the right summary.</li>
+<li>If allowed, exactly one additional connection crosses the split: the last usable left observation to the first usable right observation.</li>
+<li>No other segment appears or disappears.</li>
+</ol>
+<p>Therefore the merge reproduces direct evaluation of the concatenated observation sequence:</p>
+<p><span class="math display">\[
+s(L\mathbin{\|}R)=s(L)\star s(R),
+\]</span></p>
+<p>where <span class="math inline">\(\|\)</span> means concatenate in order. Since concatenation has the same result under either parenthesization, so does the summary merge. This is sometimes called a homomorphism: summarizing preserves the combination operation.</p>
+<p>The argument extends to AUMC because its segment contribution is also determined by the endpoints and chosen interpolation rule. Maxima, minima, counts, and diagnostic flags need their own consistent merge rules. A maximum and its earliest time can be merged by comparing concentration first and tie-breaking second.</p>
+<p>This proof applies to valid summaries of admissible chronological sequences under one fixed policy. Arbitrary hand-constructed states, reordered observations, changing policies mid-merge, or incompatible time origins are outside its assumptions.</p>
+</section>
+<section id="barriers-explain-why-the-summary-needs-more-than-endpoints" class="level3">
+<h3 class="anchored" data-anchor-id="barriers-explain-why-the-summary-needs-more-than-endpoints">10.4 Barriers explain why the summary needs more than endpoints</h3>
+<p>An excluded cell at the end of a left block must prevent a bridge into the right block. A barrier buried earlier inside that left block must not prevent a later clear boundary from connecting.</p>
+<p>Consequently the implemented summary retains <strong>leading and trailing barrier state</strong>, not just “there was a barrier somewhere.” It also retains whether any valid segment exists, distinguishing a zero accumulator from a reportable zero integral.</p>
+<p>A block of missing, bridgeable observations contributes no exposure and does not sever a connection. It may still change counts and provenance, so it is not necessarily identical to the empty summary. A block containing only barriers is especially not the identity: it must block a connection even though it has no usable endpoints.</p>
+<p>For a formal supplement proof, define these states and prove the empty, no-usable, and usable-boundary cases. A proof for three fully observed points alone does not establish missing-data correctness.</p>
+</section>
+<section id="the-2-cocycle-phrase-in-the-outline" class="level3">
+<h3 class="anchored" data-anchor-id="the-2-cocycle-phrase-in-the-outline">10.5 The “2-cocycle” phrase in the outline</h3>
+<p>If <span class="math inline">\(b(L,R)\)</span> denotes the cross-boundary exposure contribution, associativity requires</p>
+<p><span class="math display">\[
+b(L,M)+b(L\|M,R)=b(M,R)+b(L,M\|R).
+\]</span></p>
+<p>Both sides account for the same permissible boundary segments. This bridge-consistency identity is what the companion document calls a 2-cocycle condition. It is not the name of the <span class="math inline">\(\phi_1\)</span> or <span class="math inline">\(\phi_2\)</span> integration functions. Those evaluate a segment; this identity describes how bridge contributions behave when blocks are grouped.</p>
+<p>You can understand and present the main proof using segment accounting before introducing this terminology. If the term is retained in the paper, define the underlying boundary-composition system and its domain.</p>
+</section>
+</section>
+<section id="what-associativity-enablesand-what-it-does-not" class="level2">
+<h2 class="anchored" data-anchor-id="what-associativity-enablesand-what-it-does-not">11. What associativity enables—and what it does not</h2>
+<section id="streaming-exposure" class="level3">
+<h3 class="anchored" data-anchor-id="streaming-exposure">11.1 Streaming exposure</h3>
+<p>With a fixed-size summary, appending one observation means merging its singleton summary with the current summary. This costs <span class="math inline">\(O(1)\)</span> work per append for the supported exposure/extrema/count state.</p>
+<p>This does not mean that every terminal candidate, all quality diagnostics, and a newly selected half-life can be maintained in <span class="math inline">\(O(1)\)</span> work. A new endpoint changes the entire family of terminal suffix fits. A change in <span class="math inline">\(T_{\max}\)</span> can also change earlier eligibility.</p>
+</section>
+<section id="segment-trees-for-point-corrections" class="level3">
+<h3 class="anchored" data-anchor-id="segment-trees-for-point-corrections">11.2 Segment trees for point corrections</h3>
+<p>A segment tree stores observations at its leaves and merged summaries at internal nodes:</p>
+<pre class="text"><code>                         summary of all observations
+                         /                         \
+               summary of left half        summary of right half
+                    /       \                   /       \
+                  ...       ...               ...       ...</code></pre>
+<p>There are <span class="math inline">\(O(T)\)</span> nodes. Changing one observation requires updating the path from its leaf to the root, containing <span class="math inline">\(O(\log T)\)</span> nodes. An observation-index range can be decomposed into <span class="math inline">\(O(\log T)\)</span> stored blocks and merged chronologically. Building the tree costs <span class="math inline">\(O(T)\)</span>.</p>
+<p>These bounds assume fixed-size merges and that the update preserves the index order and changes only the relevant local observation state. Changing a time enough to reorder observations, or changing a global policy, is a different operation. Arbitrary real-time boundaries additionally need bracketing and consistent boundary interpolation. A range-summary function alone does not solve those extra tasks.</p>
+</section>
+<section id="segmentation-and-resets" class="level3">
+<h3 class="anchored" data-anchor-id="segmentation-and-resets">11.3 Segmentation and resets</h3>
+<p>At a dose-occasion boundary, one may want a fresh exposure summary. A reset flag lets a scan restart rather than join observations across the boundary.</p>
+<p>For an underlying associative merge <span class="math inline">\(\star\)</span>, a standard lifted representation stores a reset indicator <span class="math inline">\(h\)</span> and a summary <span class="math inline">\(s\)</span>. A combination can be written</p>
+<p><span class="math display">\[
+(h_L,s_L)\diamond(h_R,s_R)=
+\left(h_L\lor h_R,
+\begin{cases}s_R,&amp;h_R=1,\\s_L\star s_R,&amp;h_R=0.\end{cases}\right).
+\]</span></p>
+<p>Here each accumulated summary is the suffix after its most recent reset. Either a later reset overrides earlier state, or the states combine; that is why the lifted operation is associative. This is a segmented scan construction. Calling it a “semiring” additionally requires defining two operations and proving the requisite distributive laws; the reset mechanism alone does not establish that claim.</p>
+<p>A reset does not automatically calculate a predose concentration, interpolate a dose boundary, or subtract the new dose time. Those remain explicit PK decisions. AUMC also requires a consistent time origin within each occasion.</p>
+</section>
+<section id="regression-summaries-also-merge" class="level3">
+<h3 class="anchored" data-anchor-id="regression-summaries-also-merge">11.4 Regression summaries also merge</h3>
+<p>For two nonempty regression blocks with counts <span class="math inline">\(n_L,n_R\)</span>, let <span class="math inline">\(n=n_L+n_R\)</span>, <span class="math inline">\(d_x=\mu_{x,R}-\mu_{x,L}\)</span>, and <span class="math inline">\(d_y=\mu_{y,R}-\mu_{y,L}\)</span>. Then</p>
+<p><span class="math display">\[
+\mu_x=\mu_{x,L}+\frac{n_R}{n}d_x,\qquad
+\mu_y=\mu_{y,L}+\frac{n_R}{n}d_y,
+\]</span></p>
+<p><span class="math display">\[
+Q_{xx}=Q_{xx,L}+Q_{xx,R}+\frac{n_Ln_R}{n}d_x^2,
+\]</span></p>
+<p><span class="math display">\[
+Q_{xy}=Q_{xy,L}+Q_{xy,R}+\frac{n_Ln_R}{n}d_xd_y,
+\qquad
+Q_{yy}=Q_{yy,L}+Q_{yy,R}+\frac{n_Ln_R}{n}d_y^2.
+\]</span></p>
+<p>The added terms account for separation between the block means. These identities follow by expanding deviations around each block’s mean and using the fact that within-block deviations sum to zero. Empty blocks are handled as identities without dividing by zero.</p>
+<p>Exposure summaries and regression summaries can conceptually form a product state, with each component using its own merge. The current exposure summary struct does not itself contain all terminal regression state. Do not describe a conceptual product construction as if every component resides in one implemented object.</p>
+</section>
+<section id="real-arithmetic-versus-floating-point-arithmetic" class="level3">
+<h3 class="anchored" data-anchor-id="real-arithmetic-versus-floating-point-arithmetic">11.5 Real arithmetic versus floating-point arithmetic</h3>
+<p>Algebraic associativity does not promise bitwise-equal floating-point results. For example, large and small values added in different orders can round differently. Tests should compare admissible merge groupings within justified tolerances and examine whether small score differences alter a selected candidate.</p>
+<p>An associative mathematical specification makes parallel regrouping possible. Accuracy, reproducibility, and measured usefulness of each execution scheme still require evidence.</p>
+<p><a id="endpoint-mapping" href=""></a></p>
+</section>
+</section>
+<section id="recovering-familiar-nca-metrics-from-shared-results" class="level2">
+<h2 class="anchored" data-anchor-id="recovering-familiar-nca-metrics-from-shared-results">12. Recovering familiar NCA metrics from shared results</h2>
+<p>Once a few arrays of shared quantities exist, many endpoints are short compositions. The following is a coverage map, not a claim that every possible NCA convention is implemented.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Mathematical construction</th>
+<th>Required qualification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(C_{\max}\)</span></td>
+<td>Masked maximum over time</td>
+<td>No usable observations → undefined</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(T_{\max}\)</span></td>
+<td>Argmax followed by gather from actual times</td>
+<td>State tie rule</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(C_{\mathrm{last}},t_{\mathrm{last}}\)</span></td>
+<td>Last eligible index and two gathers</td>
+<td>Define eligibility, especially zeros/BLQ</td>
+</tr>
+<tr class="even">
+<td>AUC / AUMC last</td>
+<td>Segment map followed by time reduction</td>
+<td>Define coverage, barriers, interpolation, moment convention</td>
+</tr>
+<tr class="odd">
+<td>Partial AUC</td>
+<td>Differences of cumulative exposure plus boundary corrections</td>
+<td>Use matching interpolation and support policy</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\lambda_z\)</span></td>
+<td>Selected negative log-slope</td>
+<td>Suffix family and selection policy</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(t_{1/2}\)</span></td>
+<td><span class="math inline">\(\log 2/\lambda_z\)</span></td>
+<td>Positive valid <span class="math inline">\(\lambda_z\)</span></td>
+</tr>
+<tr class="even">
+<td>AUC infinity, observed tail</td>
+<td><span class="math inline">\(\mathrm{AUC}_{\mathrm{last}}+C_{\mathrm{last}}/\lambda_z\)</span></td>
+<td>Terminal exponential tail assumption</td>
+</tr>
+<tr class="odd">
+<td>AUC infinity, predicted tail</td>
+<td>Replace tail amplitude by fitted concentration at <span class="math inline">\(t_{\mathrm{last}}\)</span></td>
+<td>Distinguish from observed-tail version</td>
+</tr>
+<tr class="even">
+<td>AUMC infinity</td>
+<td><span class="math inline">\(\mathrm{AUMC}_{\mathrm{last}}+t_{\mathrm{last}}C_{\mathrm{last}}/\lambda_z+C_{\mathrm{last}}/\lambda_z^2\)</span></td>
+<td>Same origin and tail convention</td>
+</tr>
+<tr class="odd">
+<td>Percent AUC extrapolated</td>
+<td><span class="math inline">\(100(\mathrm{AUC}_{\infty}-\mathrm{AUC}_{\mathrm{last}})/\mathrm{AUC}_{\infty}\)</span></td>
+<td>Positive finite denominator</td>
+</tr>
+<tr class="even">
+<td>IV clearance</td>
+<td><span class="math inline">\(\mathrm{Dose}/\mathrm{AUC}_{\infty}\)</span></td>
+<td>Appropriate dose/route and PK assumptions</td>
+</tr>
+<tr class="odd">
+<td>Extravascular apparent clearance</td>
+<td><span class="math inline">\(CL/F=\mathrm{Dose}/\mathrm{AUC}_{\infty}\)</span></td>
+<td>Does not identify <span class="math inline">\(F\)</span> separately</td>
+</tr>
+<tr class="even">
+<td>Terminal volume</td>
+<td><span class="math inline">\(V_z=CL/\lambda_z\)</span>, or <span class="math inline">\(V_z/F=(CL/F)/\lambda_z\)</span></td>
+<td>Appropriate route/interpretation</td>
+</tr>
+<tr class="odd">
+<td>MRT, IV bolus</td>
+<td><span class="math inline">\(\mathrm{AUMC}_{\infty}/\mathrm{AUC}_{\infty}\)</span></td>
+<td>Appropriate origin; oral MRT includes absorption contribution</td>
+</tr>
+<tr class="even">
+<td>MRT, constant-rate IV infusion</td>
+<td><span class="math inline">\(\mathrm{AUMC}_{\infty}/\mathrm{AUC}_{\infty}-T_{\mathrm{inf}}/2\)</span></td>
+<td>Infusion starts at the origin and assumptions permit this correction</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(V_{ss}\)</span>, IV</td>
+<td><span class="math inline">\(CL\times\mathrm{MRT}_{\mathrm{IV}}\)</span></td>
+<td>Correct for input duration as appropriate</td>
+</tr>
+<tr class="even">
+<td>Average concentration at steady state</td>
+<td><span class="math inline">\(C_{\mathrm{avg,ss}}=\mathrm{AUC}_{\tau}/\tau\)</span></td>
+<td>Properly defined steady-state interval</td>
+</tr>
+<tr class="odd">
+<td>Steady-state clearance or apparent clearance</td>
+<td><span class="math inline">\(\mathrm{Dose}_{\tau}/\mathrm{AUC}_{\tau}\)</span></td>
+<td>Route and steady-state assumptions</td>
+</tr>
+<tr class="even">
+<td>Fluctuation</td>
+<td><span class="math inline">\((C_{\max,ss}-C_{\min,ss})/C_{\mathrm{avg,ss}}\)</span></td>
+<td>Multiply by 100 if reporting percent; conventions vary</td>
+</tr>
+<tr class="odd">
+<td>Urinary amount</td>
+<td><span class="math inline">\(A_e=\sum_j C_{u,j}V_{u,j}\)</span></td>
+<td>Matched collection intervals and units</td>
+</tr>
+<tr class="even">
+<td>Fraction excreted unchanged</td>
+<td><span class="math inline">\(A_e/\mathrm{Dose}\)</span></td>
+<td>Matched species, amount units, and collection support</td>
+</tr>
+<tr class="odd">
+<td>Renal clearance</td>
+<td><span class="math inline">\(CL_R=A_e/\mathrm{AUC}\)</span></td>
+<td>Matched urine/plasma intervals and appropriate assumptions</td>
+</tr>
+<tr class="even">
+<td>Dose-normalized exposure</td>
+<td><span class="math inline">\(\mathrm{AUC}/\mathrm{Dose}\)</span></td>
+<td>Normalization does not establish dose proportionality</td>
+</tr>
+<tr class="odd">
+<td>Relative bioavailability</td>
+<td><span class="math inline">\((\mathrm{AUC}_T/D_T)/(\mathrm{AUC}_R/D_R)\)</span></td>
+<td>Comparable conditions and appropriate estimand</td>
+</tr>
+<tr class="even">
+<td>Time above threshold</td>
+<td>Per-segment crossing time and above-threshold duration, then sum</td>
+<td>Interpolation and strict/non-strict threshold convention</td>
+</tr>
+</tbody>
+</table>
+<section id="derive-the-extrapolated-tail-once" class="level3">
+<h3 class="anchored" data-anchor-id="derive-the-extrapolated-tail-once">12.1 Derive the extrapolated tail once</h3>
+<p>If <span class="math inline">\(c(t_{\mathrm{last}}+u)=C_{\mathrm{last}}e^{-\lambda_z u}\)</span> for <span class="math inline">\(u\ge0\)</span>, then</p>
+<p><span class="math display">\[
+\int_0^\infty C_{\mathrm{last}}e^{-\lambda_z u}du
+=C_{\mathrm{last}}/\lambda_z,
+\]</span></p>
+<p><span class="math display">\[
+\int_0^\infty(t_{\mathrm{last}}+u)C_{\mathrm{last}}e^{-\lambda_z u}du
+=t_{\mathrm{last}}C_{\mathrm{last}}/\lambda_z+C_{\mathrm{last}}/\lambda_z^2.
+\]</span></p>
+<p>The batch implementation applies these scalar identities elementwise to selected per-profile arrays. It does not require another time scan.</p>
+</section>
+<section id="think-of-the-calculation-as-dependencies" class="level3">
+<h3 class="anchored" data-anchor-id="think-of-the-calculation-as-dependencies">12.2 Think of the calculation as dependencies</h3>
+<pre class="text"><code>times + concentrations + states
+             |
+     usable points and valid segments
+        /                         \
+exposure + extrema          eligible terminal points
+        |                         |
+ AUC, AUMC, Clast            suffix summaries
+        |                         |
+        |                 scores and selected slope
+        \                         /
+             tail extrapolation
+                     |
+          clearance, volumes, MRT</code></pre>
+<p>The graph exposes opportunities to share calculations. It does not prove the current code computes every shared dependency only once; that is an implementation property to inspect or measure.</p>
+</section>
+</section>
+<section id="sensitivity-uncertainty-and-added-axes" class="level2">
+<h2 class="anchored" data-anchor-id="sensitivity-uncertainty-and-added-axes">13. Sensitivity, uncertainty, and added axes</h2>
+<section id="the-time-derivative-also-has-a-direct-interpretation" class="level3">
+<h3 class="anchored" data-anchor-id="the-time-derivative-also-has-a-direct-interpretation">13.1 The time derivative also has a direct interpretation</h3>
+<p>For an interior time in a complete linear-trapezoidal profile,</p>
+<p><span class="math display">\[
+\frac{\partial\mathrm{AUC}}{\partial t_j}
+=\frac{c_{j-1}-c_{j+1}}2.
+\]</span></p>
+<p>Moving that time lengthens the preceding trapezoid and shortens the following one. The endpoint derivatives are <span class="math inline">\(-(c_0+c_1)/2\)</span> and <span class="math inline">\((c_{T-2}+c_{T-1})/2\)</span>.</p>
+<p>If a concentration model <span class="math inline">\(c(t)\)</span> changes the sampled concentrations when the design times move, a total derivative includes both effects:</p>
+<p><span class="math display">\[
+\frac{d\,\mathrm{AUC}(t,c(t))}{dt_j}
+=\frac{\partial\mathrm{AUC}}{\partial t_j}
++\sum_k\frac{\partial\mathrm{AUC}}{\partial c_k}
+\frac{\partial c_k}{\partial t_j}.
+\]</span></p>
+<p>Holding measured concentrations fixed is a timing-sensitivity calculation. Reoptimizing a sampling schedule is a model-dependent design problem.</p>
+</section>
+<section id="uncertainty-needs-a-statistical-model-not-just-a-tensor" class="level3">
+<h3 class="anchored" data-anchor-id="uncertainty-needs-a-statistical-model-not-just-a-tensor">13.2 Uncertainty needs a statistical model, not just a tensor</h3>
+<p>For fixed weights, <span class="math inline">\(\widehat{\mathrm{AUC}}=w^\top\widehat c\)</span> gives</p>
+<p><span class="math display">\[
+\operatorname{Var}(\widehat{\mathrm{AUC}})=w^\top\Sigma_c w.
+\]</span></p>
+<p>This identity includes cross-time covariance. Ignoring it is an additional assumption. If weights, masks, or selected intervals are random, conditioning on them changes what variance is being described.</p>
+<p>With joint concentration/time uncertainty, a first-order approximation is <span class="math inline">\(J\Sigma J^\top\)</span>, where <span class="math inline">\(J\)</span> contains derivatives with respect to both. This does not cover arbitrary discontinuous changes in eligibility or selected terminal candidate.</p>
+<p>For destructive sampling with independent subject groups at each occasion, an AUC of occasion means may have variance <span class="math inline">\(\sum_jw_j^2s_j^2/n_j\)</span> under the corresponding independence and fixed-time assumptions. With repeated measurements from the same subjects, covariance terms are needed. Composite mean-curve NCA is not generally the mean of individual NCA results, especially for nonlinear endpoints such as half-life or <span class="math inline">\(C_{\max}\)</span>.</p>
+</section>
+<section id="multiple-imputation-is-a-useful-extra-axis" class="level3">
+<h3 class="anchored" data-anchor-id="multiple-imputation-is-a-useful-extra-axis">13.3 Multiple imputation is a useful extra axis</h3>
+<p>Store imputed datasets as <span class="math inline">\(C_{ijr}\)</span> and compute the full endpoint separately for each replicate <span class="math inline">\(r\)</span>. The replicate axis organizes repeated analysis; it does not make the imputations valid.</p>
+<p>In general,</p>
+<p><span class="math display">\[
+F\!\left(\frac1R\sum_r C_r\right)\ne\frac1R\sum_rF(C_r).
+\]</span></p>
+<p>For example, profiles <span class="math inline">\([0,10,0]\)</span> and <span class="math inline">\([0,0,10]\)</span> each have maximum 10, but their mean profile <span class="math inline">\([0,5,5]\)</span> has maximum 5. Linear AUC with fixed times and identical connectivity is a special case where averaging commutes with integration.</p>
+<p>If Rubin-style pooling is appropriate, the pooled variance is <span class="math inline">\(\bar U+(1+1/R)B\)</span>, where <span class="math inline">\(\bar U\)</span> is average within-imputation variance and <span class="math inline">\(B\)</span> is between-imputation variance. Replicate spread alone is not automatically total inferential uncertainty, and some endpoints lack a directly available within-imputation variance. The imputation assumptions and pooling procedure must be stated.</p>
+</section>
+<section id="tensor-operations-do-not-guarantee-global-differentiability" class="level3">
+<h3 class="anchored" data-anchor-id="tensor-operations-do-not-guarantee-global-differentiability">13.4 Tensor operations do not guarantee global differentiability</h3>
+<p>Linear AUC has simple derivatives. <span class="math inline">\(C_{\max}\)</span> is nondifferentiable at ties. Threshold crossing, mask changes, and terminal-candidate selection can change branches or selected indices. Derivatives through a fixed selected candidate are conditional on that selection remaining unchanged.</p>
+<p>A smooth surrogate for an argmax or decision indicator is another method and must be identified as such. “Tensor-resident” does not imply “every output is smoothly differentiable.”</p>
+</section>
+</section>
+<section id="censoring-why-the-same-six-numbers-are-no-longer-enough" class="level2">
+<h2 class="anchored" data-anchor-id="censoring-why-the-same-six-numbers-are-no-longer-enough">14. Censoring: why the same six numbers are no longer enough</h2>
+<p>For a lognormal observation model, let <span class="math inline">\(Y=\log C\sim N(\mu,\sigma^2)\)</span> and <span class="math inline">\(\mu=\alpha+\beta t\)</span>. A quantifiable log concentration contributes a Gaussian log density. A BLQ result with limit <span class="math inline">\(L\)</span> contributes</p>
+<p><span class="math display">\[
+\log\Pr(C&lt;L)=\log\Phi\left(\frac{\log L-\alpha-\beta t}{\sigma}\right),
+\]</span></p>
+<p>where <span class="math inline">\(\Phi\)</span> is the standard normal cumulative distribution function.</p>
+<p>The BLQ contribution depends nonlinearly on the candidate’s fitted parameters. Changing those parameters changes the contribution of every censored observation. Ordinary OLS’s six parameter-independent sums no longer determine the objective in general.</p>
+<p>For fixed parameters, likelihood contributions and derivatives can still be mapped over observations and reduced. Parameter estimation requires iteration or another solver. Scoring <span class="math inline">\(H\)</span> candidate windows across <span class="math inline">\(T\)</span> observations can cost <span class="math inline">\(O(NHT)\)</span> per iteration; if <span class="math inline">\(H\)</span> grows like <span class="math inline">\(T\)</span>, the work can be quadratic in <span class="math inline">\(T\)</span> per iteration.</p>
+<p>This is entirely compatible with an operator formulation. It simply lacks the same fixed-size exact suffix summary. Shortlists, tiling, or convergence masks can help execution without changing that basic distinction.</p>
+<p>Censoring also supplies information different from an ordinary missing observation: BLQ reports an inequality. A missing sample supplies no concentration interval unless a separate mechanism/model implies one. Model-assisted outputs must remain distinguishable from conventional observed-data outputs.</p>
+</section>
+<section id="how-the-be-and-simulation-material-connects" class="level2">
+<h2 class="anchored" data-anchor-id="how-the-be-and-simulation-material-connects">15. How the BE and simulation material connects</h2>
+<p>Consider concentrations indexed by trial, subject, period, and time. The first analysis reduces only time to produce subject-period exposure endpoints. A subsequent crossover model analyzes their logarithms while accounting for the design. An outer trial axis can retain many simulated trials.</p>
+<p>For a simple paired illustration, let <span class="math inline">\(d_i=\log\mathrm{AUC}_{T,i}-\log\mathrm{AUC}_{R,i}\)</span>. Then <span class="math inline">\(\exp(\bar d)\)</span> is a geometric mean ratio, and inference uses the appropriate standard error and degrees of freedom. A real crossover analysis must also use the applicable sequence/period/design model; the pairing illustration is not a general replacement for it.</p>
+<p>Keeping intermediate arrays resident may reduce repeated conversions and allocations across simulation → NCA → statistical analysis. That is a plausible workflow benefit. It is distinct from inventing TOST or demonstrating that a robust/bootstrap procedure is statistically calibrated.</p>
+<p>For the broader outline:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Topic</th>
+<th>Connection to the core construction</th>
+<th>Additional evidence needed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Simulation throughput</td>
+<td>Repeated batch inputs and reusable intermediates</td>
+<td>Matched end-to-end benchmark including conversion costs</td>
+</tr>
+<tr class="even">
+<td>Sampling optimization</td>
+<td>Derivatives of exposure and a concentration model</td>
+<td>Defined design objective, constraints, and gradient validation</td>
+</tr>
+<tr class="odd">
+<td>Outlier diagnostics</td>
+<td>Maps/reductions on profiles or derived metrics</td>
+<td>Behavior under legitimate PK heterogeneity and contamination</td>
+</tr>
+<tr class="even">
+<td>Decision sensitivity</td>
+<td>Propagation from concentration to a statistical result</td>
+<td>Correct statistical model and treatment of discrete decisions</td>
+</tr>
+<tr class="odd">
+<td>Censored/latent profiles</td>
+<td>A model feeds profiles or distributions to NCA</td>
+<td>Identifiability, predictive checks, uncertainty calibration</td>
+</tr>
+<tr class="even">
+<td>Morphometry</td>
+<td>Analysis of shape across profiles</td>
+<td>Defined estimator, assumptions, and separate validation</td>
+</tr>
+<tr class="odd">
+<td>Geodesic claims</td>
+<td>Require a specified geometric model</td>
+<td>Metric, variational problem/equation, and demonstrated solver</td>
+</tr>
+</tbody>
+</table>
+<p>These topics can motivate the architecture without being necessary to prove its core identities. A smooth latent-profile model alone is not evidence that geodesics are being computed.</p>
+<p><a id="contribution-and-performance" href=""></a></p>
+</section>
+<section id="what-can-legitimately-be-claimed-as-the-contribution" class="level2">
+<h2 class="anchored" data-anchor-id="what-can-legitimately-be-claimed-as-the-contribution">16. What can legitimately be claimed as the contribution?</h2>
+<section id="separate-four-claims" class="level3">
+<h3 class="anchored" data-anchor-id="separate-four-claims">16.1 Separate four claims</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Claim</th>
+<th>What supports it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A broad class of NCA calculations has an explicit array-operator representation</td>
+<td>Constructive equations, shapes, masks, and policy definitions</td>
+</tr>
+<tr class="even">
+<td>Nested ordinary terminal suffixes can be evaluated in linear work</td>
+<td>Fixed-size recurrence plus operation-count argument</td>
+</tr>
+<tr class="odd">
+<td>PK block summaries merge correctly across chronological boundaries</td>
+<td>Summary definition and split/merge proof, including barriers</td>
+</tr>
+<tr class="even">
+<td>A particular execution strategy is faster on a workload</td>
+<td>Fair measurements with equivalent calculations</td>
+</tr>
+</tbody>
+</table>
+<p>None of these establishes that this is the first possible formulation in the literature. The existing prior-art audit supports a cautious synthesis/specialization framing; priority claims would require a broader literature assessment than this learning guide performs.</p>
+<p>The established ingredients include quadrature, OLS, online moments, scans, tree data structures, and array execution. The project’s candidate contribution is their explicit PK-specific composition: preserving actual-time, observation-state, interpolation, terminal-policy, and provenance semantics while exposing reuse and validating the resulting implementations.</p>
+</section>
+<section id="the-three-comparisons-that-identify-the-performance-question" class="level3">
+<h3 class="anchored" data-anchor-id="the-three-comparisons-that-identify-the-performance-question">16.2 The three comparisons that identify the performance question</h3>
+<p>Let execution times be <span class="math inline">\(t_{\mathrm{refit}}\)</span>, <span class="math inline">\(t_{\mathrm{rolling}}\)</span>, and <span class="math inline">\(t_{\mathrm{tensor}}\)</span>. Define</p>
+<p><span class="math display">\[
+S_{\mathrm{math}}=t_{\mathrm{refit}}/t_{\mathrm{rolling}},\qquad
+S_{\mathrm{execution}}=t_{\mathrm{rolling}}/t_{\mathrm{tensor}},
+\]</span></p>
+<p><span class="math display">\[
+S_{\mathrm{combined}}=t_{\mathrm{refit}}/t_{\mathrm{tensor}}
+=S_{\mathrm{math}}S_{\mathrm{execution}}.
+\]</span></p>
+<p>The first comparison estimates the benefit of the algorithmic reuse as implemented in the reference engine. The second estimates the additional effect of the execution organization and other controlled implementation differences. Neither is a perfectly isolated causal attribution unless all relevant differences are accounted for.</p>
+<p>If <span class="math inline">\(S_{\mathrm{execution}}&lt;1\)</span>, tensor execution is slower for that measured workload. A large combined speedup could still come entirely from the recurrence. Same-language, same-toolchain, same-precision, same-policy, same-thread-count controls are needed; the project’s primary comparisons use one thread. PKNCA serves as a scientific comparator, not the speed baseline.</p>
+</section>
+<section id="work-memory-and-elapsed-time-are-different" class="level3">
+<h3 class="anchored" data-anchor-id="work-memory-and-elapsed-time-are-different">16.3 Work, memory, and elapsed time are different</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Operation</th>
+<th>Mathematical work under stated assumptions</th>
+<th>Qualification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>One exposure pass</td>
+<td><span class="math inline">\(O(NT)\)</span></td>
+<td>Already linear in a good profile-wise program</td>
+</tr>
+<tr class="even">
+<td>Fresh fits of all suffixes</td>
+<td><span class="math inline">\(O(NT^2)\)</span></td>
+<td>Nested suffix lengths growing up to <span class="math inline">\(T\)</span></td>
+</tr>
+<tr class="odd">
+<td>Reverse-summary suffix fits</td>
+<td><span class="math inline">\(O(NT)\)</span></td>
+<td>OLS and fixed-cost policies</td>
+</tr>
+<tr class="even">
+<td>Staged selection</td>
+<td><span class="math inline">\(O(NT)\)</span> work, <span class="math inline">\(O(N)\)</span> candidate state</td>
+<td>Input/masks still <span class="math inline">\(O(NT)\)</span></td>
+</tr>
+<tr class="odd">
+<td>Prefix exposure plus indexed queries</td>
+<td><span class="math inline">\(O(NT+NK)\)</span></td>
+<td>Boundary indices already known</td>
+</tr>
+<tr class="even">
+<td>Tree correction</td>
+<td><span class="math inline">\(O(\log T)\)</span> per local correction</td>
+<td>Supported fixed-size summary and stable ordering</td>
+</tr>
+<tr class="odd">
+<td>All-candidate censored likelihood</td>
+<td>Up to <span class="math inline">\(O(NT^2)\)</span> per iteration</td>
+<td>General observationwise objective</td>
+</tr>
+</tbody>
+</table>
+<p>Big-O describes growth, not absolute latency. A faster curve over a short timing range is not a complexity proof. For example, an 8-fold increase in <span class="math inline">\(T\)</span> yielding a 36-fold timing increase neither equals the pure quadratic ratio of 64 nor by itself refutes quadratic work; setup terms, memory behavior, and finite sizes affect timings. Derive work first and interpret measured scaling separately.</p>
+</section>
+<section id="fusion-and-layout-in-ordinary-language" class="level3">
+<h3 class="anchored" data-anchor-id="fusion-and-layout-in-ordinary-language">16.4 Fusion and layout in ordinary language</h3>
+<p>An eager array program may allocate interval widths, endpoint means, segment areas, and cumulative areas. A fused kernel can calculate the same contributions in a traversal and immediately update several output accumulators. This can save allocations and memory traffic.</p>
+<p>The current fused exposure kernel processes small blocks of profile lanes while moving through sample positions. It still contains loops. Whole-batch operator execution describes the scientific dispatch structure, not the absence of iteration or a guarantee that the compiler emits vector instructions.</p>
+<p>Different layouts make different axes contiguous in memory. Converting layouts costs time. Small batches, short profiles, heavy padding, and unnecessary intermediates can all erase an execution advantage.</p>
+<p>The repository’s dated measurements also report that one-shot APSO exposure reduction was about 2.0–2.3 times slower than fused exposure on the tested workloads. That is compatible with useful tree-update performance: one-shot reduction has no accumulated tree state to reuse. See the <a href="../validation/reports/benchmarks.md">benchmark report</a>, especially its APSO section; these measurements were not rerun for this guide.</p>
+<p><a id="implementation-qualifications" href=""></a></p>
+</section>
+</section>
+<section id="places-where-the-current-draft-needs-particular-care" class="level2">
+<h2 class="anchored" data-anchor-id="places-where-the-current-draft-needs-particular-care">17. Places where the current draft needs particular care</h2>
+<p>These are reading findings, not edits to the manuscript or changes to the scientific code. Distinguish the specification’s intended construction from the implementation inspected for this guide.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Draft topic or implied claim</th>
+<th>What to understand before writing it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>“Tensors in the mathematical and informational sense”</td>
+<td>Define indexed arrays and axis-specific operators. No stronger geometric claim is needed or established by that phrase.</td>
+</tr>
+<tr class="even">
+<td>“All conventional NCA” / “exhaustive list”</td>
+<td>Use a declared metric and policy scope. Manual subset searches, model-assisted modes, and software-specific conventions require separate treatment.</td>
+</tr>
+<tr class="odd">
+<td>“Linear AUC/AUMC”</td>
+<td>AUC is bilinear in times and concentrations; implemented linear AUMC is Purves’s Method 1A and differs from conventional Method 1B. Purves’s favored 9A is another construction, and his 8A uses 1B on rising segments; see Sections 6.3a–b.</td>
+</tr>
+<tr class="even">
+<td>“2-cocycle bridge functions <span class="math inline">\(\phi_1,\phi_2\)</span>”</td>
+<td>Separate segment-integral functions from the bridge-consistency identity.</td>
+</tr>
+<tr class="odd">
+<td>“Semiring reset scans”</td>
+<td>A reset scan can be explained with an associative lifted operator. A semiring requires more structure and proof.</td>
+</tr>
+<tr class="even">
+<td>“<span class="math inline">\(O(1)\)</span> streaming NCA”</td>
+<td>Restrict to the supported fixed-size summary. Automated terminal reselection is not thereby constant-time.</td>
+</tr>
+<tr class="odd">
+<td>“<span class="math inline">\(O(\log T)\)</span> correction”</td>
+<td>Restrict to local tree-summary updates under stable indexing and policy. It does not establish that every downstream NCA result updates that quickly.</td>
+</tr>
+<tr class="even">
+<td>“<span class="math inline">\(O(N)\)</span> memory”</td>
+<td>Say additional candidate-selection state, excluding input and masks.</td>
+</tr>
+<tr class="odd">
+<td>“Tensor-native everywhere”</td>
+<td>Audit the actual claimed paths. The optional APSO batch helper currently dispatches a separate segmented scan for each profile.</td>
+</tr>
+<tr class="even">
+<td>“Cumulative queries achieve the specification’s search complexity”</td>
+<td>The inspected ndarray search helper scans all <span class="math inline">\(T\)</span> positions for each query, so this path retains <span class="math inline">\(O(NKT)\)</span> search work.</td>
+</tr>
+<tr class="odd">
+<td>“Log-consistent partial intervals”</td>
+<td>The inspected partial-AUC helper uses linear boundary interpolation even when its cumulative interior used hybrid integration. General log-consistent boundary semantics must not be assumed.</td>
+</tr>
+<tr class="even">
+<td>“Universal break-even sizes”</td>
+<td>Batch sizes or query counts where a measured implementation wins are workload/hardware results, not mathematical thresholds.</td>
+</tr>
+<tr class="odd">
+<td>“Regulation requires IEEE-754 f64”</td>
+<td>Treat f64 as the project’s numerical contract unless a specific regulatory requirement is independently sourced.</td>
+</tr>
+<tr class="even">
+<td>“Differentiable pipeline”</td>
+<td>Identify fixed-branch derivatives and discrete selections; a pass/fail decision is not a globally smooth output.</td>
+</tr>
+</tbody>
+</table>
+<p>Three implementation observations are especially material to a supplement:</p>
+<ol type="1">
+<li><code>segmented_scan_batch</code> in <code>crates/opnca-tensor-engine/src/apso.rs</code> iterates over profiles, constructs their observation vectors, and calls <code>segmented_scan_profile</code>. Its algebra can still be useful and correct, but this optional path does not meet the repository’s strict no-per-profile-scientific-dispatch description. The default fused exposure and staged terminal paths have a different structure.</li>
+<li><code>searchsorted_right_time</code> in <code>crates/opnca-backend-ndarray/src/lib.rs</code> uses a full time-axis scan per query. Prefix exposure avoids repeated integration, but does not by itself deliver the faster overall query bound in Section 7 for this implementation.</li>
+<li><code>partial_auc_from_cumulative</code> in <code>crates/opnca-tensor-engine/src/exposure.rs</code> does not receive the integration policy and calculates its boundary correction linearly. It also adds no tail past the last usable sample. The general derivation in Section 7 is broader than that implemented behavior. In particular, hybrid interior plus linear correction is not the consistent exponential-boundary calculation derived here.</li>
+</ol>
+<p>These findings were established by reading the relevant functions, not by a full end-to-end CLI audit. They should be resolved or explicitly scoped before a publication claims those particular behaviors. They do not invalidate the basic AUC factorization or OLS suffix recurrence.</p>
+<p><a id="supplement-structure" href=""></a></p>
+</section>
+<section id="a-concrete-structure-for-the-mathematical-supplement" class="level2">
+<h2 class="anchored" data-anchor-id="a-concrete-structure-for-the-mathematical-supplement">18. A concrete structure for the mathematical supplement</h2>
+<p>The supplement need not reproduce every explanatory paragraph above. Its job is to let a reader independently reconstruct the defined method. A useful order is:</p>
+<section id="s1.-domain-notation-and-scientific-policies" class="level3">
+<h3 class="anchored" data-anchor-id="s1.-domain-notation-and-scientific-policies">S1. Domain, notation, and scientific policies</h3>
+<p>Specify axes, shapes, units, chronological ordering, time origin, duplicate-time policy, dose metadata, observation-state taxonomy, and how structural padding differs from missing observations. Define usable masks, barriers, and terminal eligibility separately. State the endpoint and policy coverage explicitly.</p>
+</section>
+<section id="s2.-primitive-operators-and-shape-contracts" class="level3">
+<h3 class="anchored" data-anchor-id="s2.-primitive-operators-and-shape-contracts">S2. Primitive operators and shape contracts</h3>
+<p>Define elementwise maps, broadcasting, reduction, inclusive/exclusive scans, gather, and deterministic argmax. Show the scalar indexed equation alongside each array equation. Readers should not need a particular programming language to understand a primitive.</p>
+</section>
+<section id="s3.-exposure-construction" class="level3">
+<h3 class="anchored" data-anchor-id="s3.-exposure-construction">S3. Exposure construction</h3>
+<p>Give predecessor/barrier construction; linear AUC; logarithmic AUC and its limit; the selected AUMC convention; partial-interval corrections; extrema and tie rules. Include the two-profile numerical example and a missing-observation example.</p>
+<p><strong>Proposition:</strong> for a fixed valid-edge set, masked segment evaluation and reduction equal direct evaluation of the same quadrature over those edges. Prove by one-to-one correspondence between retained edges and summands. Explicitly separate quadrature equivalence from accuracy relative to the unobserved biological curve.</p>
+</section>
+<section id="s4.-ols-suffix-construction" class="level3">
+<h3 class="anchored" data-anchor-id="s4.-ols-suffix-construction">S4. OLS suffix construction</h3>
+<p>Derive the sufficient quantities from the OLS objective. Give the raw identities for accessibility and the centered recurrence for numerical implementation. Define the candidate family and prove the recurrence invariant: after processing position <span class="math inline">\(j\)</span>, the state equals the statistics of all eligible positions at or after <span class="math inline">\(j\)</span>.</p>
+<p><strong>Proposition:</strong> all ordinary suffix candidates can be scored with <span class="math inline">\(O(NT)\)</span> work using a fixed number of scans and fixed-cost per-candidate operations. Prove by counting state additions and candidate evaluations. State that arbitrary subset search and censored-likelihood fitting are outside this proposition.</p>
+</section>
+<section id="s5.-selection-policy-and-memory" class="level3">
+<h3 class="anchored" data-anchor-id="s5.-selection-policy-and-memory">S5. Selection policy and memory</h3>
+<p>Write the exact eligibility, score threshold, sign-order, and tie rules. Include the rising-versus-descending counterexample and explain the staged selector. State both candidate-state and total-input memory costs. Undefined results need explicit outputs and reasons.</p>
+</section>
+<section id="s6.-ordered-summaries-and-proof" class="level3">
+<h3 class="anchored" data-anchor-id="s6.-ordered-summaries-and-proof">S6. Ordered summaries and proof</h3>
+<p>Define summary fields, singleton lift, empty identity, chronological merge, bridge contribution, and barrier propagation. State the domain of valid summaries. Prove concatenation preservation, then associativity. Include empty blocks, all-unusable blocks, hard barriers, ties, and no-valid-segment cases.</p>
+<p>Explain tree and streaming consequences with their scope conditions. Keep the optional 2-cocycle interpretation after the concrete construction. Avoid suggesting that global terminal selection is already one exposure-summary merge.</p>
+</section>
+<section id="s7.-endpoint-mapping-and-extensions" class="level3">
+<h3 class="anchored" data-anchor-id="s7.-endpoint-mapping-and-extensions">S7. Endpoint mapping and extensions</h3>
+<p>Provide a table like Section 12, with dependencies, formulas, units, route assumptions, validity rules, and implemented coverage. Place sparse designs, imputation, censored models, and BE in separately labeled extensions if retained. They require additional statistical assumptions beyond the array representation.</p>
+</section>
+<section id="s8.-numerical-and-implementation-correspondence" class="level3">
+<h3 class="anchored" data-anchor-id="s8.-numerical-and-implementation-correspondence">S8. Numerical and implementation correspondence</h3>
+<p>Explain stable logarithmic limits, centered moments, time anchoring, floating-point tolerances, tie sensitivity, fusion, and staged storage. Associate every claimed implemented capability with a named source function and relevant validation artifact. Resolve the Section 17 discrepancies rather than copying specification aspirations into an implementation description.</p>
+</section>
+<section id="s9.-validation-and-benchmark-protocol" class="level3">
+<h3 class="anchored" data-anchor-id="s9.-validation-and-benchmark-protocol">S9. Validation and benchmark protocol</h3>
+<p>Use three complementary correctness checks: hand/analytic examples, an independent reference engine, and external software comparisons with aligned conventions. Add metamorphic checks: scale concentrations, shift times, split/merge blocks, permute profile rows, and compare padding layouts while preserving semantic data.</p>
+<p>For performance, state equivalent workloads and the three-condition comparison. Report preparation, conversion, kernel, and end-to-end costs as appropriate. The mathematical supplement can establish work bounds; measured results belong with their raw data and environment description.</p>
+<p><a id="exercises" href=""></a></p>
+</section>
+</section>
+<section id="exercises-to-check-whether-the-ideas-are-yours" class="level2">
+<h2 class="anchored" data-anchor-id="exercises-to-check-whether-the-ideas-are-yours">19. Exercises to check whether the ideas are yours</h2>
+<p>Try these without the answer key. Explaining why an answer follows is more useful than recalling a term.</p>
+<ol type="1">
+<li>In a <span class="math inline">\([20,2,12]\)</span> concentration array representing subject, period, and sample, what shape results from integrating time? Does this operation assume periods are independent?</li>
+<li>Reproduce both rows of the batch AUC example. Where do actual-time differences enter?</li>
+<li>Double every concentration while fixing times. Then double both times and concentrations. What happens to linear AUC? What happens to AUMC under the second transformation?</li>
+<li>Move only the 3-hour observation of the first profile to 3.1 hours while keeping concentrations fixed. What is the exact AUC change?</li>
+<li>Why does replacing a missing observation by zero differ from skipping it under a bridge policy?</li>
+<li>For the segment <span class="math inline">\((0,4)\)</span> to <span class="math inline">\((2,2)\)</span>, calculate both first-moment conventions and explain their difference.</li>
+<li>Reconstruct the four-point terminal fit from the six sums. Why does a tolerance of 0.001 select differently from 0.0001?</li>
+<li>Explain the <span class="math inline">\(O(T^2)\)</span> versus <span class="math inline">\(O(T)\)</span> argument without using the words “tensor” or “parallel.”</li>
+<li>Why do AUC totals for two blocks need boundary information to merge? Why can a global “has any barrier” flag be insufficient?</li>
+<li>Does a constant-time exposure append imply constant-time automated half-life reselection? Explain.</li>
+<li>If a scalar rolling reference is faster than a tensor implementation, which mathematical claims survive?</li>
+<li>If a cumulative integral exists, does every interval-query implementation automatically have <span class="math inline">\(O(\log T)\)</span> search cost?</li>
+<li>Why does BLQ likelihood not generally fit into the six OLS sums?</li>
+<li>Explain why applying NCA to a mean imputed profile can differ from averaging NCA results.</li>
+<li>State one part of the proposed contribution that requires a proof, one that requires statistical validation, and one that requires a benchmark.</li>
+</ol>
+<section id="answer-key" class="level3">
+<h3 class="anchored" data-anchor-id="answer-key">Answer key</h3>
+<ol type="1">
+<li><span class="math inline">\([20,2]\)</span> (or <span class="math inline">\([20,2,1]\)</span> with a retained singleton time axis). No independence assumption is introduced; each period’s endpoint is merely retained.</li>
+<li>AUCs are 23.5 and 18.25. Every interval width is calculated from that row’s actual times.</li>
+<li>Concentration doubling doubles AUC. Doubling time and concentration multiplies AUC by four and AUMC by eight, with the same origin scaling, connectivity, and branch assumptions.</li>
+<li>The derivative is <span class="math inline">\((8-1)/2=3.5\)</span> mg/L. A 0.1-hour change adds 0.35 mg·h/L, giving 23.85. This is exact for this fixed-concentration linear expression.</li>
+<li>Zero creates two segments through a real zero and may change log/linear branching. Skipping creates one segment between retained neighbors. Neither reconstructs the unknown sample without assumptions.</li>
+<li>Exact moment of linear concentration is <span class="math inline">\(16/3\)</span>; sampled-<span class="math inline">\(tC\)</span> trapezoid is 4. The latter linearly interpolates endpoint products, whereas the former integrates the quadratic product <span class="math inline">\(t\,c(t)\)</span>.</li>
+<li>Slope is −1.03 and adjusted score is about 0.999152143. Its gap from the three-point score of 1 is about 0.000847857. It qualifies under 0.001 but not 0.0001; the point-count preference then matters.</li>
+<li>Fresh fits repeatedly revisit shared observations, giving <span class="math inline">\(3+\cdots+T\)</span> contributions. A backward recurrence adds one observation to a fixed-size state and evaluates one score at each step.</li>
+<li>Summing internal block areas omits the crossing trapezoid. A barrier deep inside a block must not block a clear later boundary; leading/trailing barrier state resolves the local connection.</li>
+<li>No.&nbsp;New data can alter every suffix fit, the winning candidate, and eligibility determined by the peak.</li>
+<li>The operator representation, suffix-reuse work bound, and valid-summary merge properties survive. A tensor execution speed advantage is absent for that measured comparison.</li>
+<li>No.&nbsp;A search implementation can still scan every time for every query, as the inspected helper does.</li>
+<li>Censored normal-CDF terms depend nonlinearly on the unknown candidate parameters and the observation-specific times/limits.</li>
+<li>Nonlinear operations need not commute with averaging; the maximum example in Section 13 demonstrates it. Fixed-connectivity linear AUC is a special exception.</li>
+<li>Examples: concatenation preservation needs a proof; censored/MI uncertainty calibration needs statistical validation; incremental tensor execution benefit needs a matched benchmark.</li>
+</ol>
+</section>
+</section>
+<section id="a-short-oral-defense-checklist" class="level2">
+<h2 class="anchored" data-anchor-id="a-short-oral-defense-checklist">20. A short oral-defense checklist</h2>
+<p>Use these prompts to practice an explanation in your own words rather than memorizing publication sentences:</p>
+<ul>
+<li><strong>What changes scientifically?</strong> Identify where the observed-data estimand and quadrature stay the same, and where an optional policy or model changes them.</li>
+<li><strong>Why use arrays?</strong> Explain shared program structure, explicit axes/masks, and reusable intermediate data. Do not use “simultaneously” as a substitute for an algorithm.</li>
+<li><strong>Does this preserve linear-up/log-down?</strong> Write the positive-decline mask, show the corresponding segment formula, and explain why partial-interval interpolation must use the same branch.</li>
+<li><strong>Where is the saved work?</strong> Show two overlapping terminal windows, then add the one new observation to their shared summary.</li>
+<li><strong>Why does merging work?</strong> Account for internal segments and the single permissible cross-boundary segment.</li>
+<li><strong>What is established prior art?</strong> Name quadrature, regression, online moments, scans, and trees before explaining the PK-specific composition.</li>
+<li><strong>What can fail?</strong> Give one policy mismatch, one numerical issue, and one case where a tensor strategy loses on runtime.</li>
+<li><strong>What have you actually implemented?</strong> Separate the mathematical construction, current primary paths, optional paths, and open gaps.</li>
+</ul>
+<p>If you can reproduce the AUC factorization, derive the regression recurrence, and explain the bridge proof and their limitations, you have the core mathematical basis needed to write the Methods in your own language. The more elaborate vocabulary can then be introduced only where it makes that explanation more precise.</p>
+</section>
+<section id="source-map-and-verification-record" class="level2">
+<h2 class="anchored" data-anchor-id="source-map-and-verification-record">21. Source map and verification record</h2>
+<section id="project-sources-used" class="level3">
+<h3 class="anchored" data-anchor-id="project-sources-used">Project sources used</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>What to consult it for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="sections/01_introduction.qmd">Author’s Introduction</a></td>
+<td>Existing array example, intended scope, supplementary promise</td>
+</tr>
+<tr class="even">
+<td><a href="sections/02_materials_and_methods.qmd">Author’s Methods</a></td>
+<td>Draft mapping, planned mathematical topics, unfinished exposition</td>
+</tr>
+<tr class="odd">
+<td><a href="../docs/opnca_tensor_native_specification.md">Core specification</a></td>
+<td>§§3–7 data model, operators, exposure, endpoints, terminal derivations; §§8–12 extensions and comparisons</td>
+</tr>
+<tr class="even">
+<td><a href="../docs/opnca_associative_pharmacokinetic_operators.md">Associative-operator companion</a></td>
+<td>Research construction, bridge algebra, streaming/tree rationale</td>
+</tr>
+<tr class="odd">
+<td><a href="prior-art/opnca_prior_art_audit_2026-08-28.md">Prior-art audit</a></td>
+<td>Existing literature map and proposed scope; not proof of priority</td>
+</tr>
+<tr class="even">
+<td><a href="../crates/opnca-backend-ndarray/src/lib.rs">Backend implementation</a></td>
+<td><code>exposure_metrics</code>, <code>reverse_terminal_statistics</code>, <code>select_terminal_candidate</code>, <code>CenteredTerminalState::push</code>, <code>searchsorted_right_time</code></td>
+</tr>
+<tr class="odd">
+<td><a href="../crates/opnca-backend-ndarray/src/numerics.rs">Numerical helpers</a></td>
+<td>Stable <span class="math inline">\(\phi_1,\phi_2\)</span> evaluation</td>
+</tr>
+<tr class="even">
+<td><a href="../crates/opnca-tensor-engine/src/lib.rs">Core engine masks</a></td>
+<td><code>usable_mask</code>, <code>barrier_mask</code></td>
+</tr>
+<tr class="odd">
+<td><a href="../crates/opnca-tensor-engine/src/exposure.rs">Exposure engine</a></td>
+<td>Fused/APSO/eager routes and partial-interval helpers</td>
+</tr>
+<tr class="even">
+<td><a href="../crates/opnca-tensor-engine/src/terminal.rs">Terminal engine</a></td>
+<td>Eligibility, selected diagnostics, observed/predicted tails</td>
+</tr>
+<tr class="odd">
+<td><a href="../crates/opnca-backend-api/src/apso.rs">APSO summary</a></td>
+<td>Stored fields, identity, lift, edge barriers, chronological merge</td>
+</tr>
+<tr class="even">
+<td><a href="../crates/opnca-tensor-engine/src/apso.rs">APSO utilities</a></td>
+<td>Streaming, tree, and profile/batch segmented scans</td>
+</tr>
+<tr class="odd">
+<td><a href="../crates/opnca-validation/tests/analytical_exposure.rs">Analytical exposure tests</a></td>
+<td>Analytic exposure cases</td>
+</tr>
+<tr class="even">
+<td><a href="../crates/opnca-validation/tests/terminal_vs_reference.rs">Terminal differential tests</a></td>
+<td>Tensor/reference comparisons</td>
+</tr>
+<tr class="odd">
+<td><a href="../crates/opnca-validation/tests/associative_operators.rs">Associative tests</a></td>
+<td>Merge/production equivalence properties and barriers</td>
+</tr>
+<tr class="even">
+<td><a href="../benches/README.md">Benchmark protocol</a> and <a href="../validation/reports/benchmarks.md">results</a></td>
+<td>Workload definitions and dated empirical evidence</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="external-reading-with-a-specific-purpose" class="level3">
+<h3 class="anchored" data-anchor-id="external-reading-with-a-specific-purpose">External reading with a specific purpose</h3>
+<ul>
+<li><a href="https://www.cs.cmu.edu/afs/cs.cmu.edu/project/scandal/public/papers/CMU-CS-90-190.html">Blelloch, <em>Prefix Sums and Their Applications</em>, CMU-CS-90-190 (1990)</a>: establishes the general scan primitive and its role in algorithm design; it is not an NCA paper.</li>
+<li><a href="https://www.cs.cmu.edu/~scandal/papers/cray-scan-supercomputing90.html">Chatterjee, Blelloch, and Zagha, <em>Scan Primitives for Vector Computers</em> (1990)</a>: an implementation precedent for scans and segmented scans on vector hardware, independent of this project’s PK specialization.</li>
+<li><a href="https://www.sandia.gov/research/publications/details/formulas-for-robust-parallel-computation-of-arbitrary-order-arbitrary-varia-2015-02-01/">Pébay et al., Sandia report on robust parallel moments (2015)</a>: places mergeable centered-moment algorithms in their established statistical-computing context. The repository also cites Pébay’s 2008 report and earlier Welford/Chan work.</li>
+<li><a href="https://humanpred.github.io/pknca/articles/v06-half-life-calculation.html">PKNCA, <em>Half-Life Calculation</em></a>: read the candidate and best-fit rules, especially the simultaneous sign/tolerance condition. The live page consulted identified itself as version 0.12.1.9000; publication comparisons should pin the actual comparator version used.</li>
+<li><a href="https://humanpred.github.io/pknca/articles/v40-options-for-controlling-PKNCA.html">PKNCA integration options</a> and <a href="https://www.certara.com/knowledge-base/calculating-auc-linear-and-log-linear/">Certara’s AUC method explanation</a>: confirm the practical linear-up/log-down convention, its segmentwise decision, and the need for matching partial-interval interpolation.</li>
+</ul>
+<p>The derivations and small examples in this guide were reconstructed from the stated formulas. Numerical checks cover batch AUC, time perturbations, both moment conventions, partial linear exposure, raw versus centered regression summaries, tolerance selection, and representative split/merge identities. These checks support the teaching examples; they are not a fresh certification of the entire implementation, a rerun of the performance studies, or a systematic novelty review.</p>
+</section>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

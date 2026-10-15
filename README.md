@@ -161,6 +161,21 @@ builds a Word `TOC \c "Figure"` page-number index, not caption text) -- that
 section still needs to be hand-authored from the real captions in
 `sections/03_results.qmd` before submission; not automated by this pass.
 
+## Numbers in the text
+
+No measurement is typed into the prose. Every number that comes from the data (timings and ratios,
+agreement between programs, test counts, versions, the values of the worked example) is computed in
+`scripts/facts.R` from the files in `OUTPUTS/`, looked up by key, and written into the text with an
+inline `r fct$name`. The same name is used wherever the number appears (Abstract, Results, Discussion,
+supplements), so the sections cannot disagree. A statement that depends on the data ("below 1 from 384
+samples") is checked by `claim()` in `facts.R`, and the build stops if the data no longer support it.
+`OUTPUTS/facts.csv` lists every number as printed with its source.
+
+`scripts/check_numbers.py` runs at the start of `03_render_report.R` and stops the build when a numeral
+is typed into the prose; labels (Participant 3, Supplemental 2) and fixed design choices (tolerances, the
+parameters of a generator) are listed, with a reason, in `scripts/number_allowlist.csv`, which is written by
+`scripts/make_allowlist.py`. After new raw results, run `scripts/update_data.sh`, then the three numbered scripts.
+
 ## How to Render
 
 ### Prerequisites

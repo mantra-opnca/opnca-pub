@@ -62,20 +62,20 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/02_generate_figures.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-09-08 12:34:19"
+    "latest_time": "2026-10-12 21:27:36"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/figures/pknca-agreement.png",
-    "creation_time": "2026-10-12 15:07:53",
+    "creation_time": "2026-10-13 10:59:33",
     "file_type": "png",
     "meta_type": "NA",
-    "hash": "dff762fa4e6f3e5edff36be28ac8a570faadde8f2d0fd0e437d5236fb609fe1e",
+    "hash": "3ce24b78adbd1f11a5c5a062f21d226d7d03655163d4f25044f83754a4cf6687",
     "table1": false,
     "footnotes": {
       "equations": [],
       "notes": [
-        "The comparator, PKNCA or NonCompart (vertical axis), against opnca (horizontal axis) for every value compared, on log axes with the line of identity. One panel per quantity: 300 simulated profiles, the pinned fixtures (tensor engine), the five participants of the example under matched policies, the censored terminal fit (lambda_z and t1/2), and the 12 profiles of the Theoph data set against PKNCA and against NonCompart. The largest relative difference includes the reference engine for the fixtures. CL/F and Vz/F (volume of distribution in the terminal phase) are for the extravascular profiles."
+        "The comparator, PKNCA or NonCompart (vertical axis), against opnca (horizontal axis) for every value compared, on log axes with the line of identity. One panel per quantity: 300 simulated profiles, the pinned fixtures (tensor engine), the five participants of the example under matched policies, the censored terminal fit (lambda_z and t1/2), and the Theoph (oral) and Indometh (intravenous bolus, with the concentration at the dose time back-extrapolated) data sets against PKNCA and against NonCompart. The largest relative difference includes the reference engine for the fixtures. CL/F and Vz/F (volume of distribution in the terminal phase) are for the extravascular profiles, CL and Vz for the intravenous ones."
       ],
       "abbreviations": [
         "AUC",

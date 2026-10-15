@@ -76,15 +76,15 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01_generate_tables.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-09-05 17:11:27"
+    "latest_time": "2026-10-12 21:27:36"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/terminal-scaling.rds",
-    "creation_time": "2026-10-12 17:24:07",
+    "creation_time": "2026-10-13 10:59:29",
     "file_type": "rds",
     "meta_type": "NA",
-    "hash": "a02b3f156b43ffcc32b0225d29c21cd32206bcb0d9dd34af7a285bbcb7d65fb7",
+    "hash": "6be1b66eaf30f7a84a0a1e44ff7c5e006105ad03c2e27f2f85e5587b42cfacfc",
     "table1": false,
     "footnotes": {
       "equations": [],

@@ -1,0 +1,559 @@
+    Finished `bench` profile [optimized] target(s) in 0.16s
+     Running benches/terminal_sweep.rs (target/release/deps/terminal_sweep-16717ef10af32d52)
+Gnuplot not found, using plotters backend
+AGREEMENT terminal_by_time N=64 T=12 rolling_vs_refit max_diff=2.931e-14
+AGREEMENT terminal_by_time N=64 T=12 eager_vs_refit max_diff=2.931e-14
+AGREEMENT terminal_by_time N=64 T=12 staged_vs_refit max_diff=2.931e-14
+Benchmarking terminal_by_time/reference:refit/12
+Benchmarking terminal_by_time/reference:refit/12: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:refit/12: Collecting 20 samples in estimated 3.0050 s (83k iterations)
+Benchmarking terminal_by_time/reference:refit/12: Analyzing
+terminal_by_time/reference:refit/12
+                        time:   [32.239 µs 34.110 µs 35.901 µs]
+                        change: [+4.8984% +11.498% +17.952%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking terminal_by_time/reference:rolling/12
+Benchmarking terminal_by_time/reference:rolling/12: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:rolling/12: Collecting 20 samples in estimated 3.0005 s (90k iterations)
+Benchmarking terminal_by_time/reference:rolling/12: Analyzing
+terminal_by_time/reference:rolling/12
+                        time:   [34.371 µs 35.410 µs 36.636 µs]
+                        change: [+11.288% +16.852% +22.973%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low mild
+  1 (5.00%) high mild
+Benchmarking terminal_by_time/tensor:eager/12
+Benchmarking terminal_by_time/tensor:eager/12: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:eager/12: Collecting 20 samples in estimated 3.0025 s (103k iterations)
+Benchmarking terminal_by_time/tensor:eager/12: Analyzing
+terminal_by_time/tensor:eager/12
+                        time:   [26.757 µs 27.639 µs 28.618 µs]
+                        change: [-1.3616% +3.8558% +8.8817%] (p = 0.15 > 0.05)
+                        No change in performance detected.
+Benchmarking terminal_by_time/tensor:staged/12
+Benchmarking terminal_by_time/tensor:staged/12: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:staged/12: Collecting 20 samples in estimated 3.0014 s (178k iterations)
+Benchmarking terminal_by_time/tensor:staged/12: Analyzing
+terminal_by_time/tensor:staged/12
+                        time:   [15.806 µs 15.948 µs 16.099 µs]
+                        change: [-19.092% -13.361% -8.2142%] (p = 0.00 < 0.05)
+                        Performance has improved.
+AGREEMENT terminal_by_time N=64 T=24 rolling_vs_refit max_diff=8.193e-14
+AGREEMENT terminal_by_time N=64 T=24 eager_vs_refit max_diff=8.193e-14
+AGREEMENT terminal_by_time N=64 T=24 staged_vs_refit max_diff=8.193e-14
+Benchmarking terminal_by_time/reference:refit/24
+Benchmarking terminal_by_time/reference:refit/24: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:refit/24: Collecting 20 samples in estimated 3.0113 s (49k iterations)
+Benchmarking terminal_by_time/reference:refit/24: Analyzing
+terminal_by_time/reference:refit/24
+                        time:   [56.723 µs 57.299 µs 58.003 µs]
+                        change: [-14.511% -9.9460% -5.1382%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_time/reference:rolling/24
+Benchmarking terminal_by_time/reference:rolling/24: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:rolling/24: Collecting 20 samples in estimated 3.0048 s (58k iterations)
+Benchmarking terminal_by_time/reference:rolling/24: Analyzing
+terminal_by_time/reference:rolling/24
+                        time:   [51.827 µs 53.043 µs 54.981 µs]
+                        change: [-13.949% -9.5629% -5.1187%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking terminal_by_time/tensor:eager/24
+Benchmarking terminal_by_time/tensor:eager/24: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:eager/24: Collecting 20 samples in estimated 3.0011 s (65k iterations)
+Benchmarking terminal_by_time/tensor:eager/24: Analyzing
+terminal_by_time/tensor:eager/24
+                        time:   [44.233 µs 44.643 µs 45.323 µs]
+                        change: [-14.121% -10.698% -7.0223%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking terminal_by_time/tensor:staged/24
+Benchmarking terminal_by_time/tensor:staged/24: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:staged/24: Collecting 20 samples in estimated 3.0042 s (103k iterations)
+Benchmarking terminal_by_time/tensor:staged/24: Analyzing
+terminal_by_time/tensor:staged/24
+                        time:   [29.027 µs 29.280 µs 29.609 µs]
+                        change: [-19.102% -14.542% -10.258%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+AGREEMENT terminal_by_time N=64 T=48 rolling_vs_refit max_diff=2.807e-13
+AGREEMENT terminal_by_time N=64 T=48 eager_vs_refit max_diff=2.807e-13
+AGREEMENT terminal_by_time N=64 T=48 staged_vs_refit max_diff=2.807e-13
+Benchmarking terminal_by_time/reference:refit/48
+Benchmarking terminal_by_time/reference:refit/48: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:refit/48: Collecting 20 samples in estimated 3.0144 s (27k iterations)
+Benchmarking terminal_by_time/reference:refit/48: Analyzing
+terminal_by_time/reference:refit/48
+                        time:   [112.99 µs 113.16 µs 113.37 µs]
+                        change: [-23.127% -18.516% -13.440%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low mild
+Benchmarking terminal_by_time/reference:rolling/48
+Benchmarking terminal_by_time/reference:rolling/48: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:rolling/48: Collecting 20 samples in estimated 3.0062 s (36k iterations)
+Benchmarking terminal_by_time/reference:rolling/48: Analyzing
+terminal_by_time/reference:rolling/48
+                        time:   [83.562 µs 83.934 µs 84.331 µs]
+                        change: [-28.321% -20.267% -12.791%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_time/tensor:eager/48
+Benchmarking terminal_by_time/tensor:eager/48: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:eager/48: Collecting 20 samples in estimated 3.0130 s (36k iterations)
+Benchmarking terminal_by_time/tensor:eager/48: Analyzing
+terminal_by_time/tensor:eager/48
+                        time:   [82.309 µs 82.489 µs 82.692 µs]
+                        change: [-21.357% -17.634% -13.952%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking terminal_by_time/tensor:staged/48
+Benchmarking terminal_by_time/tensor:staged/48: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:staged/48: Collecting 20 samples in estimated 3.0081 s (57k iterations)
+Benchmarking terminal_by_time/tensor:staged/48: Analyzing
+terminal_by_time/tensor:staged/48
+                        time:   [52.617 µs 52.784 µs 53.058 µs]
+                        change: [-19.382% -16.053% -12.679%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+AGREEMENT terminal_by_time N=64 T=96 rolling_vs_refit max_diff=2.366e-12
+AGREEMENT terminal_by_time N=64 T=96 eager_vs_refit max_diff=2.366e-12
+AGREEMENT terminal_by_time N=64 T=96 staged_vs_refit max_diff=2.366e-12
+Benchmarking terminal_by_time/reference:refit/96
+Benchmarking terminal_by_time/reference:refit/96: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:refit/96: Collecting 20 samples in estimated 3.0080 s (11k iterations)
+Benchmarking terminal_by_time/reference:refit/96: Analyzing
+terminal_by_time/reference:refit/96
+                        time:   [280.89 µs 281.75 µs 282.79 µs]
+                        change: [-20.856% -16.439% -12.077%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_time/reference:rolling/96
+Benchmarking terminal_by_time/reference:rolling/96: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:rolling/96: Collecting 20 samples in estimated 3.0019 s (20k iterations)
+Benchmarking terminal_by_time/reference:rolling/96: Analyzing
+terminal_by_time/reference:rolling/96
+                        time:   [148.78 µs 149.30 µs 149.84 µs]
+                        change: [-18.830% -15.998% -12.944%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low mild
+Benchmarking terminal_by_time/tensor:eager/96
+Benchmarking terminal_by_time/tensor:eager/96: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:eager/96: Collecting 20 samples in estimated 3.0140 s (16k iterations)
+Benchmarking terminal_by_time/tensor:eager/96: Analyzing
+terminal_by_time/tensor:eager/96
+                        time:   [183.25 µs 183.70 µs 184.21 µs]
+                        change: [-16.859% -14.115% -11.079%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+Benchmarking terminal_by_time/tensor:staged/96
+Benchmarking terminal_by_time/tensor:staged/96: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:staged/96: Collecting 20 samples in estimated 3.0192 s (24k iterations)
+Benchmarking terminal_by_time/tensor:staged/96: Analyzing
+terminal_by_time/tensor:staged/96
+                        time:   [107.77 µs 108.95 µs 110.67 µs]
+                        change: [-17.866% -13.265% -8.8284%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+AGREEMENT terminal_by_time N=64 T=192 rolling_vs_refit max_diff=5.707e-13
+AGREEMENT terminal_by_time N=64 T=192 eager_vs_refit max_diff=5.707e-13
+AGREEMENT terminal_by_time N=64 T=192 staged_vs_refit max_diff=5.707e-13
+Benchmarking terminal_by_time/reference:refit/192
+Benchmarking terminal_by_time/reference:refit/192: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:refit/192: Collecting 20 samples in estimated 3.1167 s (3780 iterations)
+Benchmarking terminal_by_time/reference:refit/192: Analyzing
+terminal_by_time/reference:refit/192
+                        time:   [825.32 µs 826.97 µs 828.95 µs]
+                        change: [-18.393% -13.745% -9.6640%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_time/reference:rolling/192
+Benchmarking terminal_by_time/reference:rolling/192: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:rolling/192: Collecting 20 samples in estimated 3.0235 s (11k iterations)
+Benchmarking terminal_by_time/reference:rolling/192: Analyzing
+terminal_by_time/reference:rolling/192
+                        time:   [265.07 µs 266.44 µs 267.67 µs]
+                        change: [-22.618% -18.399% -14.328%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+Benchmarking terminal_by_time/tensor:eager/192
+Benchmarking terminal_by_time/tensor:eager/192: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:eager/192: Collecting 20 samples in estimated 3.0413 s (6930 iterations)
+Benchmarking terminal_by_time/tensor:eager/192: Analyzing
+terminal_by_time/tensor:eager/192
+                        time:   [436.35 µs 437.66 µs 438.85 µs]
+                        change: [-19.021% -14.928% -10.663%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_time/tensor:staged/192
+Benchmarking terminal_by_time/tensor:staged/192: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:staged/192: Collecting 20 samples in estimated 3.0294 s (14k iterations)
+Benchmarking terminal_by_time/tensor:staged/192: Analyzing
+terminal_by_time/tensor:staged/192
+                        time:   [216.97 µs 220.52 µs 224.34 µs]
+                        change: [-24.613% -20.895% -16.954%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low mild
+  1 (5.00%) high mild
+AGREEMENT terminal_by_time N=64 T=384 rolling_vs_refit max_diff=2.995e-12
+AGREEMENT terminal_by_time N=64 T=384 eager_vs_refit max_diff=2.995e-12
+AGREEMENT terminal_by_time N=64 T=384 staged_vs_refit max_diff=2.995e-12
+Benchmarking terminal_by_time/reference:refit/384
+Benchmarking terminal_by_time/reference:refit/384: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:refit/384: Collecting 20 samples in estimated 3.0530 s (1050 iterations)
+Benchmarking terminal_by_time/reference:refit/384: Analyzing
+terminal_by_time/reference:refit/384
+                        time:   [3.1750 ms 3.2522 ms 3.3581 ms]
+                        change: [-6.7580% -1.8915% +2.9653%] (p = 0.48 > 0.05)
+                        No change in performance detected.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking terminal_by_time/reference:rolling/384
+Benchmarking terminal_by_time/reference:rolling/384: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:rolling/384: Collecting 20 samples in estimated 3.1083 s (5250 iterations)
+Benchmarking terminal_by_time/reference:rolling/384: Analyzing
+terminal_by_time/reference:rolling/384
+                        time:   [550.37 µs 561.05 µs 568.78 µs]
+                        change: [-6.9901% -2.4902% +2.3968%] (p = 0.33 > 0.05)
+                        No change in performance detected.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking terminal_by_time/tensor:eager/384
+Benchmarking terminal_by_time/tensor:eager/384: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:eager/384: Collecting 20 samples in estimated 3.1444 s (2940 iterations)
+Benchmarking terminal_by_time/tensor:eager/384: Analyzing
+terminal_by_time/tensor:eager/384
+                        time:   [1.0584 ms 1.0833 ms 1.1116 ms]
+                        change: [-12.886% -2.9761% +5.0421%] (p = 0.63 > 0.05)
+                        No change in performance detected.
+Benchmarking terminal_by_time/tensor:staged/384
+Benchmarking terminal_by_time/tensor:staged/384: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:staged/384: Collecting 20 samples in estimated 3.0981 s (4620 iterations)
+Benchmarking terminal_by_time/tensor:staged/384: Analyzing
+terminal_by_time/tensor:staged/384
+                        time:   [625.93 µs 645.27 µs 666.92 µs]
+                        change: [-10.716% -3.2878% +4.7888%] (p = 0.44 > 0.05)
+                        No change in performance detected.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+AGREEMENT terminal_by_time N=64 T=768 rolling_vs_refit max_diff=9.171e-12
+AGREEMENT terminal_by_time N=64 T=768 eager_vs_refit max_diff=9.171e-12
+AGREEMENT terminal_by_time N=64 T=768 staged_vs_refit max_diff=9.171e-12
+Benchmarking terminal_by_time/reference:refit/768
+Benchmarking terminal_by_time/reference:refit/768: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:refit/768: Collecting 20 samples in estimated 5.1609 s (420 iterations)
+Benchmarking terminal_by_time/reference:refit/768: Analyzing
+terminal_by_time/reference:refit/768
+                        time:   [11.868 ms 12.094 ms 12.296 ms]
+                        change: [-1.9571% +1.0317% +4.0684%] (p = 0.51 > 0.05)
+                        No change in performance detected.
+Benchmarking terminal_by_time/reference:rolling/768
+Benchmarking terminal_by_time/reference:rolling/768: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:rolling/768: Collecting 20 samples in estimated 3.0597 s (2520 iterations)
+Benchmarking terminal_by_time/reference:rolling/768: Analyzing
+terminal_by_time/reference:rolling/768
+                        time:   [1.1834 ms 1.2450 ms 1.3055 ms]
+                        change: [-4.2276% +0.8816% +6.1072%] (p = 0.74 > 0.05)
+                        No change in performance detected.
+Benchmarking terminal_by_time/tensor:eager/768
+Benchmarking terminal_by_time/tensor:eager/768: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:eager/768: Collecting 20 samples in estimated 3.1332 s (1260 iterations)
+Benchmarking terminal_by_time/tensor:eager/768: Analyzing
+terminal_by_time/tensor:eager/768
+                        time:   [2.3423 ms 2.4356 ms 2.5623 ms]
+                        change: [+12.695% +17.305% +22.024%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking terminal_by_time/tensor:staged/768
+Benchmarking terminal_by_time/tensor:staged/768: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:staged/768: Collecting 20 samples in estimated 3.1137 s (2310 iterations)
+Benchmarking terminal_by_time/tensor:staged/768: Analyzing
+terminal_by_time/tensor:staged/768
+                        time:   [1.2981 ms 1.3127 ms 1.3259 ms]
+                        change: [-15.498% -12.791% -9.8179%] (p = 0.00 < 0.05)
+                        Performance has improved.
+AGREEMENT terminal_by_time N=64 T=1536 rolling_vs_refit max_diff=6.697e-13
+AGREEMENT terminal_by_time N=64 T=1536 eager_vs_refit max_diff=6.697e-13
+AGREEMENT terminal_by_time N=64 T=1536 staged_vs_refit max_diff=6.697e-13
+Benchmarking terminal_by_time/reference:refit/1536
+Benchmarking terminal_by_time/reference:refit/1536: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:refit/1536: Collecting 20 samples in estimated 3.6520 s (80 iterations)
+Benchmarking terminal_by_time/reference:refit/1536: Analyzing
+terminal_by_time/reference:refit/1536
+                        time:   [45.562 ms 45.681 ms 45.810 ms]
+                        change: [-14.946% -12.109% -9.3695%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_time/reference:rolling/1536
+Benchmarking terminal_by_time/reference:rolling/1536: Warming up for 1.0000 s
+Benchmarking terminal_by_time/reference:rolling/1536: Collecting 20 samples in estimated 3.1413 s (1470 iterations)
+Benchmarking terminal_by_time/reference:rolling/1536: Analyzing
+terminal_by_time/reference:rolling/1536
+                        time:   [2.0414 ms 2.0515 ms 2.0688 ms]
+                        change: [-15.258% -12.090% -8.8196%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_time/tensor:eager/1536
+Benchmarking terminal_by_time/tensor:eager/1536: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:eager/1536: Collecting 20 samples in estimated 3.2040 s (630 iterations)
+Benchmarking terminal_by_time/tensor:eager/1536: Analyzing
+terminal_by_time/tensor:eager/1536
+                        time:   [5.0091 ms 5.0198 ms 5.0313 ms]
+                        change: [-11.099% -9.1366% -7.1062%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_time/tensor:staged/1536
+Benchmarking terminal_by_time/tensor:staged/1536: Warming up for 1.0000 s
+Benchmarking terminal_by_time/tensor:staged/1536: Collecting 20 samples in estimated 3.2972 s (1050 iterations)
+Benchmarking terminal_by_time/tensor:staged/1536: Analyzing
+terminal_by_time/tensor:staged/1536
+                        time:   [3.1489 ms 3.1777 ms 3.1997 ms]
+                        change: [-18.811% -15.174% -11.503%] (p = 0.00 < 0.05)
+                        Performance has improved.
+
+AGREEMENT terminal_by_profiles_t24 N=8 T=24 rolling_vs_refit max_diff=3.997e-15
+AGREEMENT terminal_by_profiles_t24 N=8 T=24 eager_vs_refit max_diff=3.997e-15
+AGREEMENT terminal_by_profiles_t24 N=8 T=24 staged_vs_refit max_diff=3.997e-15
+Benchmarking terminal_by_profiles_t24/reference:refit/8
+Benchmarking terminal_by_profiles_t24/reference:refit/8: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/reference:refit/8: Collecting 20 samples in estimated 3.0004 s (490k iterations)
+Benchmarking terminal_by_profiles_t24/reference:refit/8: Analyzing
+terminal_by_profiles_t24/reference:refit/8
+                        time:   [6.0596 µs 6.1503 µs 6.2700 µs]
+                        change: [-10.547% -7.1132% -3.5838%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 4 outliers among 20 measurements (20.00%)
+  4 (20.00%) high severe
+Benchmarking terminal_by_profiles_t24/reference:rolling/8
+Benchmarking terminal_by_profiles_t24/reference:rolling/8: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/reference:rolling/8: Collecting 20 samples in estimated 3.0010 s (539k iterations)
+Benchmarking terminal_by_profiles_t24/reference:rolling/8: Analyzing
+terminal_by_profiles_t24/reference:rolling/8
+                        time:   [5.5740 µs 5.6181 µs 5.6743 µs]
+                        change: [-12.427% -9.2651% -5.9925%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking terminal_by_profiles_t24/tensor:eager/8
+Benchmarking terminal_by_profiles_t24/tensor:eager/8: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/tensor:eager/8: Collecting 20 samples in estimated 3.0014 s (425k iterations)
+Benchmarking terminal_by_profiles_t24/tensor:eager/8: Analyzing
+terminal_by_profiles_t24/tensor:eager/8
+                        time:   [6.9267 µs 6.9403 µs 6.9569 µs]
+                        change: [-18.132% -14.274% -10.376%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking terminal_by_profiles_t24/tensor:staged/8
+Benchmarking terminal_by_profiles_t24/tensor:staged/8: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/tensor:staged/8: Collecting 20 samples in estimated 3.0000 s (651k iterations)
+Benchmarking terminal_by_profiles_t24/tensor:staged/8: Analyzing
+terminal_by_profiles_t24/tensor:staged/8
+                        time:   [4.6199 µs 4.6724 µs 4.7414 µs]
+                        change: [-25.333% -18.563% -11.728%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 4 outliers among 20 measurements (20.00%)
+  2 (10.00%) low mild
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+AGREEMENT terminal_by_profiles_t24 N=32 T=24 rolling_vs_refit max_diff=8.193e-14
+AGREEMENT terminal_by_profiles_t24 N=32 T=24 eager_vs_refit max_diff=8.193e-14
+AGREEMENT terminal_by_profiles_t24 N=32 T=24 staged_vs_refit max_diff=8.193e-14
+Benchmarking terminal_by_profiles_t24/reference:refit/32
+Benchmarking terminal_by_profiles_t24/reference:refit/32: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/reference:refit/32: Collecting 20 samples in estimated 3.0020 s (108k iterations)
+Benchmarking terminal_by_profiles_t24/reference:refit/32: Analyzing
+terminal_by_profiles_t24/reference:refit/32
+                        time:   [27.491 µs 27.538 µs 27.585 µs]
+                        change: [-17.780% -12.330% -7.2905%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_profiles_t24/reference:rolling/32
+Benchmarking terminal_by_profiles_t24/reference:rolling/32: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/reference:rolling/32: Collecting 20 samples in estimated 3.0049 s (118k iterations)
+Benchmarking terminal_by_profiles_t24/reference:rolling/32: Analyzing
+terminal_by_profiles_t24/reference:rolling/32
+                        time:   [25.407 µs 25.471 µs 25.530 µs]
+                        change: [-17.605% -12.836% -7.7013%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_profiles_t24/tensor:eager/32
+Benchmarking terminal_by_profiles_t24/tensor:eager/32: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/tensor:eager/32: Collecting 20 samples in estimated 3.0042 s (130k iterations)
+Benchmarking terminal_by_profiles_t24/tensor:eager/32: Analyzing
+terminal_by_profiles_t24/tensor:eager/32
+                        time:   [22.979 µs 23.043 µs 23.135 µs]
+                        change: [-13.118% -10.138% -7.0900%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high mild
+Benchmarking terminal_by_profiles_t24/tensor:staged/32
+Benchmarking terminal_by_profiles_t24/tensor:staged/32: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/tensor:staged/32: Collecting 20 samples in estimated 3.0023 s (199k iterations)
+Benchmarking terminal_by_profiles_t24/tensor:staged/32: Analyzing
+terminal_by_profiles_t24/tensor:staged/32
+                        time:   [15.031 µs 15.060 µs 15.116 µs]
+                        change: [-16.401% -12.451% -7.6051%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low mild
+  1 (5.00%) high severe
+AGREEMENT terminal_by_profiles_t24 N=128 T=24 rolling_vs_refit max_diff=9.992e-14
+AGREEMENT terminal_by_profiles_t24 N=128 T=24 eager_vs_refit max_diff=9.992e-14
+AGREEMENT terminal_by_profiles_t24 N=128 T=24 staged_vs_refit max_diff=9.992e-14
+Benchmarking terminal_by_profiles_t24/reference:refit/128
+Benchmarking terminal_by_profiles_t24/reference:refit/128: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/reference:refit/128: Collecting 20 samples in estimated 3.0008 s (27k iterations)
+Benchmarking terminal_by_profiles_t24/reference:refit/128: Analyzing
+terminal_by_profiles_t24/reference:refit/128
+                        time:   [110.72 µs 110.99 µs 111.26 µs]
+                        change: [-19.480% -14.817% -9.9075%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_profiles_t24/reference:rolling/128
+Benchmarking terminal_by_profiles_t24/reference:rolling/128: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/reference:rolling/128: Collecting 20 samples in estimated 3.0100 s (30k iterations)
+Benchmarking terminal_by_profiles_t24/reference:rolling/128: Analyzing
+terminal_by_profiles_t24/reference:rolling/128
+                        time:   [100.30 µs 100.47 µs 100.66 µs]
+                        change: [-13.707% -10.341% -6.8196%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking terminal_by_profiles_t24/tensor:eager/128
+Benchmarking terminal_by_profiles_t24/tensor:eager/128: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/tensor:eager/128: Collecting 20 samples in estimated 3.0003 s (35k iterations)
+Benchmarking terminal_by_profiles_t24/tensor:eager/128: Analyzing
+terminal_by_profiles_t24/tensor:eager/128
+                        time:   [85.803 µs 85.928 µs 86.069 µs]
+                        change: [-25.134% -20.449% -15.782%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low mild
+  1 (5.00%) high severe
+Benchmarking terminal_by_profiles_t24/tensor:staged/128
+Benchmarking terminal_by_profiles_t24/tensor:staged/128: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/tensor:staged/128: Collecting 20 samples in estimated 3.0018 s (54k iterations)
+Benchmarking terminal_by_profiles_t24/tensor:staged/128: Analyzing
+terminal_by_profiles_t24/tensor:staged/128
+                        time:   [55.205 µs 55.319 µs 55.444 µs]
+                        change: [-20.938% -15.582% -9.9651%] (p = 0.00 < 0.05)
+                        Performance has improved.
+AGREEMENT terminal_by_profiles_t24 N=512 T=24 rolling_vs_refit max_diff=3.209e-13
+AGREEMENT terminal_by_profiles_t24 N=512 T=24 eager_vs_refit max_diff=3.209e-13
+AGREEMENT terminal_by_profiles_t24 N=512 T=24 staged_vs_refit max_diff=3.209e-13
+Benchmarking terminal_by_profiles_t24/reference:refit/512
+Benchmarking terminal_by_profiles_t24/reference:refit/512: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/reference:refit/512: Collecting 20 samples in estimated 3.0055 s (6720 iterations)
+Benchmarking terminal_by_profiles_t24/reference:refit/512: Analyzing
+terminal_by_profiles_t24/reference:refit/512
+                        time:   [444.09 µs 448.45 µs 454.69 µs]
+                        change: [-18.766% -15.082% -11.494%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+Benchmarking terminal_by_profiles_t24/reference:rolling/512
+Benchmarking terminal_by_profiles_t24/reference:rolling/512: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/reference:rolling/512: Collecting 20 samples in estimated 3.0004 s (7350 iterations)
+Benchmarking terminal_by_profiles_t24/reference:rolling/512: Analyzing
+terminal_by_profiles_t24/reference:rolling/512
+                        time:   [408.05 µs 408.80 µs 409.39 µs]
+                        change: [-17.115% -11.805% -6.7390%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+Benchmarking terminal_by_profiles_t24/tensor:eager/512
+Benchmarking terminal_by_profiles_t24/tensor:eager/512: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/tensor:eager/512: Collecting 20 samples in estimated 3.0389 s (7560 iterations)
+Benchmarking terminal_by_profiles_t24/tensor:eager/512: Analyzing
+terminal_by_profiles_t24/tensor:eager/512
+                        time:   [397.91 µs 399.36 µs 401.17 µs]
+                        change: [-18.373% -14.184% -9.9287%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_profiles_t24/tensor:staged/512
+Benchmarking terminal_by_profiles_t24/tensor:staged/512: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/tensor:staged/512: Collecting 20 samples in estimated 3.0124 s (12k iterations)
+Benchmarking terminal_by_profiles_t24/tensor:staged/512: Analyzing
+terminal_by_profiles_t24/tensor:staged/512
+                        time:   [256.74 µs 259.92 µs 264.21 µs]
+                        change: [-22.475% -17.583% -12.004%] (p = 0.00 < 0.05)
+                        Performance has improved.
+AGREEMENT terminal_by_profiles_t24 N=2048 T=24 rolling_vs_refit max_diff=8.618e-12
+AGREEMENT terminal_by_profiles_t24 N=2048 T=24 eager_vs_refit max_diff=8.618e-12
+AGREEMENT terminal_by_profiles_t24 N=2048 T=24 staged_vs_refit max_diff=8.618e-12
+Benchmarking terminal_by_profiles_t24/reference:refit/2048
+Benchmarking terminal_by_profiles_t24/reference:refit/2048: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/reference:refit/2048: Collecting 20 samples in estimated 3.0805 s (1680 iterations)
+Benchmarking terminal_by_profiles_t24/reference:refit/2048: Analyzing
+terminal_by_profiles_t24/reference:refit/2048
+                        time:   [1.8171 ms 1.8197 ms 1.8229 ms]
+                        change: [-16.721% -12.841% -8.6404%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low mild
+Benchmarking terminal_by_profiles_t24/reference:rolling/2048
+Benchmarking terminal_by_profiles_t24/reference:rolling/2048: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/reference:rolling/2048: Collecting 20 samples in estimated 3.1954 s (1890 iterations)
+Benchmarking terminal_by_profiles_t24/reference:rolling/2048: Analyzing
+terminal_by_profiles_t24/reference:rolling/2048
+                        time:   [1.6861 ms 1.6922 ms 1.6982 ms]
+                        change: [-14.352% -10.934% -7.3245%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_profiles_t24/tensor:eager/2048
+Benchmarking terminal_by_profiles_t24/tensor:eager/2048: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/tensor:eager/2048: Collecting 20 samples in estimated 3.2844 s (1680 iterations)
+Benchmarking terminal_by_profiles_t24/tensor:eager/2048: Analyzing
+terminal_by_profiles_t24/tensor:eager/2048
+                        time:   [1.9523 ms 1.9619 ms 1.9726 ms]
+                        change: [-21.681% -16.107% -10.382%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_profiles_t24/tensor:staged/2048
+Benchmarking terminal_by_profiles_t24/tensor:staged/2048: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/tensor:staged/2048: Collecting 20 samples in estimated 3.1427 s (1890 iterations)
+Benchmarking terminal_by_profiles_t24/tensor:staged/2048: Analyzing
+terminal_by_profiles_t24/tensor:staged/2048
+                        time:   [1.6544 ms 1.6614 ms 1.6693 ms]
+                        change: [-17.939% -13.935% -9.6281%] (p = 0.00 < 0.05)
+                        Performance has improved.
+AGREEMENT terminal_by_profiles_t24 N=8192 T=24 rolling_vs_refit max_diff=8.618e-12
+AGREEMENT terminal_by_profiles_t24 N=8192 T=24 eager_vs_refit max_diff=8.618e-12
+AGREEMENT terminal_by_profiles_t24 N=8192 T=24 staged_vs_refit max_diff=8.618e-12
+Benchmarking terminal_by_profiles_t24/reference:refit/8192
+Benchmarking terminal_by_profiles_t24/reference:refit/8192: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/reference:refit/8192: Collecting 20 samples in estimated 3.0829 s (420 iterations)
+Benchmarking terminal_by_profiles_t24/reference:refit/8192: Analyzing
+terminal_by_profiles_t24/reference:refit/8192
+                        time:   [7.2413 ms 7.2584 ms 7.2761 ms]
+                        change: [-21.825% -16.825% -11.943%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_profiles_t24/reference:rolling/8192
+Benchmarking terminal_by_profiles_t24/reference:rolling/8192: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/reference:rolling/8192: Collecting 20 samples in estimated 4.2182 s (630 iterations)
+Benchmarking terminal_by_profiles_t24/reference:rolling/8192: Analyzing
+terminal_by_profiles_t24/reference:rolling/8192
+                        time:   [6.6870 ms 6.7005 ms 6.7136 ms]
+                        change: [-14.622% -11.367% -7.9976%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking terminal_by_profiles_t24/tensor:eager/8192
+Benchmarking terminal_by_profiles_t24/tensor:eager/8192: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/tensor:eager/8192: Collecting 20 samples in estimated 3.7818 s (420 iterations)
+Benchmarking terminal_by_profiles_t24/tensor:eager/8192: Analyzing
+terminal_by_profiles_t24/tensor:eager/8192
+                        time:   [8.8828 ms 8.9108 ms 8.9408 ms]
+                        change: [-25.730% -20.921% -16.349%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking terminal_by_profiles_t24/tensor:staged/8192
+Benchmarking terminal_by_profiles_t24/tensor:staged/8192: Warming up for 1.0000 s
+Benchmarking terminal_by_profiles_t24/tensor:staged/8192: Collecting 20 samples in estimated 3.2011 s (420 iterations)
+Benchmarking terminal_by_profiles_t24/tensor:staged/8192: Analyzing
+terminal_by_profiles_t24/tensor:staged/8192
+                        time:   [7.6008 ms 7.6129 ms 7.6243 ms]
+                        change: [-18.067% -13.765% -9.9553%] (p = 0.00 < 0.05)
+                        Performance has improved.
+

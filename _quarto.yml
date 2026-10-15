@@ -20,4 +20,4 @@ project:
     - title-page.qmd
 
 execute:
-  freeze: auto
+  freeze: false

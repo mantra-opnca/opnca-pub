@@ -1,7 +1,7 @@
 # Prior-art and novelty audit for operator-based NCA (opnca)
 
 **Audit date:** 28 August 2026  
-**Manuscript reviewed:** `jprybylski/opnca-pub`, default branch as inspected on the audit date  
+**Manuscript reviewed:** `mantra-opnca/opnca-pub`, default branch as inspected on the audit date  
 **Provisional manuscript title:** *Tensor-Native Operator Noncompartmental Analysis: Whole-Batch Operator Graphs and Exact Associative Reductions for Pharmacokinetics*
 
 ## Executive conclusion

@@ -1,0 +1,357 @@
+   Compiling zerocopy v0.8.56
+   Compiling num-traits v0.2.19
+   Compiling crossbeam-utils v0.8.22
+   Compiling syn v2.0.119
+   Compiling once_cell v1.21.4
+   Compiling crossbeam-epoch v0.9.20
+   Compiling crossbeam-deque v0.8.7
+   Compiling rayon-core v1.13.0
+   Compiling either v1.18.0
+   Compiling anstyle v1.0.14
+   Compiling ciborium-io v0.2.2
+   Compiling clap_lex v1.1.0
+   Compiling plotters-backend v0.3.7
+   Compiling regex-automata v0.4.18
+   Compiling cast v0.3.0
+   Compiling tempfile v3.27.0
+   Compiling plotters-svg v0.3.7
+   Compiling itertools v0.10.5
+   Compiling clap_builder v4.6.6
+   Compiling same-file v1.0.6
+   Compiling tinytemplate v1.2.1
+   Compiling rusty-fork v0.3.1
+   Compiling walkdir v2.5.0
+   Compiling is-terminal v0.4.17
+   Compiling anes v0.1.6
+   Compiling oorandom v11.1.5
+   Compiling num-complex v0.4.6
+   Compiling num-integer v0.1.47
+   Compiling plotters v0.3.7
+   Compiling criterion-plot v0.5.0
+   Compiling regex v1.13.1
+   Compiling ndarray v0.17.2
+   Compiling clap v4.6.6
+   Compiling zerocopy-derive v0.8.56
+   Compiling rayon v1.12.0
+   Compiling opnca-types v0.1.4 (/Users/jprybylski/opnca-bench-old/crates/opnca-types)
+   Compiling ppv-lite86 v0.2.21
+   Compiling half v2.7.1
+   Compiling rand_chacha v0.9.0
+   Compiling ciborium-ll v0.2.2
+   Compiling proptest v1.11.0
+   Compiling ciborium v0.2.2
+   Compiling opnca-policy v0.1.4 (/Users/jprybylski/opnca-bench-old/crates/opnca-policy)
+   Compiling opnca-likelihood v0.1.4 (/Users/jprybylski/opnca-bench-old/crates/opnca-likelihood)
+   Compiling criterion v0.5.1
+   Compiling opnca-backend-api v0.1.4 (/Users/jprybylski/opnca-bench-old/crates/opnca-backend-api)
+   Compiling opnca-reference-engine v0.1.4 (/Users/jprybylski/opnca-bench-old/crates/opnca-reference-engine)
+   Compiling opnca-tensor-engine v0.1.4 (/Users/jprybylski/opnca-bench-old/crates/opnca-tensor-engine)
+   Compiling opnca-backend-ndarray v0.1.4 (/Users/jprybylski/opnca-bench-old/crates/opnca-backend-ndarray)
+   Compiling opnca-metric-graph v0.1.4 (/Users/jprybylski/opnca-bench-old/crates/opnca-metric-graph)
+   Compiling opnca-validation v0.1.4 (/Users/jprybylski/opnca-bench-old/crates/opnca-validation)
+   Compiling opnca-io v0.1.4 (/Users/jprybylski/opnca-bench-old/crates/opnca-io)
+   Compiling opnca-ml v0.1.4 (/Users/jprybylski/opnca-bench-old/crates/opnca-ml)
+   Compiling opnca-benches v0.1.4 (/Users/jprybylski/opnca-bench-old/benches)
+    Finished `bench` profile [optimized] target(s) in 12.24s
+     Running auc.rs (target/release/deps/auc-98f0b15d4e3a2564)
+Gnuplot not found, using plotters backend
+Benchmarking simple_metrics/reference/8
+Benchmarking simple_metrics/reference/8: Warming up for 1.0000 s
+Benchmarking simple_metrics/reference/8: Collecting 20 samples in estimated 3.0001 s (4.7M iterations)
+Benchmarking simple_metrics/reference/8: Analyzing
+simple_metrics/reference/8
+                        time:   [637.21 ns 638.19 ns 639.44 ns]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking simple_metrics/tensor/8
+Benchmarking simple_metrics/tensor/8: Warming up for 1.0000 s
+Benchmarking simple_metrics/tensor/8: Collecting 20 samples in estimated 3.0003 s (2.0M iterations)
+Benchmarking simple_metrics/tensor/8: Analyzing
+simple_metrics/tensor/8 time:   [1.5121 µs 1.5228 µs 1.5379 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking simple_metrics/reference/32
+Benchmarking simple_metrics/reference/32: Warming up for 1.0000 s
+Benchmarking simple_metrics/reference/32: Collecting 20 samples in estimated 3.0002 s (1.2M iterations)
+Benchmarking simple_metrics/reference/32: Analyzing
+simple_metrics/reference/32
+                        time:   [2.4952 µs 2.5000 µs 2.5076 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking simple_metrics/tensor/32
+Benchmarking simple_metrics/tensor/32: Warming up for 1.0000 s
+Benchmarking simple_metrics/tensor/32: Collecting 20 samples in estimated 3.0003 s (747k iterations)
+Benchmarking simple_metrics/tensor/32: Analyzing
+simple_metrics/tensor/32
+                        time:   [3.9979 µs 4.0110 µs 4.0252 µs]
+Benchmarking simple_metrics/reference/128
+Benchmarking simple_metrics/reference/128: Warming up for 1.0000 s
+Benchmarking simple_metrics/reference/128: Collecting 20 samples in estimated 3.0000 s (302k iterations)
+Benchmarking simple_metrics/reference/128: Analyzing
+simple_metrics/reference/128
+                        time:   [9.9439 µs 9.9533 µs 9.9639 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+Benchmarking simple_metrics/tensor/128
+Benchmarking simple_metrics/tensor/128: Warming up for 1.0000 s
+Benchmarking simple_metrics/tensor/128: Collecting 20 samples in estimated 3.0030 s (205k iterations)
+Benchmarking simple_metrics/tensor/128: Analyzing
+simple_metrics/tensor/128
+                        time:   [14.618 µs 14.686 µs 14.774 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking simple_metrics/reference/512
+Benchmarking simple_metrics/reference/512: Warming up for 1.0000 s
+Benchmarking simple_metrics/reference/512: Collecting 20 samples in estimated 3.0006 s (74k iterations)
+Benchmarking simple_metrics/reference/512: Analyzing
+simple_metrics/reference/512
+                        time:   [40.584 µs 40.618 µs 40.657 µs]
+Benchmarking simple_metrics/tensor/512
+Benchmarking simple_metrics/tensor/512: Warming up for 1.0000 s
+Benchmarking simple_metrics/tensor/512: Collecting 20 samples in estimated 3.0090 s (52k iterations)
+Benchmarking simple_metrics/tensor/512: Analyzing
+simple_metrics/tensor/512
+                        time:   [57.348 µs 57.782 µs 58.225 µs]
+Benchmarking simple_metrics/reference/2048
+Benchmarking simple_metrics/reference/2048: Warming up for 1.0000 s
+Benchmarking simple_metrics/reference/2048: Collecting 20 samples in estimated 3.0335 s (19k iterations)
+Benchmarking simple_metrics/reference/2048: Analyzing
+simple_metrics/reference/2048
+                        time:   [161.60 µs 161.73 µs 161.85 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking simple_metrics/tensor/2048
+Benchmarking simple_metrics/tensor/2048: Warming up for 1.0000 s
+Benchmarking simple_metrics/tensor/2048: Collecting 20 samples in estimated 3.0364 s (11k iterations)
+Benchmarking simple_metrics/tensor/2048: Analyzing
+simple_metrics/tensor/2048
+                        time:   [283.25 µs 284.01 µs 284.55 µs]
+
+AGREEMENT exposure_metrics N=8 T=24 fused_vs_reference max_diff=2.789e-14
+AGREEMENT exposure_metrics N=8 T=24 eager_vs_reference max_diff=2.773e-14
+AGREEMENT exposure_metrics N=8 T=24 fused_vs_eager max_diff=2.320e-16
+Benchmarking exposure_metrics/reference/8
+Benchmarking exposure_metrics/reference/8: Warming up for 1.0000 s
+Benchmarking exposure_metrics/reference/8: Collecting 20 samples in estimated 3.0002 s (2.3M iterations)
+Benchmarking exposure_metrics/reference/8: Analyzing
+exposure_metrics/reference/8
+                        time:   [1.2935 µs 1.2957 µs 1.2977 µs]
+Benchmarking exposure_metrics/tensor:eager/8
+Benchmarking exposure_metrics/tensor:eager/8: Warming up for 1.0000 s
+Benchmarking exposure_metrics/tensor:eager/8: Collecting 20 samples in estimated 3.0007 s (685k iterations)
+Benchmarking exposure_metrics/tensor:eager/8: Analyzing
+exposure_metrics/tensor:eager/8
+                        time:   [4.3499 µs 4.3635 µs 4.3764 µs]
+Benchmarking exposure_metrics/tensor:fused/8
+Benchmarking exposure_metrics/tensor:fused/8: Warming up for 1.0000 s
+Benchmarking exposure_metrics/tensor:fused/8: Collecting 20 samples in estimated 3.0003 s (2.1M iterations)
+Benchmarking exposure_metrics/tensor:fused/8: Analyzing
+exposure_metrics/tensor:fused/8
+                        time:   [1.4591 µs 1.4617 µs 1.4641 µs]
+AGREEMENT exposure_metrics N=32 T=24 fused_vs_reference max_diff=2.015e-13
+AGREEMENT exposure_metrics N=32 T=24 eager_vs_reference max_diff=2.019e-13
+AGREEMENT exposure_metrics N=32 T=24 fused_vs_eager max_diff=4.187e-16
+Benchmarking exposure_metrics/reference/32
+Benchmarking exposure_metrics/reference/32: Warming up for 1.0000 s
+Benchmarking exposure_metrics/reference/32: Collecting 20 samples in estimated 3.0006 s (534k iterations)
+Benchmarking exposure_metrics/reference/32: Analyzing
+exposure_metrics/reference/32
+                        time:   [5.6211 µs 5.6273 µs 5.6337 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high mild
+Benchmarking exposure_metrics/tensor:eager/32
+Benchmarking exposure_metrics/tensor:eager/32: Warming up for 1.0000 s
+Benchmarking exposure_metrics/tensor:eager/32: Collecting 20 samples in estimated 3.0006 s (213k iterations)
+Benchmarking exposure_metrics/tensor:eager/32: Analyzing
+exposure_metrics/tensor:eager/32
+                        time:   [14.031 µs 14.083 µs 14.147 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking exposure_metrics/tensor:fused/32
+Benchmarking exposure_metrics/tensor:fused/32: Warming up for 1.0000 s
+Benchmarking exposure_metrics/tensor:fused/32: Collecting 20 samples in estimated 3.0009 s (556k iterations)
+Benchmarking exposure_metrics/tensor:fused/32: Analyzing
+exposure_metrics/tensor:fused/32
+                        time:   [5.4036 µs 5.4086 µs 5.4145 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low mild
+  1 (5.00%) high mild
+AGREEMENT exposure_metrics N=128 T=24 fused_vs_reference max_diff=4.489e-13
+AGREEMENT exposure_metrics N=128 T=24 eager_vs_reference max_diff=4.492e-13
+AGREEMENT exposure_metrics N=128 T=24 fused_vs_eager max_diff=7.915e-16
+Benchmarking exposure_metrics/reference/128
+Benchmarking exposure_metrics/reference/128: Warming up for 1.0000 s
+Benchmarking exposure_metrics/reference/128: Collecting 20 samples in estimated 3.0011 s (131k iterations)
+Benchmarking exposure_metrics/reference/128: Analyzing
+exposure_metrics/reference/128
+                        time:   [22.783 µs 22.835 µs 22.907 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking exposure_metrics/tensor:eager/128
+Benchmarking exposure_metrics/tensor:eager/128: Warming up for 1.0000 s
+Benchmarking exposure_metrics/tensor:eager/128: Collecting 20 samples in estimated 3.0022 s (55k iterations)
+Benchmarking exposure_metrics/tensor:eager/128: Analyzing
+exposure_metrics/tensor:eager/128
+                        time:   [54.813 µs 55.047 µs 55.319 µs]
+Benchmarking exposure_metrics/tensor:fused/128
+Benchmarking exposure_metrics/tensor:fused/128: Warming up for 1.0000 s
+Benchmarking exposure_metrics/tensor:fused/128: Collecting 20 samples in estimated 3.0037 s (145k iterations)
+Benchmarking exposure_metrics/tensor:fused/128: Analyzing
+exposure_metrics/tensor:fused/128
+                        time:   [20.647 µs 20.662 µs 20.679 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low mild
+AGREEMENT exposure_metrics N=512 T=24 fused_vs_reference max_diff=2.165e-12
+AGREEMENT exposure_metrics N=512 T=24 eager_vs_reference max_diff=2.165e-12
+AGREEMENT exposure_metrics N=512 T=24 fused_vs_eager max_diff=7.915e-16
+Benchmarking exposure_metrics/reference/512
+Benchmarking exposure_metrics/reference/512: Warming up for 1.0000 s
+Benchmarking exposure_metrics/reference/512: Collecting 20 samples in estimated 3.0050 s (31k iterations)
+Benchmarking exposure_metrics/reference/512: Analyzing
+exposure_metrics/reference/512
+                        time:   [95.872 µs 96.028 µs 96.193 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking exposure_metrics/tensor:eager/512
+Benchmarking exposure_metrics/tensor:eager/512: Warming up for 1.0000 s
+Benchmarking exposure_metrics/tensor:eager/512: Collecting 20 samples in estimated 3.0003 s (13k iterations)
+Benchmarking exposure_metrics/tensor:eager/512: Analyzing
+exposure_metrics/tensor:eager/512
+                        time:   [221.88 µs 222.42 µs 222.92 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking exposure_metrics/tensor:fused/512
+Benchmarking exposure_metrics/tensor:fused/512: Warming up for 1.0000 s
+Benchmarking exposure_metrics/tensor:fused/512: Collecting 20 samples in estimated 3.0044 s (35k iterations)
+Benchmarking exposure_metrics/tensor:fused/512: Analyzing
+exposure_metrics/tensor:fused/512
+                        time:   [84.958 µs 85.224 µs 85.511 µs]
+AGREEMENT exposure_metrics N=2048 T=24 fused_vs_reference max_diff=2.165e-12
+AGREEMENT exposure_metrics N=2048 T=24 eager_vs_reference max_diff=2.165e-12
+AGREEMENT exposure_metrics N=2048 T=24 fused_vs_eager max_diff=7.915e-16
+Benchmarking exposure_metrics/reference/2048
+Benchmarking exposure_metrics/reference/2048: Warming up for 1.0000 s
+Benchmarking exposure_metrics/reference/2048: Collecting 20 samples in estimated 3.0126 s (7350 iterations)
+Benchmarking exposure_metrics/reference/2048: Analyzing
+exposure_metrics/reference/2048
+                        time:   [407.95 µs 408.91 µs 410.39 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking exposure_metrics/tensor:eager/2048
+Benchmarking exposure_metrics/tensor:eager/2048: Warming up for 1.0000 s
+Benchmarking exposure_metrics/tensor:eager/2048: Collecting 20 samples in estimated 3.1394 s (2940 iterations)
+Benchmarking exposure_metrics/tensor:eager/2048: Analyzing
+exposure_metrics/tensor:eager/2048
+                        time:   [1.0510 ms 1.0583 ms 1.0679 ms]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking exposure_metrics/tensor:fused/2048
+Benchmarking exposure_metrics/tensor:fused/2048: Warming up for 1.0000 s
+Benchmarking exposure_metrics/tensor:fused/2048: Collecting 20 samples in estimated 3.0753 s (7350 iterations)
+Benchmarking exposure_metrics/tensor:fused/2048: Analyzing
+exposure_metrics/tensor:fused/2048
+                        time:   [420.87 µs 424.46 µs 427.80 µs]
+
+AGREEMENT exposure_metrics_by_time N=128 T=12 fused_vs_reference max_diff=1.161e-11
+AGREEMENT exposure_metrics_by_time N=128 T=12 eager_vs_reference max_diff=1.161e-11
+AGREEMENT exposure_metrics_by_time N=128 T=12 fused_vs_eager max_diff=3.948e-16
+Benchmarking exposure_metrics_by_time/reference/12
+Benchmarking exposure_metrics_by_time/reference/12: Warming up for 1.0000 s
+Benchmarking exposure_metrics_by_time/reference/12: Collecting 20 samples in estimated 3.0007 s (258k iterations)
+Benchmarking exposure_metrics_by_time/reference/12: Analyzing
+exposure_metrics_by_time/reference/12
+                        time:   [11.636 µs 11.647 µs 11.661 µs]
+Benchmarking exposure_metrics_by_time/tensor:eager/12
+Benchmarking exposure_metrics_by_time/tensor:eager/12: Warming up for 1.0000 s
+Benchmarking exposure_metrics_by_time/tensor:eager/12: Collecting 20 samples in estimated 3.0015 s (102k iterations)
+Benchmarking exposure_metrics_by_time/tensor:eager/12: Analyzing
+exposure_metrics_by_time/tensor:eager/12
+                        time:   [29.462 µs 29.571 µs 29.670 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking exposure_metrics_by_time/tensor:fused/12
+Benchmarking exposure_metrics_by_time/tensor:fused/12: Warming up for 1.0000 s
+Benchmarking exposure_metrics_by_time/tensor:fused/12: Collecting 20 samples in estimated 3.0002 s (267k iterations)
+Benchmarking exposure_metrics_by_time/tensor:fused/12: Analyzing
+exposure_metrics_by_time/tensor:fused/12
+                        time:   [11.193 µs 11.219 µs 11.256 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+AGREEMENT exposure_metrics_by_time N=128 T=24 fused_vs_reference max_diff=4.489e-13
+AGREEMENT exposure_metrics_by_time N=128 T=24 eager_vs_reference max_diff=4.492e-13
+AGREEMENT exposure_metrics_by_time N=128 T=24 fused_vs_eager max_diff=7.915e-16
+Benchmarking exposure_metrics_by_time/reference/24
+Benchmarking exposure_metrics_by_time/reference/24: Warming up for 1.0000 s
+Benchmarking exposure_metrics_by_time/reference/24: Collecting 20 samples in estimated 3.0009 s (131k iterations)
+Benchmarking exposure_metrics_by_time/reference/24: Analyzing
+exposure_metrics_by_time/reference/24
+                        time:   [23.130 µs 23.210 µs 23.293 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking exposure_metrics_by_time/tensor:eager/24
+Benchmarking exposure_metrics_by_time/tensor:eager/24: Warming up for 1.0000 s
+Benchmarking exposure_metrics_by_time/tensor:eager/24: Collecting 20 samples in estimated 3.0059 s (54k iterations)
+Benchmarking exposure_metrics_by_time/tensor:eager/24: Analyzing
+exposure_metrics_by_time/tensor:eager/24
+                        time:   [55.081 µs 55.281 µs 55.559 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking exposure_metrics_by_time/tensor:fused/24
+Benchmarking exposure_metrics_by_time/tensor:fused/24: Warming up for 1.0000 s
+Benchmarking exposure_metrics_by_time/tensor:fused/24: Collecting 20 samples in estimated 3.0032 s (145k iterations)
+Benchmarking exposure_metrics_by_time/tensor:fused/24: Analyzing
+exposure_metrics_by_time/tensor:fused/24
+                        time:   [20.677 µs 20.738 µs 20.847 µs]
+AGREEMENT exposure_metrics_by_time N=128 T=48 fused_vs_reference max_diff=1.138e-13
+AGREEMENT exposure_metrics_by_time N=128 T=48 eager_vs_reference max_diff=1.139e-13
+AGREEMENT exposure_metrics_by_time N=128 T=48 fused_vs_eager max_diff=8.113e-16
+Benchmarking exposure_metrics_by_time/reference/48
+Benchmarking exposure_metrics_by_time/reference/48: Warming up for 1.0000 s
+Benchmarking exposure_metrics_by_time/reference/48: Collecting 20 samples in estimated 3.0062 s (68k iterations)
+Benchmarking exposure_metrics_by_time/reference/48: Analyzing
+exposure_metrics_by_time/reference/48
+                        time:   [44.444 µs 44.518 µs 44.600 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high mild
+Benchmarking exposure_metrics_by_time/tensor:eager/48
+Benchmarking exposure_metrics_by_time/tensor:eager/48: Warming up for 1.0000 s
+Benchmarking exposure_metrics_by_time/tensor:eager/48: Collecting 20 samples in estimated 3.0202 s (28k iterations)
+Benchmarking exposure_metrics_by_time/tensor:eager/48: Analyzing
+exposure_metrics_by_time/tensor:eager/48
+                        time:   [106.64 µs 107.39 µs 108.10 µs]
+Benchmarking exposure_metrics_by_time/tensor:fused/48
+Benchmarking exposure_metrics_by_time/tensor:fused/48: Warming up for 1.0000 s
+Benchmarking exposure_metrics_by_time/tensor:fused/48: Collecting 20 samples in estimated 3.0058 s (80k iterations)
+Benchmarking exposure_metrics_by_time/tensor:fused/48: Analyzing
+exposure_metrics_by_time/tensor:fused/48
+                        time:   [37.338 µs 37.384 µs 37.447 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low mild
+  1 (5.00%) high mild
+AGREEMENT exposure_metrics_by_time N=128 T=96 fused_vs_reference max_diff=6.688e-14
+AGREEMENT exposure_metrics_by_time N=128 T=96 eager_vs_reference max_diff=6.688e-14
+AGREEMENT exposure_metrics_by_time N=128 T=96 fused_vs_eager max_diff=1.440e-15
+Benchmarking exposure_metrics_by_time/reference/96
+Benchmarking exposure_metrics_by_time/reference/96: Warming up for 1.0000 s
+Benchmarking exposure_metrics_by_time/reference/96: Collecting 20 samples in estimated 3.0031 s (34k iterations)
+Benchmarking exposure_metrics_by_time/reference/96: Analyzing
+exposure_metrics_by_time/reference/96
+                        time:   [88.162 µs 88.342 µs 88.575 µs]
+Benchmarking exposure_metrics_by_time/tensor:eager/96
+Benchmarking exposure_metrics_by_time/tensor:eager/96: Warming up for 1.0000 s
+Benchmarking exposure_metrics_by_time/tensor:eager/96: Collecting 20 samples in estimated 3.0351 s (15k iterations)
+Benchmarking exposure_metrics_by_time/tensor:eager/96: Analyzing
+exposure_metrics_by_time/tensor:eager/96
+                        time:   [204.20 µs 205.50 µs 206.63 µs]
+Benchmarking exposure_metrics_by_time/tensor:fused/96
+Benchmarking exposure_metrics_by_time/tensor:fused/96: Warming up for 1.0000 s
+Benchmarking exposure_metrics_by_time/tensor:fused/96: Collecting 20 samples in estimated 3.0028 s (42k iterations)
+Benchmarking exposure_metrics_by_time/tensor:fused/96: Analyzing
+exposure_metrics_by_time/tensor:fused/96
+                        time:   [70.128 µs 70.488 µs 70.863 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low mild
+  1 (5.00%) high mild
+

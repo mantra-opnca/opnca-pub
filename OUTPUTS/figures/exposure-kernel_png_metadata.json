@@ -62,20 +62,20 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/02_generate_figures.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-09-08 12:34:19"
+    "latest_time": "2026-10-12 21:27:36"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/figures/exposure-kernel.png",
-    "creation_time": "2026-10-12 15:07:51",
+    "creation_time": "2026-10-13 10:59:32",
     "file_type": "png",
     "meta_type": "NA",
-    "hash": "b7597e14d051af9a27281d87b705003709d9a59c251fa44b5a3aeadafb006247",
+    "hash": "8a5cd519cbb249f1d276deb2d25af9dbac127adea9639b316da69e252abf456e",
     "table1": false,
     "footnotes": {
       "equations": [],
       "notes": [
-        "Top: eager tensor and fused exposure implementations relative to the profile-wise reference. Bottom: blocked [N/8,T,8] and time-major [T,N] layouts relative to the profile-major [N,T] kernel, dashed when the conversion from profile-major is included. Log axes; bars are the conservative ratio of the Criterion confidence intervals. Single thread, f64; data in OUTPUTS/validation/benchmark-measurements.csv."
+        "Top: eager tensor and fused exposure implementations relative to the profile-wise reference. Bottom: blocked [N/8,T,8] and time-major [T,N] layouts relative to the profile-major [N,T] kernel, dashed when the conversion from profile-major is included. Log axes. Each bar is the conservative ratio of the intervals of the two times, the lower bound over the upper bound of the other and the reverse. Bars are the 95% confidence intervals of the mean time from Criterion; they reflect the noise of repeating one computation on one batch, not variation between batches, runs, or machines, and are narrow (median width 0.7% of the mean, at most 9%), so most are hidden by the points. Two complete runs differed by a median of 1.7% (Supplemental 2). Single thread, f64."
       ],
       "abbreviations": []
     }

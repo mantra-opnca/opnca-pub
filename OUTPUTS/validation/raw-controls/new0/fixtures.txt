@@ -1,0 +1,52 @@
+   Compiling syn v3.0.4
+   Compiling utf8parse v0.2.2
+   Compiling anstyle-query v1.1.5
+   Compiling colorchoice v1.0.5
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling heck v0.5.0
+   Compiling strsim v0.11.1
+   Compiling anstyle-parse v1.0.0
+   Compiling anstream v1.0.0
+   Compiling clap_builder v4.6.6
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.20
+   Compiling clap_derive v4.6.4
+   Compiling thiserror v2.0.20
+   Compiling clap v4.6.6
+   Compiling serde v1.0.229
+   Compiling ndarray v0.17.2
+   Compiling serde_spanned v0.6.9
+   Compiling toml_datetime v0.6.11
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling toml_edit v0.22.27
+   Compiling toml v0.8.23
+   Compiling opnca-types v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-types)
+   Compiling opnca-policy v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-policy)
+   Compiling opnca-likelihood v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-likelihood)
+   Compiling opnca-backend-api v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-backend-api)
+   Compiling opnca-reference-engine v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-reference-engine)
+   Compiling opnca-tensor-engine v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-tensor-engine)
+   Compiling opnca-backend-ndarray v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-backend-ndarray)
+   Compiling opnca-metric-graph v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-metric-graph)
+   Compiling opnca-validation v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-validation)
+   Compiling opnca-io v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-io)
+   Compiling opnca-ml v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-ml)
+   Compiling opnca-cli v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-cli)
+    Finished `release` profile [optimized] target(s) in 23.33s
+     Running `target/release/opnca validate --fixtures validation/pknca-fixtures`
+ok    arbitrary_batch(n_profiles=1, n_time=6)
+ok    arbitrary_batch_with_route(n_profiles=1, n_time=6, route=Extravascular)
+ok    arbitrary_batch_with_route(n_profiles=1, n_time=6, route=IntravenousBolus)
+ok    arbitrary_batch_with_route(n_profiles=1, n_time=6, route=IntravenousInfusion)
+ok    arbitrary_batch(n_profiles=4, n_time=12)
+ok    arbitrary_batch_with_route(n_profiles=4, n_time=12, route=Extravascular)
+ok    arbitrary_batch_with_route(n_profiles=4, n_time=12, route=IntravenousBolus)
+ok    arbitrary_batch_with_route(n_profiles=4, n_time=12, route=IntravenousInfusion)
+ok    arbitrary_batch(n_profiles=16, n_time=24)
+ok    arbitrary_batch_with_route(n_profiles=16, n_time=24, route=Extravascular)
+ok    arbitrary_batch_with_route(n_profiles=16, n_time=24, route=IntravenousBolus)
+ok    arbitrary_batch_with_route(n_profiles=16, n_time=24, route=IntravenousInfusion)
+ok    PKNCA comparator for AUMC / MRT / Vss under linear-up/log-down integration: rising extravascular absorption segments take PKNCA's trapezoid-on-(t, t*C) linear AUMC rule (opnca default); declining and IV-bolus segments take the exact log-linear moment both tools share; cl / vz / vss pinned on the IV profile.
+ok    PKNCA comparator for AUMC / MRT under strictly linear integration: PKNCA forms linear-segment AUMC as the trapezoid on the sampled (t, t*C) points, which opnca's default aumc_linear_rule = trapezoid-on-moment reproduces; the opt-in exact-piecewise-linear rule is expected to fail this fixture.
+ok    PKNCA 0.12.1 comparator: predose BLQ zero, terminal BLQ excluded, one internal missing sample bridged, linear-up/log-down AUC.
+15/15 case(s) agree

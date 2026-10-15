@@ -23,79 +23,53 @@ Subsections follow the work described in Materials and Methods. The earlier
 outline of this section (including the outlier-screening and cohort
 morphometry subsections, which Methods does not describe) is in git history.
 
-[COUNT FLAG] This section has 2 tables (segment tree, simulation workflow) and
-4 figures; with the two tables in Methods (the example profiles and the
-complexity table), that is 8 items (the data-construct figure was dropped; a
-separate graphical abstract is planned) against AAPS's "max 10 combined tables and figures". The segment-tree and
-simulation results are tables only (four and three data points are better read
-as numbers than as lines). Tables that repeated the values of a figure (memory
-layout, terminal scaling, power and Type 1 error) were removed; the generating
-code remains in scripts/01_generate_tables.R and the values in
-OUTPUTS/validation/.
+[COUNT FLAG] This section has 1 table (segment tree) and 3 figures; with the
+two tables in Methods (the example profiles and the complexity table), that is
+6 items against AAPS's "max 10 combined tables and figures" (a separate graphical
+abstract is planned). The segment-tree result is a table only (four data points
+are better read as numbers than as lines). Tables that repeated the values of a
+figure (memory layout, terminal scaling) were removed; the generating code
+remains in scripts/01_generate_tables.R and the values in OUTPUTS/validation/.
+The bioequivalence work (worked trial, operating characteristics, simulation
+workflow) was removed from the manuscript; it is in git history.
 -->
 
 ### Exposure integration {#sec-results-exposure}
 
-The fused exposure kernel took 0.97 to 1.13 times as long as the profile-wise reference for 8 to 2,048 profiles of 24 samples and 0.94 to 1.00 times as long for 12 to 96 samples, whereas the eager tensor implementation took 2.0 to 2.8 times as long ({{< crossref "FigExposure" >}}a and b).
+On every timed batch the implementations agreed before timing, to a scaled difference of at most `r fct$agree_max` (`r fct$agree_n` checks; Supplemental 2). A second run of all timings reproduced the times of the first, which is reported, to a median of `r fct$drift_times_median` (`r fct$ratios_over_10` of `r fct$ratios_n` ratios differed by more than 10%). The fused exposure kernel took `r fct$fused_N_range` times as long as the profile-wise reference for `r fct$exp_N_min` to `r fct$exp_N_max` profiles of 24 samples and `r fct$fused_T_range` times as long for `r fct$exp_T_min` to `r fct$exp_T_max` samples, whereas the eager tensor implementation took `r fct$eager_range` times as long ({{< crossref "FigExposure" >}}a and b).
 
 {{< fig_caption "FigExposure" "Exposure kernel time relative to the profile-wise reference (a, b) and to the profile-major layout (c, d), by number of profiles and by samples per profile" >}}
 
 {rpfy}:exposure-kernel.png
 
-The blocked layout was the fastest, taking 0.37 to 0.43 of the profile-major kernel time (0.46 to 0.50 with conversion) except at 48 samples (0.70), and the time-major layout was 1.03 to 1.42 times slower ({{< crossref "FigExposure" >}}c and d).
+The blocked layout was the fastest, taking `r fct$blocked_range` of the profile-major kernel time (`r fct$blocked_conv_range` with conversion), and the time-major layout took `r fct$timemajor_range` times as long (up to `r fct$timemajor_rep_max` in the second run; {{< crossref "FigExposure" >}}c and d).
 
 ### Associative summaries {#sec-results-segment-tree}
 
-The property tests of the summary merge passed (100 randomized cases each). Correcting one observation was faster with a segment tree than by rebuilding the summary of the profile at every length, by a factor of 3.3 at 16 samples and 74.4 at 1,024 samples ({{< crossref "TblSegmentTree" >}}).
+The property tests of the summary merge passed (100 randomized cases each). Correcting one observation was faster with a segment tree than by rebuilding the summary of the profile at every length, by a factor of `r fct$seg_factor_min` at `r fct$seg_T_min` samples and `r fct$seg_factor_max` at `r fct$seg_T_max` samples ({{< crossref "TblSegmentTree" >}}), an absolute difference of `r fct$seg_gain_min_us` µs and `r fct$seg_gain_max_us` µs per correction.
 
 {{< tbl_caption "TblSegmentTree" "Time (µs) to correct one observation by rebuilding the summary of the profile and by updating a segment tree of summaries, by profile length" >}}
 
 {rpfy}:segment-tree-speedup.rds
 
-A one-shot reduction of whole profiles by summaries took 2.0 to 2.5 times as long as the fused exposure kernel.
+A one-shot reduction of whole profiles by summaries took `r fct$apso_range` times as long as the fused exposure kernel.
 
 ### Terminal-phase suffix selection {#sec-results-terminal-scaling}
 
-For 64 profiles, the time per profile-sample of suffix selection was 40 to 82 ns under all four conditions up to 96 samples per profile ({{< crossref "FigTerminal" >}}a). From 192 to 1,536 samples it rose from 120 to 765 ns when every suffix was refitted and changed by at most 1.3-fold under the other conditions. There was no trend with the number of profiles (24 samples each) from 8 to 8,192 ({{< crossref "FigTerminal" >}}b).
+For `r fct$tsw_profiles` profiles, the time per profile-sample of suffix selection was `r fct$ns_small_range` ns under all four conditions up to `r fct$tsw_T_small_max` samples per profile ({{< crossref "FigTerminal" >}}a). From `r fct$tsw_T_large_min` to `r fct$tsw_T_large_max` samples it rose from `r fct$ns_refit_192` to `r fct$ns_refit_1536` ns when every suffix was refitted and changed by at most `r fct$ns_others_fold`-fold under the other conditions. With `r fct$tsw_samples_N` samples per profile, the time under staged selection rose from `r fct$ns_staged_min` ns at `r fct$ns_staged_min_at` profiles to `r fct$ns_staged_max` ns at `r fct$tN_max` ({{< crossref "FigTerminal" >}}b).
 
 {{< fig_caption "FigTerminal" "Terminal suffix selection: time per profile-sample under four conditions (a, b) and the ratios S_math, S_execution, and S_combined (c, d), by samples per profile and by number of profiles" >}}
 
 {rpfy}:terminal-selection.png
 
-The ratio attributed to mathematical reuse, $S_{\mathrm{math}}$, rose from 1.16 at 12 samples, a typical profile length, to 16.6 at 1,536 samples, and the combined ratio, $S_{\mathrm{combined}}$, from 1.62 to 14.9 ({{< crossref "FigTerminal" >}}c). The ratio attributed to tensor execution, $S_{\mathrm{execution}}$, was 1.40 at 12 samples and fell below 1 at 768 samples (0.98) and 1,536 samples (0.90), where the rolling reference was faster than staged tensor selection. With 24 samples per profile, $S_{\mathrm{math}}$ ranged from 0.98 to 1.38 and $S_{\mathrm{execution}}$ from 0.92 to 1.51 across numbers of profiles ({{< crossref "FigTerminal" >}}d). The peak allocation for 512 profiles of 96 samples was 12.4 MB for eager selection and 246 kB for staged selection, a 50.5-fold reduction.
-
-### Bioequivalence {#sec-results-bioequivalence}
-
-#### Worked synthetic trial
-
-In the synthetic crossover of 24 subjects, the \gls{GMR} was 104.12% (90% \gls{CI} 95.19% to 113.90%, intra-subject \gls{CV} 18.3%) for $\mathrm{AUC}_{\mathrm{last}}$ and 98.29% (90.91% to 106.27%, 15.8%) for $C_{\max}$, both within 80.00% to 125.00%, and the joint assessment met the limits for both metrics (Hotelling $T^2$ F = 0.69, p = 0.51). An independent calculation in base R reproduced the \gls{GMR} and \gls{CV} to within $4 \times 10^{-14}$ relative and the confidence limits to within $2.3 \times 10^{-6}$ relative.
-
-#### Operating characteristics {#sec-results-power-type1}
-
-{{< crossref "FigPowerType1" >}} gives power and Type 1 error for 8 to 64 subjects, with 500 trials per size (100 for the bootstrap-$t$) and a Monte Carlo standard error at a probability of 0.05 of 0.010 (0.022 for the bootstrap-$t$). With clean data, the power of the standard \gls{TOST} at a true \gls{GMR} of 1.05 was 0.292 with 8 subjects and 0.856 with 20, and the joint \gls{TOST} had lower power at every size below 64 subjects. At a true \gls{GMR} of 1.25, the Type 1 error ranged from 0.032 to 0.056 for the standard \gls{TOST}, from 0.026 to 0.048 for the joint \gls{TOST}, and from 0.030 to 0.110 for the bootstrap-$t$, (0.110 at 12 subjects). With 5% of concentrations contaminated, the Type 1 error of the screened analysis was 0.074 to 0.152, compared with 0.034 to 0.064 for the standard analysis, and its power fell from 0.896 with 32 subjects to 0.830 with 64, whereas that of the standard analysis rose to 0.992.
-
-{{< fig_caption "FigPowerType1" "Empirical power at a true GMR of 1.05 (a, b) and Type 1 error at a true GMR of 1.25 (c, d) by number of subjects, with clean data (a, c) and with 5% of concentrations contaminated (b, d); the shaded band is the Monte Carlo interval around the nominal 0.05 for 500 trials, and the wild bootstrap-t used 100 trials per size" >}}
-
-{rpfy}:power-type1-error.png
-
-In 500 further trials of 24 subjects at a true \gls{GMR} of 1.05 with 3% of concentrations contaminated, the decisions of the standard \gls{TOST} agreed with those of the bootstrap-$t$ in 97.6% of trials (Cohen's $\kappa$ = 0.904), and with those of the screened analysis in 80.2% ($\kappa$ = 0.351).
-
-#### Simulation-resident workflow {#sec-results-simulation}
-
-For 960 to 19,200 simulated subject-period profiles, the tensor-resident pipeline took 0.15 to 4.91 ms and the profile-wise loop 0.84 to 18.63 ms, a ratio that decreased from 5.6 to 3.8 ({{< crossref "TblSimulationThroughput" >}}).
-
-{{< tbl_caption "TblSimulationThroughput" "Time of the simulation-to-decision workflow as a tensor-resident pipeline and as a profile-wise loop, by number of simulated profiles" >}}
-
-{rpfy}:simulation-throughput.rds
-
-Optimization of the sampling design with analytical derivatives was 7.0 times faster than with finite differences (8.1 and 56.7 µs).
+The ratio attributed to mathematical reuse, $S_{\mathrm{math}}$, was `r fct$sm_typ` at `r fct$T_typical` samples, a typical profile length, and rose to `r fct$sm_long` at `r fct$T_long` samples; the ratio attributed to tensor execution, $S_{\mathrm{execution}}$, was `r fct$se_typ` at `r fct$T_typical` samples (`r fct$se_typ_rep` in the second run), about 1 at `r fct$T_mid` samples (`r fct$se_mid` and `r fct$se_mid_rep`), and below 1 from `r fct$T_cross` samples (`r fct$se_cross_runs`) to `r fct$se_long` at `r fct$T_long` samples, where the rolling reference was faster than staged tensor selection. The combined ratio, $S_{\mathrm{combined}}$, was `r fct$sc_typ` at `r fct$T_typical` samples and `r fct$sc_long` at `r fct$T_long` ({{< crossref "FigTerminal" >}}c). With `r fct$tsw_samples_N` samples per profile, $S_{\mathrm{math}}$ ranged from `r fct$smN_range` and $S_{\mathrm{execution}}$ from `r fct$seN_range` across numbers of profiles, with $S_{\mathrm{combined}}$ below 1 (`r fct$scN_max`) at `r fct$tN_max` profiles ({{< crossref "FigTerminal" >}}d). Staged tensor selection was thus slower than the rolling profile-wise reference for densely sampled profiles and for very large batches. The peak allocation for `r fct$mem_profiles` profiles of `r fct$mem_samples` samples was `r fct$mem_eager` for eager selection and `r fct$mem_staged` for staged selection, a `r fct$mem_ratio`-fold reduction.
 
 ### Cross-validation {#sec-results-cross-validation}
 
-All 83 tests of the validation suite passed (Supplemental 3). {{< crossref "FigPknca" >}} shows the values from the other program and from `opnca` for every quantity compared. For the 300 simulated profiles, the largest relative difference was $9.5 \times 10^{-13}$ for $\mathrm{AUMC}_{\mathrm{last}}$ and $9.2 \times 10^{-13}$ for $\mathrm{AUMC}_{\infty}$, no more than $6.9 \times 10^{-15}$ for the other quantities, and none for $C_{\max}$, $T_{\max}$, $C_{\mathrm{last}}$, and $T_{\mathrm{last}}$. Neither program estimated $\lambda_z$ for the same 2 profiles, which had only two points after $T_{\max}$.
+All `r fct$tests_passed` tests of the validation suite passed, `r fct$tests_listed` of them covering the calculations reported here (Supplemental 3). {{< crossref "FigPknca" >}} shows the values from the other program and from opnca for every quantity compared. For the `r fct$sim_n` simulated profiles, the largest relative difference was `r fct$sim_aumclast` for $\mathrm{AUMC}_{\mathrm{last}}$ and `r fct$sim_aumcinf` for $\mathrm{AUMC}_{\infty}$, no more than `r fct$sim_other` for the other quantities, and none for $C_{\max}$, $T_{\max}$, $C_{\mathrm{last}}$, and $T_{\mathrm{last}}$. Neither program estimated $\lambda_z$ for the same `r fct$sim_lz_none` profiles, which had only two points after $T_{\max}$.
 
-{{< fig_caption "FigPknca" "Agreement of opnca with PKNCA and NonCompart, one panel per quantity: 300 simulated profiles, the pinned fixtures, the five participants of the example, the censored terminal fit, and the 12 profiles of the Theoph data set" >}}
+{{< fig_caption "FigPknca" "Agreement of opnca with PKNCA and NonCompart, one panel per quantity: `r fct$sim_n` simulated profiles, the pinned fixtures, the five participants of the example, the censored terminal fit, and the Theoph and Indometh data sets" >}}
 
 {rpfy}:pknca-agreement.png
 
-The fixtures and the five participants differed from \gls{PKNCA} by at most $5.3 \times 10^{-16}$ and $1.1 \times 10^{-15}$. For the 12 Theoph profiles, the 12 quantities differed from \gls{PKNCA} by at most $1.4 \times 10^{-15}$ and from NonCompart by at most $4.2 \times 10^{-15}$, with the same terminal window selected by all three programs for every profile. The censored terminal fit differed from the Tobit half-life method on the same window by up to $6.1 \times 10^{-4}$ (residual standard deviation), within the tolerance of $10^{-3}$. Two policy differences were found. With the exact-piecewise-linear rule for linear \gls{AUMC} segments, the linear fixture gave an $\mathrm{AUMC}_{\mathrm{last}}$ of 649.573 against 625.861 from \gls{PKNCA}, a difference equal to $-\sum \Delta t^2 \Delta C / 6$ over the segments, which came mostly from the declining ones. With the default exclusion of post-dose \gls{BLQ} samples, $\mathrm{AUC}_{\mathrm{last}}$ and $\mathrm{AUC}_{\infty}$ for Participant 2 were 263.69 and 284.48, against 262.66 and 283.44 from \gls{PKNCA} (0.39% and 0.36%), which retained the \gls{BLQ} sample at 0.5 h as zero.
+The fixtures and the five participants differed from \gls{PKNCA} by at most `r fct$fixtures_max` and `r fct$five_max`. For the `r fct$theoph_n` Theoph profiles, the `r fct$ref_quantities` quantities differed from \gls{PKNCA} by at most `r fct$theoph_pknca` and from NonCompart by at most `r fct$theoph_nc`, with the same terminal window selected by all three programs for every profile. For the `r fct$indometh_n` Indometh profiles, whose concentration at the dose time was back-extrapolated and flagged for every profile, $\mathrm{AUC}_{\mathrm{last}}$ and $\mathrm{AUMC}_{\mathrm{last}}$ differed from \gls{PKNCA} by at most `r fct$ind_auc_pknca` and `r fct$ind_aumc_pknca` and from NonCompart by at most `r fct$ind_auc_nc` and `r fct$ind_aumc_nc`, and the quantities that depend on the terminal window differed by at most `r fct$ind_agree_max` in `r fct$ind_agree_n` profiles. The censored terminal fit differed from the Tobit half-life method on the same window by up to `r fct$tobit_max` (`r fct$tobit_metric`), within the tolerance of $10^{-3}$. Three policy differences were found. With the exact-piecewise-linear rule for linear \gls{AUMC} segments, the linear fixture gave an $\mathrm{AUMC}_{\mathrm{last}}$ of `r fct$pol_aumc_exact` against `r fct$pol_aumc_pknca` from \gls{PKNCA}, a difference equal to $-\sum \Delta t^2 \Delta C / 6$ over the segments, which came mostly from the declining ones. With the default exclusion of post-dose \gls{BLQ} samples, $\mathrm{AUC}_{\mathrm{last}}$ and $\mathrm{AUC}_{\infty}$ for Participant `r fct$pol_participant` were `r fct$pol_auclast_opnca` and `r fct$pol_aucinf_opnca`, against `r fct$pol_auclast_pknca` and `r fct$pol_aucinf_pknca` from \gls{PKNCA} (`r fct$pol_auclast_pct` and `r fct$pol_aucinf_pct`), which retained the \gls{BLQ} sample at 0.5 h as zero. In the Indometh profile of subject `r fct$ind_diff_subject` the first sample is the observed maximum, which opnca and PKNCA on the observed data excluded from the terminal window, whereas NonCompart, and PKNCA once the extrapolated concentration was added as the maximum, included it, so that $\lambda_z$ and the quantities derived from it differed by `r fct$ind_diff_max` or less.

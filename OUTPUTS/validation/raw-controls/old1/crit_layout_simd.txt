@@ -1,0 +1,373 @@
+   Compiling opnca-benches v0.1.4 (/Users/jprybylski/opnca-bench-old/benches)
+    Finished `bench` profile [optimized] target(s) in 1.49s
+     Running layout_simd.rs (target/release/deps/layout_simd-624c18c7129256dc)
+Gnuplot not found, using plotters backend
+AGREEMENT layout N=8 T=24 time_major_vs_standard max_diff=0.000e0
+AGREEMENT layout N=8 T=24 blocked_vs_standard max_diff=0.000e0
+AGREEMENT layout N=8 T=24 terminal_time_major_vs_standard max_diff=0.000e0
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/8
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/8: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/8: Collecting 20 samples in estimated 3.0001 s (860k iterations)
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/8: Analyzing
+layout_by_profiles_t24/profile_major:kernel_only/8
+                        time:   [3.4993 µs 3.5279 µs 3.5510 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high mild
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/8
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/8: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/8: Collecting 20 samples in estimated 3.0001 s (766k iterations)
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/8: Analyzing
+layout_by_profiles_t24/time_major:kernel_only/8
+                        time:   [3.8703 µs 3.8910 µs 3.9116 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/8
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/8: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/8: Collecting 20 samples in estimated 3.0002 s (697k iterations)
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/8: Analyzing
+layout_by_profiles_t24/time_major:with_conversion/8
+                        time:   [4.3247 µs 4.3705 µs 4.4099 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high mild
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/8
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/8: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/8: Collecting 20 samples in estimated 3.0002 s (2.1M iterations)
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/8: Analyzing
+layout_by_profiles_t24/blocked_aosoa:kernel_only/8
+                        time:   [1.3884 µs 1.3980 µs 1.4129 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/8
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/8: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/8: Collecting 20 samples in estimated 3.0004 s (1.7M iterations)
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/8: Analyzing
+layout_by_profiles_t24/blocked_aosoa:with_conversion/8
+                        time:   [1.7750 µs 1.8078 µs 1.8467 µs]
+Found 3 outliers among 20 measurements (15.00%)
+  3 (15.00%) high severe
+AGREEMENT layout N=32 T=24 time_major_vs_standard max_diff=0.000e0
+AGREEMENT layout N=32 T=24 blocked_vs_standard max_diff=0.000e0
+AGREEMENT layout N=32 T=24 terminal_time_major_vs_standard max_diff=0.000e0
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/32
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/32: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/32: Collecting 20 samples in estimated 3.0002 s (229k iterations)
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/32: Analyzing
+layout_by_profiles_t24/profile_major:kernel_only/32
+                        time:   [13.119 µs 13.187 µs 13.264 µs]
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/32
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/32: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/32: Collecting 20 samples in estimated 3.0026 s (205k iterations)
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/32: Analyzing
+layout_by_profiles_t24/time_major:kernel_only/32
+                        time:   [14.445 µs 14.478 µs 14.516 µs]
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/32
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/32: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/32: Collecting 20 samples in estimated 3.0030 s (190k iterations)
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/32: Analyzing
+layout_by_profiles_t24/time_major:with_conversion/32
+                        time:   [15.812 µs 15.892 µs 15.976 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/32
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/32: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/32: Collecting 20 samples in estimated 3.0005 s (574k iterations)
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/32: Analyzing
+layout_by_profiles_t24/blocked_aosoa:kernel_only/32
+                        time:   [5.2493 µs 5.2772 µs 5.3133 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high mild
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/32
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/32: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/32: Collecting 20 samples in estimated 3.0004 s (473k iterations)
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/32: Analyzing
+layout_by_profiles_t24/blocked_aosoa:with_conversion/32
+                        time:   [6.4492 µs 6.4825 µs 6.5146 µs]
+AGREEMENT layout N=128 T=24 time_major_vs_standard max_diff=0.000e0
+AGREEMENT layout N=128 T=24 blocked_vs_standard max_diff=0.000e0
+AGREEMENT layout N=128 T=24 terminal_time_major_vs_standard max_diff=0.000e0
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/128
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/128: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/128: Collecting 20 samples in estimated 3.0106 s (58k iterations)
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/128: Analyzing
+layout_by_profiles_t24/profile_major:kernel_only/128
+                        time:   [51.647 µs 52.136 µs 52.911 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/128
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/128: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/128: Collecting 20 samples in estimated 3.0016 s (52k iterations)
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/128: Analyzing
+layout_by_profiles_t24/time_major:kernel_only/128
+                        time:   [57.905 µs 58.106 µs 58.332 µs]
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/128
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/128: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/128: Collecting 20 samples in estimated 3.0052 s (47k iterations)
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/128: Analyzing
+layout_by_profiles_t24/time_major:with_conversion/128
+                        time:   [63.348 µs 65.696 µs 70.011 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high mild
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/128
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/128: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/128: Collecting 20 samples in estimated 3.0005 s (144k iterations)
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/128: Analyzing
+layout_by_profiles_t24/blocked_aosoa:kernel_only/128
+                        time:   [20.149 µs 20.286 µs 20.494 µs]
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/128
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/128: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/128: Collecting 20 samples in estimated 3.0006 s (122k iterations)
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/128: Analyzing
+layout_by_profiles_t24/blocked_aosoa:with_conversion/128
+                        time:   [25.580 µs 27.788 µs 29.521 µs]
+Found 4 outliers among 20 measurements (20.00%)
+  4 (20.00%) high severe
+AGREEMENT layout N=512 T=24 time_major_vs_standard max_diff=0.000e0
+AGREEMENT layout N=512 T=24 blocked_vs_standard max_diff=0.000e0
+AGREEMENT layout N=512 T=24 terminal_time_major_vs_standard max_diff=0.000e0
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/512
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/512: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/512: Collecting 20 samples in estimated 3.0436 s (12k iterations)
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/512: Analyzing
+layout_by_profiles_t24/profile_major:kernel_only/512
+                        time:   [240.57 µs 245.12 µs 251.14 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/512
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/512: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/512: Collecting 20 samples in estimated 3.0291 s (10k iterations)
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/512: Analyzing
+layout_by_profiles_t24/time_major:kernel_only/512
+                        time:   [335.66 µs 388.39 µs 427.82 µs]
+Found 4 outliers among 20 measurements (20.00%)
+  4 (20.00%) high mild
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/512
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/512: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/512: Collecting 20 samples in estimated 3.0071 s (7560 iterations)
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/512: Analyzing
+layout_by_profiles_t24/time_major:with_conversion/512
+                        time:   [305.85 µs 313.78 µs 325.78 µs]
+Found 3 outliers among 20 measurements (15.00%)
+  1 (5.00%) high mild
+  2 (10.00%) high severe
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/512
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/512: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/512: Collecting 20 samples in estimated 3.0004 s (35k iterations)
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/512: Analyzing
+layout_by_profiles_t24/blocked_aosoa:kernel_only/512
+                        time:   [84.480 µs 85.230 µs 86.206 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/512
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/512: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/512: Collecting 20 samples in estimated 3.0072 s (29k iterations)
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/512: Analyzing
+layout_by_profiles_t24/blocked_aosoa:with_conversion/512
+                        time:   [102.69 µs 104.29 µs 105.58 µs]
+AGREEMENT layout N=2048 T=24 time_major_vs_standard max_diff=0.000e0
+AGREEMENT layout N=2048 T=24 blocked_vs_standard max_diff=0.000e0
+AGREEMENT layout N=2048 T=24 terminal_time_major_vs_standard max_diff=0.000e0
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/2048
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/2048: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/2048: Collecting 20 samples in estimated 3.2097 s (1890 iterations)
+Benchmarking layout_by_profiles_t24/profile_major:kernel_only/2048: Analyzing
+layout_by_profiles_t24/profile_major:kernel_only/2048
+                        time:   [1.6716 ms 1.7172 ms 1.7603 ms]
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/2048
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/2048: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/2048: Collecting 20 samples in estimated 3.0619 s (1680 iterations)
+Benchmarking layout_by_profiles_t24/time_major:kernel_only/2048: Analyzing
+layout_by_profiles_t24/time_major:kernel_only/2048
+                        time:   [1.8066 ms 1.8220 ms 1.8337 ms]
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/2048
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/2048: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/2048: Collecting 20 samples in estimated 3.3888 s (1470 iterations)
+Benchmarking layout_by_profiles_t24/time_major:with_conversion/2048: Analyzing
+layout_by_profiles_t24/time_major:with_conversion/2048
+                        time:   [2.2553 ms 2.2868 ms 2.3218 ms]
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/2048
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/2048: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/2048: Collecting 20 samples in estimated 3.0748 s (6930 iterations)
+Benchmarking layout_by_profiles_t24/blocked_aosoa:kernel_only/2048: Analyzing
+layout_by_profiles_t24/blocked_aosoa:kernel_only/2048
+                        time:   [437.02 µs 441.97 µs 446.57 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low mild
+  1 (5.00%) high severe
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/2048
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/2048: Warming up for 1.0000 s
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/2048: Collecting 20 samples in estimated 3.0147 s (5880 iterations)
+Benchmarking layout_by_profiles_t24/blocked_aosoa:with_conversion/2048: Analyzing
+layout_by_profiles_t24/blocked_aosoa:with_conversion/2048
+                        time:   [523.77 µs 561.41 µs 599.14 µs]
+Found 3 outliers among 20 measurements (15.00%)
+  3 (15.00%) high mild
+
+AGREEMENT layout N=128 T=12 time_major_vs_standard max_diff=0.000e0
+AGREEMENT layout N=128 T=12 blocked_vs_standard max_diff=0.000e0
+AGREEMENT layout N=128 T=12 terminal_time_major_vs_standard max_diff=0.000e0
+Benchmarking layout_by_time_n128/profile_major:kernel_only/12
+Benchmarking layout_by_time_n128/profile_major:kernel_only/12: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/profile_major:kernel_only/12: Collecting 20 samples in estimated 3.0026 s (112k iterations)
+Benchmarking layout_by_time_n128/profile_major:kernel_only/12: Analyzing
+layout_by_time_n128/profile_major:kernel_only/12
+                        time:   [26.617 µs 26.712 µs 26.842 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high mild
+Benchmarking layout_by_time_n128/time_major:kernel_only/12
+Benchmarking layout_by_time_n128/time_major:kernel_only/12: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/time_major:kernel_only/12: Collecting 20 samples in estimated 3.0042 s (104k iterations)
+Benchmarking layout_by_time_n128/time_major:kernel_only/12: Analyzing
+layout_by_time_n128/time_major:kernel_only/12
+                        time:   [28.750 µs 28.823 µs 28.947 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking layout_by_time_n128/time_major:with_conversion/12
+Benchmarking layout_by_time_n128/time_major:with_conversion/12: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/time_major:with_conversion/12: Collecting 20 samples in estimated 3.0020 s (95k iterations)
+Benchmarking layout_by_time_n128/time_major:with_conversion/12: Analyzing
+layout_by_time_n128/time_major:with_conversion/12
+                        time:   [31.453 µs 31.511 µs 31.568 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low mild
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/12
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/12: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/12: Collecting 20 samples in estimated 3.0021 s (272k iterations)
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/12: Analyzing
+layout_by_time_n128/blocked_aosoa:kernel_only/12
+                        time:   [11.052 µs 11.091 µs 11.126 µs]
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/12
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/12: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/12: Collecting 20 samples in estimated 3.0001 s (223k iterations)
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/12: Analyzing
+layout_by_time_n128/blocked_aosoa:with_conversion/12
+                        time:   [13.167 µs 13.197 µs 13.222 µs]
+AGREEMENT layout N=128 T=24 time_major_vs_standard max_diff=0.000e0
+AGREEMENT layout N=128 T=24 blocked_vs_standard max_diff=0.000e0
+AGREEMENT layout N=128 T=24 terminal_time_major_vs_standard max_diff=0.000e0
+Benchmarking layout_by_time_n128/profile_major:kernel_only/24
+Benchmarking layout_by_time_n128/profile_major:kernel_only/24: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/profile_major:kernel_only/24: Collecting 20 samples in estimated 3.0065 s (58k iterations)
+Benchmarking layout_by_time_n128/profile_major:kernel_only/24: Analyzing
+layout_by_time_n128/profile_major:kernel_only/24
+                        time:   [52.466 µs 94.277 µs 145.93 µs]
+Found 4 outliers among 20 measurements (20.00%)
+  1 (5.00%) low mild
+  3 (15.00%) high severe
+Benchmarking layout_by_time_n128/time_major:kernel_only/24
+Benchmarking layout_by_time_n128/time_major:kernel_only/24: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/time_major:kernel_only/24: Collecting 20 samples in estimated 3.0089 s (43k iterations)
+Benchmarking layout_by_time_n128/time_major:kernel_only/24: Analyzing
+layout_by_time_n128/time_major:kernel_only/24
+                        time:   [58.121 µs 58.531 µs 58.833 µs]
+Benchmarking layout_by_time_n128/time_major:with_conversion/24
+Benchmarking layout_by_time_n128/time_major:with_conversion/24: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/time_major:with_conversion/24: Collecting 20 samples in estimated 3.0037 s (47k iterations)
+Benchmarking layout_by_time_n128/time_major:with_conversion/24: Analyzing
+layout_by_time_n128/time_major:with_conversion/24
+                        time:   [63.182 µs 63.854 µs 64.488 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/24
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/24: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/24: Collecting 20 samples in estimated 3.0040 s (147k iterations)
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/24: Analyzing
+layout_by_time_n128/blocked_aosoa:kernel_only/24
+                        time:   [20.361 µs 20.412 µs 20.492 µs]
+Found 3 outliers among 20 measurements (15.00%)
+  1 (5.00%) low mild
+  2 (10.00%) high severe
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/24
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/24: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/24: Collecting 20 samples in estimated 3.0045 s (120k iterations)
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/24: Analyzing
+layout_by_time_n128/blocked_aosoa:with_conversion/24
+                        time:   [25.694 µs 26.253 µs 26.853 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high mild
+AGREEMENT layout N=128 T=48 time_major_vs_standard max_diff=0.000e0
+AGREEMENT layout N=128 T=48 blocked_vs_standard max_diff=0.000e0
+AGREEMENT layout N=128 T=48 terminal_time_major_vs_standard max_diff=0.000e0
+Benchmarking layout_by_time_n128/profile_major:kernel_only/48
+Benchmarking layout_by_time_n128/profile_major:kernel_only/48: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/profile_major:kernel_only/48: Collecting 20 samples in estimated 3.0021 s (24k iterations)
+Benchmarking layout_by_time_n128/profile_major:kernel_only/48: Analyzing
+layout_by_time_n128/profile_major:kernel_only/48
+                        time:   [100.49 µs 101.52 µs 102.46 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking layout_by_time_n128/time_major:kernel_only/48
+Benchmarking layout_by_time_n128/time_major:kernel_only/48: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/time_major:kernel_only/48: Collecting 20 samples in estimated 3.0139 s (24k iterations)
+Benchmarking layout_by_time_n128/time_major:kernel_only/48: Analyzing
+layout_by_time_n128/time_major:kernel_only/48
+                        time:   [121.82 µs 123.08 µs 124.47 µs]
+Found 3 outliers among 20 measurements (15.00%)
+  3 (15.00%) high mild
+Benchmarking layout_by_time_n128/time_major:with_conversion/48
+Benchmarking layout_by_time_n128/time_major:with_conversion/48: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/time_major:with_conversion/48: Collecting 20 samples in estimated 3.0182 s (23k iterations)
+Benchmarking layout_by_time_n128/time_major:with_conversion/48: Analyzing
+layout_by_time_n128/time_major:with_conversion/48
+                        time:   [135.84 µs 138.09 µs 140.72 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low mild
+  1 (5.00%) high severe
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/48
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/48: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/48: Collecting 20 samples in estimated 3.0002 s (80k iterations)
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/48: Analyzing
+layout_by_time_n128/blocked_aosoa:kernel_only/48
+                        time:   [37.244 µs 37.438 µs 37.670 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/48
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/48: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/48: Collecting 20 samples in estimated 3.0019 s (64k iterations)
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/48: Analyzing
+layout_by_time_n128/blocked_aosoa:with_conversion/48
+                        time:   [47.161 µs 47.497 µs 47.831 µs]
+AGREEMENT layout N=128 T=96 time_major_vs_standard max_diff=0.000e0
+AGREEMENT layout N=128 T=96 blocked_vs_standard max_diff=0.000e0
+AGREEMENT layout N=128 T=96 terminal_time_major_vs_standard max_diff=0.000e0
+Benchmarking layout_by_time_n128/profile_major:kernel_only/96
+Benchmarking layout_by_time_n128/profile_major:kernel_only/96: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/profile_major:kernel_only/96: Collecting 20 samples in estimated 3.0341 s (13k iterations)
+Benchmarking layout_by_time_n128/profile_major:kernel_only/96: Analyzing
+layout_by_time_n128/profile_major:kernel_only/96
+                        time:   [233.53 µs 239.62 µs 247.21 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low mild
+  1 (5.00%) high mild
+Benchmarking layout_by_time_n128/time_major:kernel_only/96
+Benchmarking layout_by_time_n128/time_major:kernel_only/96: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/time_major:kernel_only/96: Collecting 20 samples in estimated 3.0112 s (10k iterations)
+Benchmarking layout_by_time_n128/time_major:kernel_only/96: Analyzing
+layout_by_time_n128/time_major:kernel_only/96
+                        time:   [281.93 µs 286.40 µs 292.07 µs]
+Benchmarking layout_by_time_n128/time_major:with_conversion/96
+Benchmarking layout_by_time_n128/time_major:with_conversion/96: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/time_major:with_conversion/96: Collecting 20 samples in estimated 3.0117 s (10k iterations)
+Benchmarking layout_by_time_n128/time_major:with_conversion/96: Analyzing
+layout_by_time_n128/time_major:with_conversion/96
+                        time:   [297.95 µs 303.92 µs 310.71 µs]
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/96
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/96: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/96: Collecting 20 samples in estimated 3.0108 s (43k iterations)
+Benchmarking layout_by_time_n128/blocked_aosoa:kernel_only/96: Analyzing
+layout_by_time_n128/blocked_aosoa:kernel_only/96
+                        time:   [70.187 µs 70.852 µs 71.539 µs]
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/96
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/96: Warming up for 1.0000 s
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/96: Collecting 20 samples in estimated 3.0148 s (34k iterations)
+Benchmarking layout_by_time_n128/blocked_aosoa:with_conversion/96: Analyzing
+layout_by_time_n128/blocked_aosoa:with_conversion/96
+                        time:   [87.860 µs 88.473 µs 89.141 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+

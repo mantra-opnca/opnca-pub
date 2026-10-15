@@ -22,5 +22,6 @@ WRITING_STYLE.md
 Rplots.pdf
 __pycache__/
 scripts/fixture_agreement/target/
+scripts/*/target/
 .DS_Store
 unmatched_glossary_terms.log

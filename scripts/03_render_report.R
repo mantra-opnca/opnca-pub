@@ -28,6 +28,14 @@ project_dir <- if (length(this_file) > 0) dirname(dirname(normalizePath(this_fil
 
 library(quartifyr)
 
+# No measurement may be typed into the prose: every number is pulled from the data by
+# scripts/facts.R (see scripts/check_numbers.py and scripts/number_allowlist.csv).
+check <- function(...) {
+  status <- system2("python3", c(shQuote(file.path(project_dir, "scripts", "check_numbers.py")), ...))
+  if (!identical(status, 0L)) stop("scripts/check_numbers.py failed; see the list above.", call. = FALSE)
+}
+check()
+
 result <- render_report(
   shell_qmd = file.path(project_dir, "manuscript.qmd"),
   status = status
@@ -41,4 +49,5 @@ if (!is.null(result$final)) {
   # bookmark ids in the draft), which Word may refuse to open.
   system2("python3", c(shQuote(file.path(project_dir, "scripts", "repair_docx_bookmarks.py")),
                        shQuote(result$final)))
+  check(shQuote(result$final))
 }

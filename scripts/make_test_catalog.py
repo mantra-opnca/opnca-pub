@@ -1,8 +1,8 @@
-"""Writes OUTPUTS/validation/test-catalog.csv: the validation tests of opnca 0.1.4
-(commit c46b44c), grouped, with the oracle and comparison of each group.
+"""Writes OUTPUTS/validation/test-catalog.csv: the validation tests of opnca,
+grouped, with the oracle and comparison of each group.
 
-Compiled by reading crates/opnca-validation/{src,tests} and the fixture runner at
-that commit; the number of tests per group sums to the 83 tests recorded in
+Compiled by reading crates/opnca-validation/{src,tests} and the fixture runner of the
+version evaluated; the number of tests per group sums to the 94 tests recorded in
 OUTPUTS/validation/raw/validation_tests.txt (checked below and again in
 supplement/supplement.qmd).
 """
@@ -19,6 +19,8 @@ R = [
  ("Exposure", "exposure_properties", 4, "AUC scales with concentration and is invariant to a shared time shift; AUMC changes by shift x AUC; AUC changes by the exact identity for a change in sampling times", PROP + " (200)", "rel 1e-6 (1e-4 for AUMC)"),
  ("Exposure", "exposure_properties", 1, "Partial AUC to the final time equals AUClast", PROP + " (200)", "rel 1e-6"),
  ("Exposure", "exposure_properties", 1, "Linear-up/log-down AUC and AUMC are finite with rising or non-positive segments", PROP + " (200)", "finite"),
+ ("Exposure", "analytical_exposure", 1, "Pure log-down rule on a rising and a falling segment: exact logarithmic AUC and AUMC for both, differing from the linear and linear-up/log-down rules; tensor and reference engine", CF + "; " + REF, "abs 1e-12"),
+ ("Exposure", "exposure_properties", 1, "Pure log-down AUC and AUMC are finite with non-positive segments", PROP + " (200)", "finite"),
  ("Exposure", "exposure_vs_reference", 1, "All exposure and extrema metrics, both AUMC rules; fused and eager tensor paths; tensor and reference engine", PROP + " (200); " + REF, "fused vs eager: exact extrema, rel 1e-10; vs reference: abs 1e-9 extrema, abs 1e-6 AUC, rel 1e-5 AUMC"),
  ("Exposure", "exposure_vs_reference", 1, "Partial AUC by reuse, by naive recomputation, and by the reference engine", PROP + " (200); " + REF, "abs 1e-6"),
  ("Exposure", "exposure_vs_reference", 1, "Regression for a bridged gap with a very small concentration difference (issue 17)", REF, "abs 1e-8"),
@@ -26,6 +28,13 @@ R = [
  ("Exposure", "conventional_and_sparse", 1, "BLQ rules (pre-dose zero, post-dose half LLOQ, terminal exclude) and explicit exclusions give the same prepared data and counts", REF, "exact"),
  ("Exposure", "conventional_and_sparse", 2, "Bridged and unbridged gaps (AUC 9.0 and 5.0); an excluded interior sample bridges like a missing one; structural padding does not", CF + " (by hand); " + REF, "abs 1e-12; exact between engines"),
  ("Exposure", "conventional_and_sparse", 1, "Sparse composite AUC (13.5) and the variance under independent occasions (14/3), repeated complete cases (12), and one missing cell (36)", CF + " (by hand); " + REF, "abs 1e-12"),
+ ("IV-bolus leading area", "leading_area_iv_bolus", 1, "Monoexponential bolus profile without a dose-time sample: the area from the dose time to the first sample is added from a log-linear C0, and AUC equals the closed form under linear-up/log-down and log-down; both engines; the back-extrapolation is flagged", CF + "; " + REF, "rel 1e-12; exact flag"),
+ ("IV-bolus leading area", "leading_area_iv_bolus", 1, "With the policy off, the observed-only area is kept and the missing leading area is flagged", CF + "; " + REF, "rel 1e-12; exact flag"),
+ ("IV-bolus leading area", "leading_area_iv_bolus", 1, "A profile with a dose-time sample is unchanged and not flagged", CF + "; " + REF, "rel 1e-12; exact flag"),
+ ("IV-bolus leading area", "leading_area_iv_bolus", 1, "Extravascular and infusion profiles are unchanged by the policy", CON, "exact"),
+ ("IV-bolus leading area", "leading_area_iv_bolus", 1, "A rising or flat first pair, a zero second sample, and a single sample cannot be extrapolated: the area falls back to the observed-only value and is flagged, in both engines", REF, "exact flags; exact area"),
+ ("IV-bolus leading area", "leading_area_iv_bolus", 1, "The extrapolated C0 never changes the observed Cmax and Tmax", CF, "rel 1e-12; exact"),
+ ("IV-bolus leading area", "leading_area_iv_bolus", 1, "Random batches with a leading gap: the fused, eager, and summary-based exposure paths equal the reference engine, with identical flags, for both bridging settings and both AUMC rules", PROP + " (200); " + REF, "rel 1e-8; exact flags"),
  ("Associative summaries", "associative_operators", 1, "Random binary merge trees, divide and conquer, and the streaming accumulator agree, and match the tensor engine", PROP + " (100)", "exact extrema; rel 1e-10 AUC"),
  ("Associative summaries", "associative_operators", 1, "A segment-tree point update equals reduction from scratch", PROP + " (100)", "exact counts; rel 1e-10"),
  ("Associative summaries", "associative_operators", 1, "A segmented scan over two occasions equals separate reduction of each occasion", PROP + " (100)", "exact counts; rel 1e-10"),
@@ -52,6 +61,7 @@ R = [
  ("Bioequivalence", "bioequivalence_custom_differential", 2, "Williams 4 x 4 uses the period structure (fewer df than a parallel analysis); three-treatment design compares each non-reference treatment with the reference", IND + "; known effect; " + REF, "abs 0.02 to 0.03 (true value); abs 1e-8 (engines)"),
  ("Bioequivalence", "lme_equivalence", 1, "Textbook fixed-effects ANOVA written in the test, on one 24-subject 2 x 2 data set: GMR, residual variance, standard error, 90% CI", IND, "rel 1e-9 (CI rel 1e-5); exact df"),
  ("Bioequivalence", "be_exposure_policy", 1, "The test data separate linear from linear-up/log-down AUClast (premise of the tests below)", CON, "rel 1e-6"),
+ ("Bioequivalence", "be_exposure_policy", 1, "The pure log-down rule differs from the linear and linear-up/log-down rules profile by profile, in both engines", REF, "rel 1e-6 (difference)"),
  ("Bioequivalence", "be_exposure_policy", 1, "The BE log contrast equals the 2 x 2 contrast of per-profile AUClast from the calculation path, for three integration methods; tensor and reference BE agree", IND + "; " + REF, "abs 1e-12 (own path); abs 1e-9 (engines)"),
  ("Bioequivalence", "be_exposure_policy", 1, "BLQ and missingness policies (2 x 2 x 3 combinations) act on BE as they do on the calculation path", IND + "; " + REF, "abs 1e-12 (own path); abs 1e-9 (engines)"),
  ("Bioequivalence", "be_exposure_policy", 3, "The GMR and joint F depend on the integration rule, and Cmax does not", CON, "abs 1e-6 or 1e-9 (changes); exact (Cmax)"),
@@ -60,6 +70,7 @@ R = [
  ("Bioequivalence", "be_exposure_policy", 1, "AUClast derivative against a central finite difference of the calculated AUClast, 4 cells and 3 methods", IND + " (finite difference)", "rel 1e-6"),
  ("Outlier screening", "be_exposure_policy", 1, "Sensitivity, leave-one-timepoint-out, cohort mean, and trajectory swing agree between engines for every method and policy", REF, "rel 1e-8; exact leverage indices"),
  ("Outlier screening", "be_exposure_policy", 1, "Crossover delta screen agrees between engines and follows the integration rule", REF, "abs 1e-10"),
+ ("Outlier screening", "leading_area_iv_bolus", 1, "The AUC derivative and leave-one-timepoint-out deltas include the extrapolated leading segment", IND + " (finite difference); recomputation", "rel 1e-12 (AUC); abs 1e-5 (derivative); abs 1e-9 (deltas)"),
  ("Outlier screening", "outlier_differential", 3, "Five observation rules, the trajectory screen, and four metric-fence rules flag a planted spike; tensor and reference agree", REF + "; known spike", "exact masks; abs 1e-10 (abs 1e-8 for Mahalanobis)"),
  ("Outlier screening", "outlier_differential", 3, "Crossover delta screen; sensitivity and leave-one-timepoint-out over all 30 cells; log-scale screen excluding zero and BLQ cells", REF, "exact masks and indices; abs 1e-10 (abs 1e-8 for Mahalanobis)"),
  ("Outlier screening", "outlier_differential", 1, "Cohort mean sensitivity for the geometric mean (AUClast) and arithmetic mean (Tmax = 7/6)", REF + "; " + CF, "abs 1e-8 (geometric); abs 1e-10 (Tmax); exact zero derivatives"),
@@ -69,7 +80,7 @@ R = [
  ("Reproducibility", "src (unit tests)", 2, "Repeated runs of the imputation and censoring simulations give identical reports; the censored fraction increases with the LLOQ", CON, "exact"),
  ("Reproducibility", "version_consistency", 1, "The VERSION file equals the package version", CON, "exact"),
 ]
-assert sum(r[2] for r in R) == 83, sum(r[2] for r in R)
+assert sum(r[2] for r in R) == 94, sum(r[2] for r in R)
 with open("OUTPUTS/validation/test-catalog.csv", "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["area", "file", "n", "checks", "oracle", "comparison"])

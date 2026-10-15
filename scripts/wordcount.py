@@ -5,6 +5,7 @@ import re, sys
 
 def clean(s, keep_captions=False):
     s = re.sub(r'<!--.*?-->', '', s, flags=re.S)
+    s = re.sub(r'`r [^`]*`', ' 1 ', s)          # an inline value counts as one word
     s = re.sub(r'^---\n.*?\n---\n', '', s, flags=re.S)
     s = re.sub(r'```.*?```', '', s, flags=re.S)
     caps = re.findall(r'\{\{< (?:fig|tbl)_caption "[^"]*" "([^"]*)" >\}\}', s)

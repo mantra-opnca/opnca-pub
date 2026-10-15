@@ -17,9 +17,8 @@
 # Data provenance, stated plainly per-table below: some tables transcribe
 # literal numbers already committed elsewhere in this repo (this project's
 # own precedent for "real, previously-reviewed data," not something
-# invented here); the power/Type-1-error table instead reads its source
-# JSON directly, since a real one already exists and reading it beats
-# re-transcribing it a third time.
+# invented here); the benchmark tables read the measured data in
+# OUTPUTS/validation/ directly.
 #
 # Two styling approaches are demonstrated deliberately, matching
 # quartifyr's own demo-report precedent (scripts/01_analysis.R there) and
@@ -167,95 +166,6 @@ save_rds_with_metadata(
     "Single thread, f64; development-machine measurement."
   ),
   meta_abbrevs = c("NCA", "APSO")
-)
-
-# -----------------------------------------------------------------------
-# Table: simulation-resident pipeline (population PK simulation -> exposure
-# -> TOST decision) as a tensor-resident pipeline vs a profile-wise loop.
-# Source: benchmark-measurements.csv (Criterion harness
-# `simulation_resident`, group simulation_scale_residency). The labels are
-# the numbers of simulated subject-period profiles per run.
-# -----------------------------------------------------------------------
-sim_n <- c(960, 4800, 19200)
-sim_loop <- sapply(sim_n, function(n) bm("simulation_resident", "simulation_scale_residency", "profile_unrolled", n)) / 1000
-sim_tensor <- sapply(sim_n, function(n) bm("simulation_resident", "simulation_scale_residency", "tensor_resident", n)) / 1000
-simulation_throughput <- data.frame(
-  `Simulated Profiles (N)` = format(sim_n, big.mark = ","),
-  `Profile-Wise Loop, ms` = sprintf("%.2f", sim_loop),
-  `Tensor-Resident Pipeline, ms` = sprintf("%.2f", sim_tensor),
-  Speedup = sprintf("%.1fx", sim_loop / sim_tensor),
-  check.names = FALSE
-)
-
-simulation_throughput_ft <- style_ft(flextable(simulation_throughput))
-
-save_rds_with_metadata(
-  object = simulation_throughput_ft,
-  file = file.path(tables_path, "simulation-throughput.rds"),
-  config_yaml = config_yaml,
-  meta_notes = paste(
-    "Simulated 2x2 crossover trials (24 subjects, two sampling designs)",
-    "carried from population PK simulation through exposure to the TOST",
-    "decision, as a tensor-resident pipeline and as a profile-wise loop.",
-    "Single thread, f64; development-machine measurement."
-  ),
-  meta_abbrevs = "TOST"
-)
-
-# -----------------------------------------------------------------------
-# Table: statistical power and Type 1 error
-# Source: OUTPUTS/validation/power_type1_validation.json, written by
-# `cargo run --release --example run_statistical_validation -p
-# opnca-validation` (500 trials per N; see OUTPUTS/validation/README.md).
-# Read directly rather than re-transcribed.
-# -----------------------------------------------------------------------
-power_json_path <- file.path("OUTPUTS", "validation", "power_type1_validation.json")
-stopifnot(file.exists(power_json_path))
-power_data <- fromJSON(power_json_path)
-
-power_type1 <- data.frame(
-  N = power_data$sample_sizes,
-  p1 = power_data$power_clean_tost, p2 = power_data$power_clean_joint,
-  p3 = power_data$power_clean_bootstrap, p4 = power_data$power_contaminated_naive,
-  p5 = power_data$power_contaminated_robust,
-  t1 = power_data$type1_125_clean_tost, t2 = power_data$type1_125_clean_joint,
-  t3 = power_data$type1_125_clean_bootstrap, t4 = power_data$type1_125_contam_naive,
-  t5 = power_data$type1_125_contam_robust
-)
-
-power_type1_ft <- flextable(power_type1) |>
-  set_header_labels(
-    N = "N", p1 = "TOST", p2 = "Joint", p3 = "Boot-t", p4 = "Naive", p5 = "Robust",
-    t1 = "TOST", t2 = "Joint", t3 = "Boot-t", t4 = "Naive", t5 = "Robust"
-  ) |>
-  add_header_row(
-    values = c("", "Power (true GMR 1.05)", "Type 1 error (true GMR 1.25)"),
-    colwidths = c(1, 5, 5), top = TRUE
-  ) |>
-  colformat_double(j = 2:11, digits = 3) |>
-  set_table_properties(layout = "autofit", width = 1) |>
-  align(align = "center", part = "all") |>
-  bold(bold = TRUE, part = "header") |>
-  bg(bg = "#D9D9D9", part = "header") |>
-  border(border = border_all, part = "all") |>
-  font(fontname = "Times New Roman", part = "all") |>
-  fontsize(size = 8, part = "all") |>
-  line_spacing(space = 1.0, part = "all") |>
-  padding(padding.bottom = 1, padding.top = 1, part = "all")
-
-save_rds_with_metadata(
-  object = power_type1_ft,
-  file = file.path(tables_path, "power-type1-error.rds"),
-  config_yaml = config_yaml,
-  meta_notes = paste(
-    "500 simulated 2x2 crossover trials per sample size (intra-subject CV",
-    "20%, inter-subject CV 30%). TOST: standard two one-sided tests;",
-    "Joint: joint TOST of AUC and Cmax; Boot-t: Studentized wild",
-    "bootstrap-t; Naive and Robust: standard and robust procedures with",
-    "5% of concentrations replaced by +200% transient spikes.",
-    "Power at true GMR 1.05; Type 1 error at true GMR 1.25."
-  ),
-  meta_abbrevs = c("TOST", "GMR")
 )
 
 # -----------------------------------------------------------------------

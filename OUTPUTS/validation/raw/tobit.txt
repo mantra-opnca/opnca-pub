@@ -1,3 +1,5 @@
+   Compiling opnca-likelihood v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-likelihood)
+    Finished `release` profile [optimized] target(s) in 0.54s
      Running tests/pknca_tobit_equivalence.rs (target/release/deps/pknca_tobit_equivalence-138febab7f7e8c82)
 
 running 1 test

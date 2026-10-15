@@ -80,12 +80,12 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01_generate_tables.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-09-05 17:11:27"
+    "latest_time": "2026-10-12 21:27:36"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/complexity-comparison.rds",
-    "creation_time": "2026-10-12 17:24:08",
+    "creation_time": "2026-10-13 10:59:30",
     "file_type": "rds",
     "meta_type": "NA",
     "hash": "a22d8d3fc769f98711973da11a2ae0f2708ab2431337833d18724f4cbe124650",

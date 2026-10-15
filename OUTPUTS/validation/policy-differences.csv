@@ -1,0 +1,4 @@
+"name","value","definition"
+"linear_aumclast_pknca",625.8609540496,"AUMClast stored in the PKNCA fixture (linear integration)"
+"linear_aumclast_trapezoid_moment",625.8609540496,"AUMClast recomputed as the trapezoid on t*C"
+"linear_aumclast_exact",649.573418398,"AUMClast recomputed as the exact integral of t*C(t) over linear segments"

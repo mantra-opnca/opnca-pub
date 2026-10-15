@@ -193,6 +193,25 @@ if ("--data-construct-only" %in% commandArgs(trailingOnly = TRUE)) {
 # -----------------------------------------------------------------------
 source("scripts/results_data.R")
 
+# Width of the Criterion intervals relative to the mean time, and the
+# departure between two complete runs, for the figure notes (computed from
+# the measured data, not typed in).
+ci_note <- function(harnesses) {
+  b <- bench[bench$harness %in% harnesses, ]
+  w <- (b$high_us - b$low_us) / b$mean_us
+  rep <- read.csv(file.path("OUTPUTS", "validation", "benchmark-measurements-replicate.csv"),
+                  stringsAsFactors = FALSE)
+  key <- function(x) paste(x$harness, x$group, x$condition, x$size)
+  d <- median(abs(rep$mean_us[match(key(bench), key(rep))] / bench$mean_us - 1), na.rm = TRUE)
+  sprintf(paste(
+    "Bars are the 95%% confidence intervals of the mean time from Criterion; they reflect",
+    "the noise of repeating one computation on one batch, not variation between",
+    "batches, runs, or machines, and are narrow (median width %.1f%% of the mean,",
+    "at most %.0f%%), so most are hidden by the points. Two complete runs differed",
+    "by a median of %.1f%% (Supplemental 2)."),
+    100 * median(w), 100 * max(w), 100 * d)
+}
+
 # Time of a series relative to a baseline measured at the same size. The
 # interval is the conservative ratio of the two Criterion confidence
 # intervals (lower bound over the baseline's upper bound, and vice versa).
@@ -234,8 +253,9 @@ row2 <- function(left, right) (left | right) + plot_layout(guides = "collect") &
 # profiles) for two comparisons: the implementations relative to the
 # profile-wise reference, and the layouts relative to the profile-major kernel.
 # -----------------------------------------------------------------------
-n_vals <- c(8, 32, 128, 512, 2048)
-t_vals <- c(12, 24, 48, 96)
+grid <- function(h, g) sort(unique(as.numeric(bench$size[bench$harness == h & bench$group == g])))   # sizes measured, from the data
+n_vals <- grid("auc", "exposure_metrics")
+t_vals <- grid("auc", "exposure_metrics_by_time")
 
 impl <- function(sizes, grp) rbind(
   rel_series("auc", grp, "tensor:fused", "reference", sizes, "Fused kernel"),
@@ -278,9 +298,11 @@ save_fig(
     "Top: eager tensor and fused exposure implementations relative to the",
     "profile-wise reference. Bottom: blocked [N/8,T,8] and time-major [T,N]",
     "layouts relative to the profile-major [N,T] kernel, dashed when the",
-    "conversion from profile-major is included. Log axes; bars are the",
-    "conservative ratio of the Criterion confidence intervals. Single thread,",
-    "f64; data in OUTPUTS/validation/benchmark-measurements.csv."
+    "conversion from profile-major is included. Log axes. Each bar is the",
+    "conservative ratio of the intervals of the two times, the lower bound over",
+    "the upper bound of the other and the reverse.",
+    ci_note(c("auc", "layout_simd")),
+    "Single thread, f64."
   )
 )
 
@@ -289,8 +311,8 @@ save_fig(
 # Sweeps: 64 profiles with 12 to 1,536 samples, and 24 samples with 8 to
 # 8,192 profiles; four conditions (harness terminal_sweep).
 # -----------------------------------------------------------------------
-tt_vals <- c(12, 24, 48, 96, 192, 384, 768, 1536)
-tn_vals <- c(8, 32, 128, 512, 2048, 8192)
+tt_vals <- grid("terminal_sweep", "terminal_by_time")
+tn_vals <- grid("terminal_sweep", "terminal_by_profiles_t24")
 cond_lab <- c("reference:refit" = "Reference, refit", "reference:rolling" = "Reference, rolling",
               "tensor:eager" = "Tensor, eager", "tensor:staged" = "Tensor, staged")
 cost_cols <- c("Reference, refit" = pal[["vermillion"]], "Reference, rolling" = pal[["vermillion"]],
@@ -339,102 +361,15 @@ save_fig(
     "conditions (dashed: refit every suffix and eager candidate frontier;",
     "solid: rolling statistics and staged selection). Bottom: the ratios",
     "S_math = refit/rolling, S_execution = rolling/staged and",
-    "S_combined = refit/staged. Log axes; bars are the Criterion confidence",
-    "intervals. Single thread, f64; harness terminal_sweep."
+    "S_combined = refit/staged. Log axes.",
+    ci_note("terminal_sweep"),
+    "Single thread, f64."
   )
 )
 
 # -----------------------------------------------------------------------
-# Figure: bioequivalence operating characteristics (patchwork of two panels)
-# Source: OUTPUTS/validation/power_type1_validation.json (500 trials per size)
-# -----------------------------------------------------------------------
-power_json_path <- file.path("OUTPUTS", "validation", "power_type1_validation.json")
-stopifnot(file.exists(power_json_path))
-pw <- fromJSON(power_json_path)
-n_be <- pw$sample_sizes
-clean <- "Clean data"
-cont <- "5% of concentrations contaminated"
-be_cols <- c("Standard TOST" = pal[["blue"]], "Joint TOST" = pal[["vermillion"]],
-             "Wild bootstrap-t" = pal[["green"]], "Outlier-screened TOST" = pal[["purple"]])
-mk <- function(values, cond, label) data.frame(N = n_be, value = values, cond = cond, series = label)
-power_df <- rbind(
-  mk(pw$power_clean_tost, clean, "Standard TOST"),
-  mk(pw$power_clean_joint, clean, "Joint TOST"),
-  mk(pw$power_clean_bootstrap, clean, "Wild bootstrap-t"),
-  mk(pw$power_contaminated_naive, cont, "Standard TOST"),
-  mk(pw$power_contaminated_robust, cont, "Outlier-screened TOST")
-)
-type1_df <- rbind(
-  mk(pw$type1_125_clean_tost, clean, "Standard TOST"),
-  mk(pw$type1_125_clean_joint, clean, "Joint TOST"),
-  mk(pw$type1_125_clean_bootstrap, clean, "Wild bootstrap-t"),
-  mk(pw$type1_125_contam_naive, cont, "Standard TOST"),
-  mk(pw$type1_125_contam_robust, cont, "Outlier-screened TOST")
-)
-power_df$cond <- factor(power_df$cond, levels = c(clean, cont))
-type1_df$cond <- factor(type1_df$cond, levels = c(clean, cont))
-power_df$series <- factor(power_df$series, levels = names(be_cols))
-type1_df$series <- factor(type1_df$series, levels = names(be_cols))
-
-# One panel per data condition, titled like the panels of the other figures
-# (no facet strips). Reference lines are dark so they stand out from the grid.
-be_panel <- function(d, cond, ylab, extra, ylim, breaks, tag, show_y = TRUE) {
-  d <- d[d$cond == cond, ]
-  # Series absent from this panel get empty rows so every panel draws the same
-  # legend keys and the shared legend collapses to one.
-  absent <- setdiff(names(be_cols), as.character(d$series))
-  if (length(absent)) {
-    d <- rbind(d, data.frame(N = NA_real_, value = NA_real_, cond = cond,
-                             series = factor(absent, levels = levels(d$series))))
-  }
-  ggplot(d, aes(N, value, colour = series, group = series)) +
-    extra +
-    geom_line(linewidth = 0.6, na.rm = TRUE) +
-    geom_point(size = 1.5, na.rm = TRUE) +
-    scale_colour_manual(values = be_cols, limits = names(be_cols)) +
-    scale_x_log10(breaks = c(8, 16, 32, 64)) +
-    scale_y_continuous(limits = ylim, breaks = breaks) +
-    labs(x = "Subjects (N)", y = if (show_y) ylab else NULL, title = cond, tag = tag) +
-    theme_ms() +
-    theme(plot.title = element_text(size = rel(1)))
-}
-mc_se <- sqrt(0.05 * 0.95 / 500)
-ref_power <- geom_hline(yintercept = 0.8, colour = pal[["ink"]], linewidth = 0.5)
-ref_type1 <- list(
-  annotate("rect", xmin = 8, xmax = 64, ymin = 0.05 - 1.96 * mc_se,
-           ymax = 0.05 + 1.96 * mc_se, fill = "grey60", alpha = 0.35),
-  geom_hline(yintercept = 0.05, colour = pal[["ink"]], linewidth = 0.5)
-)
-yl_p <- c(0, 1); yb_p <- seq(0, 1, 0.25)
-yl_e <- c(0, 0.16); yb_e <- seq(0, 0.15, 0.05)
-g_be <- wrap_plots(
-  be_panel(power_df, clean, "Power", ref_power, yl_p, yb_p, "a"),
-  be_panel(power_df, cont, "Power", ref_power, yl_p, yb_p, "b", FALSE),
-  be_panel(type1_df, clean, "Type 1 error", ref_type1, yl_e, yb_e, "c"),
-  be_panel(type1_df, cont, "Type 1 error", ref_type1, yl_e, yb_e, "d", FALSE),
-  ncol = 2
-) + plot_layout(guides = "collect") &
-  theme(legend.position = "bottom") &
-  guides(colour = guide_legend(nrow = 1))
-
-save_fig(
-  "power-type1-error.png", g_be, height = 5.6,
-  notes = paste(
-    "a, b: empirical power at a true GMR of 1.05 (line at 0.80); c, d: empirical",
-    "Type 1 error at a true GMR of 1.25 (line at the nominal 0.05, Monte Carlo band",
-    "of +/-1.96 SE for 500 trials shaded). Left: clean data; right: contaminated",
-    "data. 2x2 crossover, intra-subject CV 20%,",
-    "inter-subject CV 30%; 500 trials per size, except 100 for the wild bootstrap-t",
-    "(200 resamples). TOST: two one-sided tests on AUClast (joint: AUClast and Cmax);",
-    "outlier-screened: observations flagged by point-level screening excluded before the TOST;",
-    "contamination: each post-dose concentration multiplied by 2.5 with probability 5%."
-  ),
-  abbrevs = c("TOST", "GMR")
-)
-
-# -----------------------------------------------------------------------
 # Figure: agreement with PKNCA, one panel per quantity
-# opnca (y) against PKNCA (x) for every value compared: 300 simulated profiles
+# The comparator (y) against opnca (x) for every value compared: 300 simulated profiles
 # (scripts/pknca_simulated.R), the pinned fixtures (tensor engine), the
 # five-participant example under matched policies (scripts/pknca_crosscheck.R),
 # and the censored terminal fit.
@@ -448,17 +383,19 @@ th <- read.csv(file.path("OUTPUTS", "tables", "reference-datasets-data.csv"))
 qty <- c(cmax = "Cmax", tmax = "Tmax", clast = "Clast", tlast = "Tlast",
          auclast = "AUClast", aumclast = "AUMClast", aucinf = "AUCinf",
          aumcinf = "AUMCinf", lambda_z = "\u03bbz", half_life = "t1/2",
-         cl = "CL/F", vz = "Vz/F")
+         cl = "CL or CL/F", vz = "Vz or Vz/F")
 canon <- function(x) {
   x <- gsub("\\.", "_", x)
   x <- sub("^clast_obs$", "clast", x)
   x <- sub("^(aucinf|aumcinf)_obs$", "\\1", x)
   x <- sub("^aumcinf_pred$", "aumcinf", x)
   x <- sub("^cl_obs$", "cl", x)
+  x <- sub("^cl_f$", "cl", x)
+  x <- sub("^vz_f$", "vz", x)
   sub("^vz_obs$", "vz", x)
 }
 src_levels <- c("Simulated profiles", "Fixtures", "Five participants", "Censored terminal fit",
-                "Theoph, PKNCA", "Theoph, NonCompart")
+                "Theoph, PKNCA", "Theoph, NonCompart", "Indometh, PKNCA", "Indometh, NonCompart")
 mk_cmp <- function(metric, pknca, opnca, src)
   data.frame(q = canon(metric), pknca = pknca, opnca = opnca, src = src)
 tb$comparator[tb$metric == "slope"] <- -tb$comparator[tb$metric == "slope"]
@@ -469,8 +406,10 @@ cmp <- rbind(
   mk_cmp(fx$metric, fx$comparator, fx$tensor, src_levels[2]),
   mk_cmp(m5$metric, m5$pknca, m5$opnca, src_levels[3]),
   mk_cmp(tb$metric, tb$comparator, tb$opnca, src_levels[4]),
-  mk_cmp(th$metric, th$pknca, th$opnca, src_levels[5]),
-  mk_cmp(th$metric, th$noncompart, th$opnca, src_levels[6])
+  mk_cmp(th$metric[th$dataset == "Theoph"], th$pknca[th$dataset == "Theoph"], th$opnca[th$dataset == "Theoph"], src_levels[5]),
+  mk_cmp(th$metric[th$dataset == "Theoph"], th$noncompart[th$dataset == "Theoph"], th$opnca[th$dataset == "Theoph"], src_levels[6]),
+  mk_cmp(th$metric[th$dataset == "Indometh"], th$pknca[th$dataset == "Indometh"], th$opnca[th$dataset == "Indometh"], src_levels[7]),
+  mk_cmp(th$metric[th$dataset == "Indometh"], th$noncompart[th$dataset == "Indometh"], th$opnca[th$dataset == "Indometh"], src_levels[8])
 )
 cmp <- cmp[cmp$q %in% names(qty) & !is.na(cmp$pknca) & !is.na(cmp$opnca), ]
 cmp$src <- factor(cmp$src, levels = src_levels)
@@ -481,9 +420,9 @@ max_rel <- tapply(c(cmp$rel, fx_ref$rel[fx_ref$q %in% names(qty)]),
                   c(cmp$q, fx_ref$q[fx_ref$q %in% names(qty)]), max)
 
 cmp_cols <- setNames(c(pal[["blue"]], pal[["vermillion"]], pal[["purple"]], pal[["green"]],
-                       pal[["ink"]], pal[["mid"]]), src_levels)
-cmp_shapes <- setNames(c(16, 17, 15, 18, 1, 4), src_levels)
-cmp_sizes <- setNames(c(1.2, 2, 2, 2.6, 2.4, 2.4), src_levels)
+                       pal[["ink"]], pal[["mid"]], pal[["ink"]], pal[["mid"]]), src_levels)
+cmp_shapes <- setNames(c(16, 17, 15, 18, 1, 4, 2, 3), src_levels)
+cmp_sizes <- setNames(c(1.2, 2, 2, 2.6, 2.4, 2.4, 2.4, 2.4), src_levels)
 
 tick_lab <- function(x) vapply(x, function(v) format(v, scientific = v < 0.001, trim = TRUE), "")
 cmp_panel <- function(q) {
@@ -526,12 +465,13 @@ save_fig(
   notes = paste(
     "The comparator, PKNCA or NonCompart (vertical axis), against opnca (horizontal axis) for every value",
     "compared, on log axes with the line of identity. One panel per quantity:",
-    "300 simulated profiles, the pinned fixtures (tensor engine), the five",
+    sprintf("%d simulated profiles, the pinned fixtures (tensor engine), the five", length(unique(sim$profile))),
     "participants of the example under matched policies, the censored",
-    "terminal fit (lambda_z and t1/2), and the 12 profiles of the Theoph data",
-    "set against PKNCA and against NonCompart. The largest relative difference includes the",
+    "terminal fit (lambda_z and t1/2), and the Theoph (oral) and Indometh",
+    "(intravenous bolus, with the concentration at the dose time back-extrapolated)",
+    "data sets against PKNCA and against NonCompart. The largest relative difference includes the",
     "reference engine for the fixtures. CL/F and Vz/F (volume of distribution",
-    "in the terminal phase) are for the extravascular profiles."
+    "in the terminal phase) are for the extravascular profiles, CL and Vz for the intravenous ones."
   ),
   abbrevs = c("AUC", "AUMC", "CL", "BLQ", "PKNCA")
 )

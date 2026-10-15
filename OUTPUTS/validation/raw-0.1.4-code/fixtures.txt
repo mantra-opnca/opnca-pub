@@ -1,0 +1,16 @@
+ok    arbitrary_batch(n_profiles=1, n_time=6)
+ok    arbitrary_batch_with_route(n_profiles=1, n_time=6, route=Extravascular)
+ok    arbitrary_batch_with_route(n_profiles=1, n_time=6, route=IntravenousBolus)
+ok    arbitrary_batch_with_route(n_profiles=1, n_time=6, route=IntravenousInfusion)
+ok    arbitrary_batch(n_profiles=4, n_time=12)
+ok    arbitrary_batch_with_route(n_profiles=4, n_time=12, route=Extravascular)
+ok    arbitrary_batch_with_route(n_profiles=4, n_time=12, route=IntravenousBolus)
+ok    arbitrary_batch_with_route(n_profiles=4, n_time=12, route=IntravenousInfusion)
+ok    arbitrary_batch(n_profiles=16, n_time=24)
+ok    arbitrary_batch_with_route(n_profiles=16, n_time=24, route=Extravascular)
+ok    arbitrary_batch_with_route(n_profiles=16, n_time=24, route=IntravenousBolus)
+ok    arbitrary_batch_with_route(n_profiles=16, n_time=24, route=IntravenousInfusion)
+ok    PKNCA comparator for AUMC / MRT / Vss under linear-up/log-down integration: rising extravascular absorption segments take PKNCA's trapezoid-on-(t, t*C) linear AUMC rule (opnca default); declining and IV-bolus segments take the exact log-linear moment both tools share; cl / vz / vss pinned on the IV profile.
+ok    PKNCA comparator for AUMC / MRT under strictly linear integration: PKNCA forms linear-segment AUMC as the trapezoid on the sampled (t, t*C) points, which opnca's default aumc_linear_rule = trapezoid-on-moment reproduces; the opt-in exact-piecewise-linear rule is expected to fail this fixture.
+ok    PKNCA 0.12.1 comparator: predose BLQ zero, terminal BLQ excluded, one internal missing sample bridged, linear-up/log-down AUC.
+15/15 case(s) agree

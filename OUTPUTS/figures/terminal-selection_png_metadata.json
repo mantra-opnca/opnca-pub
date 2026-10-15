@@ -62,20 +62,20 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/02_generate_figures.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-09-08 12:34:19"
+    "latest_time": "2026-10-12 21:27:36"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/figures/terminal-selection.png",
-    "creation_time": "2026-10-12 15:07:51",
+    "creation_time": "2026-10-13 10:59:32",
     "file_type": "png",
     "meta_type": "NA",
-    "hash": "8ad75012511a47e445d2a729941593095003a4d91412e0255724e557c33ea72d",
+    "hash": "8cdd8e0cdd5da7b32294143371df135edeb94feb3a62e6bf13de70430f60084a",
     "table1": false,
     "footnotes": {
       "equations": [],
       "notes": [
-        "Top: time per profile-sample for terminal suffix selection under four conditions (dashed: refit every suffix and eager candidate frontier; solid: rolling statistics and staged selection). Bottom: the ratios S_math = refit/rolling, S_execution = rolling/staged and S_combined = refit/staged. Log axes; bars are the Criterion confidence intervals. Single thread, f64; harness terminal_sweep."
+        "Top: time per profile-sample for terminal suffix selection under four conditions (dashed: refit every suffix and eager candidate frontier; solid: rolling statistics and staged selection). Bottom: the ratios S_math = refit/rolling, S_execution = rolling/staged and S_combined = refit/staged. Log axes. Bars are the 95% confidence intervals of the mean time from Criterion; they reflect the noise of repeating one computation on one batch, not variation between batches, runs, or machines, and are narrow (median width 0.5% of the mean, at most 15%), so most are hidden by the points. Two complete runs differed by a median of 1.7% (Supplemental 2). Single thread, f64."
       ],
       "abbreviations": []
     }

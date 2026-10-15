@@ -4,7 +4,7 @@
     "software": {
       "version": "R version 4.6.1 (2026-06-24)",
       "packages_used": {
-        "opnca.version": "0.2.3",
+        "opnca.version": "0.2.4",
         "jsonlite.version": "2.0.0",
         "officer.version": "0.7.6",
         "flextable.version": "0.10.0",
@@ -81,12 +81,12 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01_generate_tables.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-09-05 17:11:27"
+    "latest_time": "2026-10-12 21:27:36"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/cx-profiles-simple-data.csv",
-    "creation_time": "2026-10-12 17:24:08",
+    "creation_time": "2026-10-13 10:59:30",
     "file_type": "csv",
     "meta_type": "NA",
     "hash": "4decc415e510e64f225cb6a376fedea8a1894754ea67957066dea1e1687b58df",

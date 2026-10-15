@@ -7,13 +7,13 @@ publish = false
 [workspace]
 
 [dev-dependencies]
-opnca-types = { path = "/Users/jprybylski/opnca/crates/opnca-types" }
-opnca-backend-api = { path = "/Users/jprybylski/opnca/crates/opnca-backend-api" }
-opnca-backend-ndarray = { path = "/Users/jprybylski/opnca/crates/opnca-backend-ndarray" }
-opnca-tensor-engine = { path = "/Users/jprybylski/opnca/crates/opnca-tensor-engine" }
-opnca-reference-engine = { path = "/Users/jprybylski/opnca/crates/opnca-reference-engine" }
-opnca-io = { path = "/Users/jprybylski/opnca/crates/opnca-io" }
-opnca-policy = { path = "/Users/jprybylski/opnca/crates/opnca-policy" }
+opnca-types = { path = "/Users/jprybylski/opnca-bench/crates/opnca-types" }
+opnca-backend-api = { path = "/Users/jprybylski/opnca-bench/crates/opnca-backend-api" }
+opnca-backend-ndarray = { path = "/Users/jprybylski/opnca-bench/crates/opnca-backend-ndarray" }
+opnca-tensor-engine = { path = "/Users/jprybylski/opnca-bench/crates/opnca-tensor-engine" }
+opnca-reference-engine = { path = "/Users/jprybylski/opnca-bench/crates/opnca-reference-engine" }
+opnca-io = { path = "/Users/jprybylski/opnca-bench/crates/opnca-io" }
+opnca-policy = { path = "/Users/jprybylski/opnca-bench/crates/opnca-policy" }
 ndarray = { version = "0.17", features = ["serde"] }
 criterion = "0.5"
 

@@ -1,22 +1,34 @@
-   Compiling opnca-validation v0.1.4 (/Users/jprybylski/opnca/crates/opnca-validation)
-    Finished `release` profile [optimized] target(s) in 4.26s
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.151
+   Compiling ndarray v0.17.2
+   Compiling opnca-types v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-types)
+   Compiling opnca-policy v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-policy)
+   Compiling opnca-likelihood v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-likelihood)
+   Compiling opnca-backend-api v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-backend-api)
+   Compiling opnca-reference-engine v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-reference-engine)
+   Compiling opnca-tensor-engine v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-tensor-engine)
+   Compiling opnca-backend-ndarray v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-backend-ndarray)
+   Compiling opnca-metric-graph v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-metric-graph)
+   Compiling opnca-validation v0.1.4 (/Users/jprybylski/opnca-bench/crates/opnca-validation)
+    Finished `release` profile [optimized] target(s) in 10.03s
      Running unittests src/lib.rs (target/release/deps/opnca_validation-3f55e6be80166988)
 
 running 2 tests
 test imputation::tests::assessment_is_exactly_reproducible ... ok
 test censoring::tests::assay_censoring_assessment_is_reproducible_and_increasing ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
 
      Running tests/analysis_tensor_snapshot.rs (target/release/deps/analysis_tensor_snapshot-7927f928c77940bc)
 
 running 7 tests
 test input_snapshot_is_the_parsed_batch_with_explicit_axes_and_coordinates ... ok
-test unknown_or_absent_fields_are_errors_not_silent_omissions ... ok
-test preparing_never_overwrites_the_input_state ... ok
-test barrier_mask_follows_the_bridge_policy_and_structural_cells_stay_unusable ... ok
 test field_selection_copies_only_the_requested_tensors ... ok
+test barrier_mask_follows_the_bridge_policy_and_structural_cells_stay_unusable ... ok
 test prepared_provenance_matches_between_engines_and_mixed_rules_agree ... ok
+test preparing_never_overwrites_the_input_state ... ok
+test unknown_or_absent_fields_are_errors_not_silent_omissions ... ok
 test each_deterministic_substitution_is_visible_and_matches_the_reference_engine ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -30,13 +42,14 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
      Running tests/analytical_exposure.rs (target/release/deps/analytical_exposure-1986cce3f6cfb82d)
 
-running 4 tests
+running 5 tests
 test constant_concentration_matches_exact_auc_and_aumc_on_both_engines ... ok
-test linear_ramp_matches_moment_trapezoid_under_default_rule ... ok
-test linear_ramp_matches_exact_auc_and_aumc_on_an_irregular_grid ... ok
 test monoexponential_decline_matches_exact_log_auc_and_aumc_on_both_engines ... ok
+test linear_ramp_matches_exact_auc_and_aumc_on_an_irregular_grid ... ok
+test linear_ramp_matches_moment_trapezoid_under_default_rule ... ok
+test pure_log_down_integrates_rising_segments_and_differs_from_linear_and_hybrid ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/analytical_terminal.rs (target/release/deps/analytical_terminal-51557aaa3d0302fd)
 
@@ -49,10 +62,10 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/associative_operators.rs (target/release/deps/associative_operators-dbd3f66b2c2158a4)
 
 running 8 tests
-test early_barrier_does_not_suppress_unrelated_later_gap ... ok
 test soft_missing_gap_blocks_bridge_when_bridge_missing_false ... ok
 test soft_missing_gap_bridges_when_bridge_missing_true ... ok
 test hard_barrier_blocks_bridge_under_bridge_missing_true ... ok
+test early_barrier_does_not_suppress_unrelated_later_gap ... ok
 test segment_tree_point_updates_match_recompute ... ok
 test segmented_scan_matches_independent_occasion_slicing ... ok
 test random_binary_tree_matches_whole_batch_tensor_engine ... ok
@@ -68,25 +81,26 @@ test analytical_constant_concentration_backend_differential ... ok
 test terminal_selection_backends_agree_on_random_batches ... ok
 test backends_and_layouts_agree_on_random_batches ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests/be_exposure_policy.rs (target/release/deps/be_exposure_policy-761f29d3a9ae5407)
 
-running 12 tests
+running 13 tests
 test decision_sensitivity_rejects_non_2x2_designs ... ok
-test be_result_depends_on_the_integration_rule ... ok
 test cmax_is_unaffected_by_the_integration_rule ... ok
-test crossover_delta_screen_agrees_between_engines_and_follows_the_rule ... ok
-test joint_be_uses_the_same_exposure_policy ... ok
-test be_log_contrast_equals_contrast_of_calculate_auclast_for_each_method ... ok
 test linear_and_log_down_exposure_differ_on_this_data ... ok
+test joint_be_uses_the_same_exposure_policy ... ok
+test crossover_delta_screen_agrees_between_engines_and_follows_the_rule ... ok
 test outlier_derivative_matches_finite_difference_of_calculate_auclast ... ok
+test pure_log_down_exposure_differs_from_linear_up_log_down_on_this_data ... ok
+test unsupported_metrics_are_rejected_not_silently_computed_as_auclast ... ok
+test be_result_depends_on_the_integration_rule ... ok
+test be_log_contrast_equals_contrast_of_calculate_auclast_for_each_method ... ok
 test decision_sensitivity_matches_finite_differences_for_every_method ... ok
 test blq_and_missingness_policies_flow_through_be_like_calculate ... ok
-test unsupported_metrics_are_rejected_not_silently_computed_as_auclast ... ok
 test outlier_sensitivity_and_loto_agree_between_engines_for_every_method_and_policy ... ok
 
-test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests/bioequivalence_custom_differential.rs (target/release/deps/bioequivalence_custom_differential-94b505dbb9ba1234)
 
@@ -96,13 +110,13 @@ test general_engine_recovers_a_known_gmr_on_a_2x2_design ... ok
 test williams_four_by_four_fix_uses_real_period_structure_not_a_parallel_collapse ... ok
 test general_engine_tensor_and_reference_agree_across_shapes ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
      Running tests/bioequivalence_differential.rs (target/release/deps/bioequivalence_differential-991247c729ad8050)
 
 running 6 tests
-test joint_bivariate_bioequivalence_evaluates_simultaneous_acceptance ... ok
 test decision_sensitivity_matches_numerical_finite_difference ... ok
+test joint_bivariate_bioequivalence_evaluates_simultaneous_acceptance ... ok
 test joint_bivariate_bioequivalence_rejects_perfectly_collinear_metrics ... ok
 test two_by_two_crossover_bioequivalence_matches_reference_engine ... ok
 test joint_bivariate_bioequivalence_p_value_responds_to_a_real_treatment_difference ... ok
@@ -113,8 +127,8 @@ test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/conventional_and_sparse.rs (target/release/deps/conventional_and_sparse-6a8f6ae26569686f)
 
 running 4 tests
-test bridge_and_no_bridge_preserve_raw_axis_and_change_only_gap_edges ... ok
 test sparse_composite_auc_and_both_variance_designs_match_closed_form ... ok
+test bridge_and_no_bridge_preserve_raw_axis_and_change_only_gap_edges ... ok
 test deterministic_blq_policies_match_independently_implemented_engines ... ok
 test excluded_interior_cell_bridges_like_missing_and_deleted_row ... ok
 
@@ -123,25 +137,26 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/dose_vs_reference.rs (target/release/deps/dose_vs_reference-4efd6ade4c844052)
 
 running 5 tests
-test tensor_and_reference_agree_on_steady_state_metrics ... ok
 test tensor_and_reference_agree_on_urine_metrics ... ok
+test tensor_and_reference_agree_on_steady_state_metrics ... ok
 test tensor_and_reference_agree_on_dose_metrics_iv_bolus ... ok
 test tensor_and_reference_agree_on_dose_metrics_extravascular ... ok
 test tensor_and_reference_agree_on_dose_metrics_iv_infusion ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests/exposure_properties.rs (target/release/deps/exposure_properties-b6c71b93ed42c033)
 
-running 6 tests
-test partial_auc_at_the_final_time_matches_direct_auc_last ... ok
-test linear_auc_is_invariant_to_a_shared_time_translation ... ok
-test auc_changes_by_the_exact_timing_deviation_identity ... ok
+running 7 tests
+test pure_log_down_integration_never_produces_nan_even_with_nonpositive_segments ... ok
 test hybrid_integration_never_produces_nan_even_with_nonpositive_or_rising_segments ... ok
-test aumc_translates_by_shift_times_auc ... ok
 test linear_auc_is_homogeneous_in_concentration ... ok
+test auc_changes_by_the_exact_timing_deviation_identity ... ok
+test partial_auc_at_the_final_time_matches_direct_auc_last ... ok
+test aumc_translates_by_shift_times_auc ... ok
+test linear_auc_is_invariant_to_a_shared_time_translation ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests/exposure_vs_reference.rs (target/release/deps/exposure_vs_reference-d56300d9cc53e3c2)
 
@@ -151,6 +166,20 @@ test partial_auc_reuse_naive_and_reference_all_agree ... ok
 test tensor_and_reference_agree_on_exposure_metrics ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/leading_area_iv_bolus.rs (target/release/deps/leading_area_iv_bolus-1c578bcaac622a76)
+
+running 8 tests
+test leading_area_never_changes_observed_extrema ... ok
+test explicit_dose_time_sample_is_untouched ... ok
+test back_extrapolation_recovers_closed_form_auc_on_both_engines ... ok
+test only_iv_bolus_is_affected ... ok
+test not_estimable_profiles_fall_back_to_missing_on_both_engines ... ok
+test policy_none_keeps_observed_only_area_and_reports_missing ... ok
+test auc_sensitivity_includes_the_back_extrapolated_leading_segment ... ok
+test tensor_paths_and_reference_agree_with_leading_area ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests/likelihood_vs_reference.rs (target/release/deps/likelihood_vs_reference-e04d6f3cc3c56253)
 
@@ -174,10 +203,10 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 7 tests
 test metric_outliers_screen_differential ... ok
 test zscore_and_grubbs_detect_known_spike ... ok
-test crossover_delta_outliers_screen_differential ... ok
 test metric_sensitivity_and_loto_differential ... ok
-test log_scale_excludes_true_zero_and_blq_without_corrupting_statistics ... ok
 test trajectory_mahalanobis_flags_anomalous_profile ... ok
+test crossover_delta_outliers_screen_differential ... ok
+test log_scale_excludes_true_zero_and_blq_without_corrupting_statistics ... ok
 test cohort_mean_sensitivity_differential_geometric_and_arithmetic ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -33,7 +33,7 @@ style_ft <- function(ft, widths) {
 
 # Scope
 
-The main text derives the exposure integration, the bridging of segments, and the selection of the terminal phase. This supplement completes the account for the remaining metrics of a noncompartmental analysis (NCA). Every metric is computed from a few shared quantities, namely the usable mask, the segment values, the extrema, and the terminal statistics, so each is a reduction, a gather, a scan, or an elementwise transformation of them over a batch of profiles, and none requires a loop over profiles. The notation is that of the main text: $C$ and $A$ are the concentration and actual-time tensors of dimension $N \times T$, $U$ and $V$ the usable and segment masks, $\odot$ the elementwise product, $\mathbf{1}$ a column of ones, and the superscripts $-$ and $+$ the left and right views of a matrix. All metrics are listed with their expressions in Table S1.1, together with whether each is computed by `opnca` and whether it was compared with an external program (PKNCA or NonCompart), and the sections below explain those that need more than a line. The expressions are a specification of the framework: most are implemented, and the exceptions, the concentration at time zero and the lag time, are marked as such. The five participants of the main text are used for illustration, and their results are in Table S1.2.
+The main text derives the exposure integration, the bridging of segments, and the selection of the terminal phase. This supplement completes the account for the remaining metrics of a noncompartmental analysis (NCA). Every metric is computed from a few shared quantities, namely the usable mask, the segment values, the extrema, and the terminal statistics, so each is a reduction, a gather, a scan, or an elementwise transformation of them over a batch of profiles, and none requires a loop over profiles. The notation is that of the main text: $C$ and $A$ are the concentration and actual-time tensors of dimension $N \times T$, $U$ and $V$ the usable and segment masks, $\odot$ the elementwise product, $\mathbf{1}$ a column of ones, and the superscripts $-$ and $+$ the left and right views of a matrix. All metrics are listed with their expressions in Table S1.1, together with whether each is computed by opnca and whether it was compared with an external program (PKNCA or NonCompart), and the sections below explain those that need more than a line. The expressions are a specification of the framework: most are implemented, and the exceptions, the lag time and the concentration at time zero outside the dose-time segment of an intravenous bolus, are marked as such. The five participants of the main text are used for illustration, and their results are in Table S1.2.
 
 Metrics that depend on analyst judgment (manually selected terminal windows, robust or iteratively weighted regression, adjudication of outliers) are not fixed expressions of the data and are not covered. Likewise, estimates from censored-likelihood fits or multiple imputation are a different estimand from the observed-only NCA metrics below and would be reported separately from them.
 
@@ -53,7 +53,7 @@ t1 <- data.frame(
     "max over j of C[i,j] where U[i,j] = 1; gather(A, position of the maximum)",
     "as above with the minimum",
     "gather(C, jlast) and gather(A, jlast), with jlast the largest j where U[i,j] = 1",
-    "gather at the dose time (or back-extrapolation); time of the first usable positive concentration",
+    "gather at the dose time, or log-linear back-extrapolation from the first two samples (IV bolus); time of the first usable positive concentration",
     "[dA * Cbar * V] 1, with the logarithmic segment where L = 1",
     "[dA * (A- C- + A+ C+)/2 * V] 1, with the logarithmic moment segment where L = 1",
     "gather(P, jb) - gather(P, ja) + Gb - Ga, with P the forward scan of the segment values; tau as b with a = 0",
@@ -80,7 +80,7 @@ t1 <- data.frame(
                  "route mask, elementwise", "route mask, elementwise", "elementwise", "route mask, elementwise",
                  "elementwise", "comparison, masked reduction", "elementwise", "gather, elementwise",
                  "elementwise, reduction", "elementwise"),
-  `In opnca` = c("M", "M", "M", "S", "M", "M", "M (AUCtau); L (AUC[a,b])", "M", "M", "M", "M", "M", "M", "M", "M", "M",
+  `In opnca` = c("M", "M", "M", "L (C0, IV bolus only); S (Tlag)", "M", "M", "M (AUCtau); L (AUC[a,b])", "M", "M", "M", "M", "M", "M", "M", "M", "M",
                  "M", "M", "M", "M", "M", "M", "M"),
   Compared = c("Y", "N", "Y", "N", "Y", "Y", "N", "Y", "Y", "Y", "N", "Y", "N", "Y", "Y", "Y",
                "Y (Vss, intravenous bolus)", "N", "N", "N", "N", "N", "N"),
@@ -111,7 +111,7 @@ C_{\mathrm{last}} = \mathrm{gather}\left(C, j_{\mathrm{last}}\right), \qquad
 T_{\mathrm{last}} = \mathrm{gather}\left(A, j_{\mathrm{last}}\right)
 $$
 
-where, as for every time in this supplement, the actual time is gathered and the nominal time is never used. The concentration at time zero, $C_0$, is the usable concentration at the dose or, after an intravenous bolus, an explicit back-extrapolation of the first samples to the dose time, and the lag time, $T_{\mathrm{lag}}$, is the time of the first usable and positive concentration. Both are gathers at an index found by a forward scan of the usable mask, and both depend on assay-state rules that must be stated by the analyst. They are defined in the framework but have not been implemented in `opnca`. Consequently the area before the first sample is not included, which matters for an intravenous bolus profile that has no sample at the dose time: its area is understated, and the clearance and volumes that are inversely related to it are overstated, unless a concentration at the dose time is supplied (Supplemental 3 gives the size of the difference for one data set).
+where, as for every time in this supplement, the actual time is gathered and the nominal time is never used. The concentration at time zero, $C_0$, is the usable concentration at the dose or, after an intravenous bolus, an explicit back-extrapolation of the first samples to the dose time, and the lag time, $T_{\mathrm{lag}}$, is the time of the first usable and positive concentration. Both are gathers at an index found by a forward scan of the usable mask, and both depend on assay-state rules that must be stated by the analyst. In opnca, $C_0$ is used only for the dose-time segment of an intravenous bolus profile (next section), and neither $C_0$ nor $T_{\mathrm{lag}}$ is reported as a metric.
 
 # Bridging across missing and excluded samples
 
@@ -141,6 +141,18 @@ cat(paste(c("$$", paste0("U_{3,\\cdot} = ", latex_matrix(matrix(usable, nrow = 1
 ```
 
 Positions are counted from 1, and 0 is the sentinel. The same predecessor index serves the partial and cumulative exposures below, so bridging is stated once in the batch and not once per metric. A reverse predecessor scan, with the minimum in place of the maximum, gives the next usable sample in the same way.
+
+# Intravenous bolus without a sample at the dose time
+
+For an intravenous bolus profile whose first usable sample is at $A_1 > 0$, integration that starts at that sample omits the area from the dose time, so that $\mathrm{AUC}$, $\mathrm{AUMC}$, and the clearance and volumes derived from them are biased: the area is low, and clearance and volumes, which are inversely related to it, are high. The default policy back-extrapolates $C_0$ log-linearly from the first two usable samples, $(A_1, C_1)$ and $(A_2, C_2)$, when $A_2 > A_1 > 0$ and $C_1 > C_2 > 0$,
+
+$$
+k = \frac{\ln\left(C_1/C_2\right)}{A_2 - A_1}, \qquad C_0 = C_1\,e^{k A_1}
+$$
+
+and adds one segment from $(0, C_0)$ to $(A_1, C_1)$ to the accumulators of area and first moment, integrated by the rule that applies to the profile (the logarithmic rule for this declining segment under linear-up/log-down, the trapezoid under the linear rule, with a zero moment at time zero). The segment is one scalar per profile added after the reductions, so it is applied in the same way after the fused, eager, and associative computations. $C_0$ is never used for $C_{\max}$, $T_{\max}$, $C_{\mathrm{last}}$, or the terminal regression, which remain observed-only. A profile with a usable sample at or before the dose time, and every extravascular or infusion profile, is unchanged.
+
+Every metric derived from the area carries a flag when the segment was added, and a different flag when it could not be added, either because the policy was switched off or because the first two samples do not satisfy the conditions above (a rising or flat first pair, a zero second sample, or a single sample), so that a biased value is not silent. The extrapolation is a model-based extrapolation of observed data in the sense of the extrapolation to infinity, the estimand stays observed-only, and the flag distinguishes it. The partial-interval metrics that integrate from the dose time ($\mathrm{AUC}_\tau$, $C_{\mathrm{avg},ss}$, $R_{\mathrm{acc}}$) are not extended and carry the second flag for such profiles. NonCompart, which extrapolates $C_0$ for a bolus, was used as the external calculation (Supplemental 3).
 
 # Exposure beyond the area under the curve
 

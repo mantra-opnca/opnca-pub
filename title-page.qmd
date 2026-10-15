@@ -1,5 +1,5 @@
 ---
-title: "Tensor-Native Operator Noncompartmental Analysis: Whole-Batch Computation of Exposure Metrics and Linear-Time Terminal Phase Selection"
+title: "Tensor-Native Operator Noncompartmental Analysis: Introduction and Implementation"
 document-status: "Manuscript Draft"
 address:
   - "[TODO: corresponding author mailing address, line 1]"

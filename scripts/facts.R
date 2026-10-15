@@ -1,0 +1,401 @@
+# Every measured or derived number quoted in the prose of the manuscript and the
+# supplements, computed from the data in OUTPUTS/ and nowhere typed by hand.
+#
+# Usage (in a hidden chunk at the top of a .qmd, run from publication/):
+#     fct <- local({ e <- new.env(); sys.source("scripts/facts.R", envir = e); e$fct })
+# and in the prose  `r fct$sc_long`.
+#
+# Rules:
+#   * every fact is defined once, here, with the source it was read from;
+#   * values are looked up by key (harness / group / condition / size, or ratio name,
+#     or quantity name), never by position, and a lookup that does not return exactly
+#     one value stops the build;
+#   * a statement in the text that depends on the data (for example "below 1 from 384
+#     samples") is checked by claim(), which stops the build if the data do not support it;
+#   * the facts, as printed, are written to OUTPUTS/facts.csv (the audit trail).
+#
+# Data are produced by scripts/collect_benchmarks.py, benchmark_facts.py,
+# collect_validation.py, policy_differences.R, pknca_simulated.R, pknca_crosscheck.R,
+# reference_datasets.R and make_test_catalog.py (see OUTPUTS/validation/README.md).
+
+source("scripts/results_data.R", local = TRUE)      # bench, bm(), bmx()
+
+local({
+  # run from publication/ (the supplements set knitr's root.dir to it)
+  stopifnot(file.exists(file.path("OUTPUTS", "validation", "benchmark-ratios.csv")))
+})
+
+V <- file.path("OUTPUTS", "validation")
+T_ <- file.path("OUTPUTS", "tables")
+rd <- function(dir, f) read.csv(file.path(dir, f), stringsAsFactors = FALSE)
+
+# ---------------------------------------------------------------- formatting
+f_dec <- function(x, d) sprintf(paste0("%.", d, "f"), x)
+f_sig <- function(x, n) {                    # 3.7, 77, 14.5, 0.17 (n significant figures)
+  s <- formatC(signif(x, n), digits = n, format = "fg", flag = "#")
+  s <- sub("\\.$", "", s)
+  s
+}
+f_int <- function(x) format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
+f_pct <- function(x, d = 1) paste0(f_dec(100 * x, d), "%")
+f_sci <- function(x, d = 1) {                # $1.2 \times 10^{-11}$
+  if (x == 0) return("0")
+  e <- floor(log10(abs(x))); m <- x / 10^e
+  m <- round(m, d); if (m >= 10) { m <- m / 10; e <- e + 1 }
+  sprintf("$%s \\times 10^{%d}$", f_dec(m, d), e)
+}
+f_range <- function(x, d, f = f_dec) paste(f(min(x), d), "to", f(max(x), d))
+f_word <- function(n) c("zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve")[[n + 1L]]
+f_bytes <- function(x) {                     # 12.5 MB, 324 kB
+  if (x >= 1e6) sprintf("%.1f MB", x / 1e6) else sprintf("%.0f kB", x / 1e3)
+}
+
+# ---------------------------------------------------------------- registry
+fct <- list(); fx_num <- list(); fx_src <- list()
+fact <- function(name, text, num = NA_real_, src = "") {
+  stopifnot(is.character(name), length(name) == 1L, !(name %in% names(fct)),
+            length(text) == 1L, !is.na(text), nzchar(text), !grepl("NA|NaN|Inf", text))
+  fct[[name]] <<- text; fx_num[[name]] <<- num; fx_src[[name]] <<- src
+  invisible(text)
+}
+claim <- function(cond, what) {
+  if (!isTRUE(cond)) stop("Statement in the text is not supported by the data: ", what, call. = FALSE)
+  invisible(TRUE)
+}
+one <- function(x, what) { stopifnot(length(x) == 1L, !is.na(x)); x }
+
+# ---------------------------------------------------------------- data
+ratios <- rd(V, "benchmark-ratios.csv")
+rat <- function(name, run = "primary") one(ratios[[run]][ratios$ratio == name], name)
+# all ratios whose name starts with prefix (e.g. "exposure fused/reference, N=")
+rset <- function(prefix, run = "primary") {
+  i <- startsWith(ratios$ratio, prefix); stopifnot(any(i)); ratios[[run]][i]
+}
+rsize <- function(prefix) {                  # the sizes of that sweep, from the names
+  i <- startsWith(ratios$ratio, prefix); stopifnot(any(i))
+  as.numeric(sub(prefix, "", ratios$ratio[i], fixed = TRUE))
+}
+bsum <- rd(V, "benchmark-summary.csv")
+bs <- function(name) one(bsum$value[bsum$name == name], name)
+vsum <- rd(V, "validation-summary.csv")
+vs <- function(name) { v <- one(vsum$value[vsum$name == name], name); n <- suppressWarnings(as.numeric(v)); if (is.na(n)) v else n }
+rep_bench <- rd(V, "benchmark-measurements-replicate.csv")
+earlier_bench <- rd(V, "benchmark-measurements-earlier.csv")
+noiseless_bench <- rd(V, "benchmark-measurements-noiseless.csv")
+bmk <- function(d, harness, group, condition, size) {
+  v <- d$mean_us[d$harness == harness & d$group == group & d$condition == condition & d$size == as.character(size)]
+  one(v, paste(harness, group, condition, size))
+}
+mem <- rd(V, "terminal-memory.csv"); mem_old <- rd(V, "terminal-memory-earlier.csv")
+stopifnot(nrow(mem) == 1L, nrow(mem_old) == 1L)
+
+# ============================================================ BENCHMARKS (main text)
+# -- agreement before timing and repeatability
+fact("agree_max", f_sci(bs("agreement_primary_max")), bs("agreement_primary_max"), "benchmark-summary.csv")
+fact("agree_n", f_int(bs("agreement_primary_n")), bs("agreement_primary_n"), "benchmark-summary.csv")
+fact("drift_times_median", f_pct(bs("drift_times_median")), bs("drift_times_median"), "benchmark-summary.csv: individual times")
+fact("drift_ratios_median", f_pct(bs("drift_ratios_median")), bs("drift_ratios_median"), "benchmark-summary.csv: ratios")
+fact("ratios_over_10", f_int(bs("ratios_over_10pct")), bs("ratios_over_10pct"), "benchmark-summary.csv")
+fact("ratios_n", f_int(bs("ratios_n")), bs("ratios_n"), "benchmark-summary.csv")
+
+# -- exposure: fused and eager relative to the profile-wise reference
+fused_N <- rset("exposure fused/reference, N="); fused_T <- rset("exposure fused/reference, T=")
+eager_all <- c(rset("exposure eager/reference, N="), rset("exposure eager/reference, T="))
+fact("exp_N_min", f_int(min(rsize("exposure fused/reference, N="))), min(rsize("exposure fused/reference, N=")), "benchmark-ratios.csv")
+fact("exp_N_max", f_int(max(rsize("exposure fused/reference, N="))), max(rsize("exposure fused/reference, N=")), "benchmark-ratios.csv")
+fact("exp_T_min", f_int(min(rsize("exposure fused/reference, T="))), min(rsize("exposure fused/reference, T=")), "benchmark-ratios.csv")
+fact("exp_T_max", f_int(max(rsize("exposure fused/reference, T="))), max(rsize("exposure fused/reference, T=")), "benchmark-ratios.csv")
+fact("fused_N_range", f_range(fused_N, 2), NA, "benchmark-ratios.csv: exposure fused/reference, N=*")
+fact("fused_T_range", f_range(fused_T, 2), NA, "benchmark-ratios.csv: exposure fused/reference, T=*")
+fact("fused_all_range", f_range(c(fused_N, fused_T), 2), NA, "benchmark-ratios.csv: exposure fused/reference, all sizes")
+fact("eager_range", f_range(eager_all, 1), NA, "benchmark-ratios.csv: exposure eager/reference, all sizes")
+fact("eager_min", f_dec(min(eager_all), 1), min(eager_all), "benchmark-ratios.csv")
+fact("eager_max", f_dec(max(eager_all), 1), max(eager_all), "benchmark-ratios.csv")
+
+# -- layouts relative to profile-major
+blk <- c(rset("layout blocked/profile-major, N="), rset("layout blocked/profile-major, T="))
+blkc <- c(rset("layout blocked+conversion/profile-major, N="), rset("layout blocked+conversion/profile-major, T="))
+tmj <- c(rset("layout time-major/profile-major, N="), rset("layout time-major/profile-major, T="))
+tmj_rep <- c(rset("layout time-major/profile-major, N=", "replicate"), rset("layout time-major/profile-major, T=", "replicate"))
+fact("blocked_range", f_range(blk, 2), NA, "benchmark-ratios.csv: layout blocked/profile-major")
+fact("blocked_conv_range", f_range(blkc, 2), NA, "benchmark-ratios.csv: layout blocked+conversion/profile-major")
+fact("timemajor_range", f_range(tmj, 2), NA, "benchmark-ratios.csv: layout time-major/profile-major")
+fact("timemajor_rep_max", f_dec(max(tmj_rep), 2), max(tmj_rep), "benchmark-ratios.csv (replicate column)")
+claim(max(tmj_rep) > max(tmj), "the time-major ratio reached a higher value in the second run than in the first")
+claim(max(blk) < 1 && min(tmj) > 1, "blocked layout is faster and time-major layout slower than profile-major")
+
+# -- associative summaries
+st <- function(t, what) one(ratios$primary[ratios$ratio == paste0("segment tree ", what, ", T=", t)], paste(what, t))
+st_sizes <- rsize("segment tree factor, T=")
+t_lo <- min(st_sizes); t_hi <- max(st_sizes)
+fact("seg_T_min", f_int(t_lo), t_lo, "benchmark-ratios.csv"); fact("seg_T_max", f_int(t_hi), t_hi, "benchmark-ratios.csv")
+fact("seg_factor_min", f_sig(st(t_lo, "factor"), 2), st(t_lo, "factor"), "benchmark-ratios.csv")
+fact("seg_factor_max", f_sig(st(t_hi, "factor"), 2), st(t_hi, "factor"), "benchmark-ratios.csv")
+fact("seg_gain_min_us", f_sig(st(t_lo, "rebuild us") - st(t_lo, "update us"), 2), NA, "benchmark-ratios.csv: rebuild - update")
+fact("seg_gain_max_us", f_sig(st(t_hi, "rebuild us") - st(t_hi, "update us"), 3), NA, "benchmark-ratios.csv: rebuild - update")
+apso <- c(rset("apso/fused, N="), rset("apso/fused, T="))
+fact("apso_range", f_range(apso, 1), NA, "benchmark-ratios.csv: apso/fused")
+
+# -- terminal-phase selection
+tsw <- function(g, cond, size) bmk(bench, "terminal_sweep", g, cond, size)
+nsps <- function(t_us, n_prof, n_samp) 1000 * t_us / (n_prof * n_samp)   # ns per profile-sample
+tT <- rsize("terminal S_math, T="); tN <- rsize("terminal S_math, N=")
+conds <- c("reference:refit", "reference:rolling", "tensor:eager", "tensor:staged")
+n_prof_T <- 64; n_samp_N <- 24      # the fixed dimension of the two sweeps (design; see specifications)
+ns_T <- sapply(conds, function(c) sapply(tT, function(t) nsps(tsw("terminal_by_time", c, t), n_prof_T, t)))
+rownames(ns_T) <- tT
+small <- tT <= 96; large <- tT >= 192
+fact("tsw_profiles", f_int(n_prof_T), n_prof_T, "design of the terminal sweep")
+fact("tsw_T_small_max", f_int(max(tT[small])), max(tT[small]), "benchmark-measurements.csv")
+fact("tsw_T_large_min", f_int(min(tT[large])), min(tT[large]), "benchmark-measurements.csv")
+fact("tsw_T_large_max", f_int(max(tT[large])), max(tT[large]), "benchmark-measurements.csv")
+fact("ns_small_range", f_range(ns_T[small, ], 0), NA, "terminal_by_time, all four conditions, T <= 96")
+fact("ns_refit_192", f_dec(ns_T[as.character(min(tT[large])), "reference:refit"], 0), NA, "terminal_by_time refit")
+fact("ns_refit_1536", f_dec(ns_T[as.character(max(tT[large])), "reference:refit"], 0), NA, "terminal_by_time refit")
+others <- setdiff(conds, "reference:refit")
+fold_others <- sapply(others, function(c) { v <- ns_T[as.character(tT[large]), c]; max(v) / min(v) })
+fact("ns_others_fold", f_dec(max(fold_others), 1), max(fold_others), "terminal_by_time: largest max/min over T >= 192 among the three other conditions")
+ns_N <- sapply(tN, function(n) nsps(tsw("terminal_by_profiles_t24", "tensor:staged", n), n, n_samp_N)); names(ns_N) <- tN
+fact("tsw_samples_N", f_int(n_samp_N), n_samp_N, "design of the terminal sweep")
+i_min <- which.min(ns_N)
+claim(all(diff(ns_N[i_min:length(ns_N)]) > 0), "time per profile-sample of staged selection rises with the number of profiles from its minimum")
+fact("ns_staged_min", f_dec(ns_N[i_min], 0), ns_N[i_min], "terminal_by_profiles_t24 staged: smallest time per profile-sample")
+fact("ns_staged_min_at", f_int(tN[i_min]), tN[i_min], "number of profiles at that minimum")
+fact("ns_staged_max", f_dec(ns_N[length(ns_N)], 0), ns_N[length(ns_N)], "terminal_by_profiles_t24 staged at the largest batch")
+fact("tN_min", f_int(min(tN)), min(tN), "benchmark-measurements.csv"); fact("tN_max", f_int(max(tN)), max(tN), "benchmark-measurements.csv")
+
+# ratios at named sizes
+tmin <- min(tT); tref <- 192; tcross <- 384; tmax <- max(tT)
+sm <- function(t, run = "primary") rat(paste0("terminal S_math, T=", t), run)
+se <- function(t, run = "primary") rat(paste0("terminal S_execution, T=", t), run)
+sc <- function(t, run = "primary") rat(paste0("terminal S_combined, T=", t), run)
+same_or_pair <- function(a, b, d, suffix_both = "in both runs", suffix_pair = "in the first and second runs") {
+  x <- f_dec(a, d); y <- f_dec(b, d)
+  if (x == y) paste(x, suffix_both) else paste(x, "and", y, suffix_pair)
+}
+fact("T_typical", f_int(tmin), tmin, "benchmark-ratios.csv: smallest profile length in the sweep")
+fact("T_cross", f_int(tcross), tcross, "the profile length from which S_execution is below 1 (checked below)")
+fact("T_mid", f_int(tref), tref, "the profile length at which S_execution is about 1 (checked below)")
+fact("T_long", f_int(tmax), tmax, "benchmark-ratios.csv: longest profile length in the sweep")
+fact("sm_typ", f_dec(sm(tmin), 2), sm(tmin), "terminal S_math at the shortest length")
+fact("sm_long", f_dec(sm(tmax), 1), sm(tmax), "terminal S_math at the longest length")
+fact("sm_long_int", f_dec(sm(tmax), 0), sm(tmax), "terminal S_math at the longest length, rounded to an integer")
+fact("se_typ", f_dec(se(tmin), 2), se(tmin), "terminal S_execution at the shortest length")
+fact("se_typ_1", f_dec(se(tmin), 1), se(tmin), "terminal S_execution at the shortest length, one decimal")
+fact("se_typ_rep", f_dec(se(tmin, "replicate"), 2), se(tmin, "replicate"), "second run")
+fact("se_mid", f_dec(se(tref), 2), se(tref), "terminal S_execution at 192 samples")
+fact("se_mid_rep", f_dec(se(tref, "replicate"), 2), se(tref, "replicate"), "second run")
+fact("se_cross_runs", same_or_pair(se(tcross), se(tcross, "replicate"), 2), NA, "terminal S_execution at 384 samples, both runs")
+fact("se_cross", f_dec(se(tcross), 2), se(tcross), "terminal S_execution at 384 samples")
+fact("se_long", f_dec(se(tmax), 2), se(tmax), "terminal S_execution at the longest length")
+fact("sc_typ", f_dec(sc(tmin), 2), sc(tmin), "terminal S_combined at the shortest length")
+fact("sc_typ_1", f_dec(sc(tmin), 1), sc(tmin), "terminal S_combined at the shortest length, one decimal")
+fact("sc_long", f_dec(sc(tmax), 1), sc(tmax), "terminal S_combined at the longest length")
+claim(abs(se(tref) - 1) < 0.05 && abs(se(tref, "replicate") - 1) < 0.15, "S_execution is about 1 at 192 samples")
+claim(all(sapply(tT[tT >= tcross], se) < 1) && all(sapply(tT[tT >= tcross], se, run = "replicate") < 1), "S_execution is below 1 from 384 samples in both runs")
+claim(all(sapply(tT[tT < tcross & tT <= 96], se) > 1), "S_execution is above 1 up to 96 samples")
+claim(abs(sm(tmin) - 1) < 0.05 && se(tmin) > 1.2, "at the typical length the saving is from tensor execution, not from reuse of sums")
+claim(se(tmax) < 1 && sm(tmax) > 5, "the saving at long profiles is mathematical reuse, and the execution ratio is below 1")
+
+# profile-count sweep (24 samples)
+nS <- function(kind, n, run = "primary") rat(paste0("terminal S_", kind, ", N=", n), run)
+smN <- sapply(tN, function(n) nS("math", n)); seN <- sapply(tN, function(n) nS("execution", n)); scN <- sapply(tN, function(n) nS("combined", n))
+fact("smN_range", f_range(smN, 2), NA, "terminal S_math over the profile counts")
+fact("seN_range", f_range(seN, 2), NA, "terminal S_execution over the profile counts")
+fact("seN_max_n", f_dec(nS("execution", max(tN)), 2), nS("execution", max(tN)), "")
+fact("scN_max", f_dec(nS("combined", max(tN)), 2), nS("combined", max(tN)), "terminal S_combined at the largest batch")
+claim(nS("combined", max(tN)) < 1 && nS("execution", max(tN)) < 1, "S_combined and S_execution are below 1 at the largest batch")
+
+# peak allocation
+fact("mem_eager", f_bytes(mem$eager_peak_bytes), mem$eager_peak_bytes, "terminal-memory.csv")
+fact("mem_staged", f_bytes(mem$staged_peak_bytes), mem$staged_peak_bytes, "terminal-memory.csv")
+fact("mem_ratio", f_dec(mem$eager_peak_bytes / mem$staged_peak_bytes, 0), mem$eager_peak_bytes / mem$staged_peak_bytes, "terminal-memory.csv")
+fact("mem_profiles", f_int(mem$profiles), mem$profiles, "terminal-memory.csv")
+fact("mem_samples", f_int(mem$samples), mem$samples, "terminal-memory.csv")
+fact("mem_staged_old", f_bytes(mem_old$staged_peak_bytes), mem_old$staged_peak_bytes, "terminal-memory-earlier.csv")
+
+# ============================================================ VALIDATION
+f_pow10 <- function(x) {                     # 10⁻¹², the power of ten that bounds x
+  e <- ceiling(log10(x)); sup <- c("0"="⁰","1"="¹","2"="²","3"="³","4"="⁴","5"="⁵","6"="⁶","7"="⁷","8"="⁸","9"="⁹","-"="⁻")
+  paste0("10", paste(sup[strsplit(as.character(e), "")[[1]]], collapse = ""))
+}
+rd1 <- function(a, b) abs(a - b) / abs(b)    # relative to the comparator, as in Supplemental 3
+
+fact("tests_passed", f_int(vs("tests_passed")), vs("tests_passed"), "validation-summary.csv")
+fact("tests_listed", f_int(vs("tests_listed")), vs("tests_listed"), "validation-summary.csv")
+fact("tests_not_listed", f_int(vs("tests_not_listed")), vs("tests_not_listed"), "validation-summary.csv")
+fact("fixture_cases", f_int(vs("fixture_cases_total")), vs("fixture_cases_total"), "validation-summary.csv")
+claim(vs("tests_failed") == 0 && vs("fixture_cases_agree") == vs("fixture_cases_total") && vs("tobit_passed") == 1,
+      "all tests, all fixture cases, and the censored terminal test passed")
+claim(vs("tests_listed") + vs("tests_not_listed") == vs("tests_passed"), "listed and unlisted tests add up to the suite")
+
+bsz <- strsplit(strsplit(as.character(vs("battery_sizes")), "; ")[[1]], "/")
+bsz <- lapply(bsz, as.integer)
+fact("battery_cases", f_int(vs("battery_cases")), as.numeric(vs("battery_cases")), "validation-summary.csv")
+fact("battery_routes", f_word(as.integer(vs("battery_routes"))), as.numeric(vs("battery_routes")), "validation-summary.csv")
+bparts <- c(sprintf("%s profile%s of %s samples", f_int(bsz[[1]][1]), if (bsz[[1]][1] == 1) "" else "s", f_int(bsz[[1]][2])),
+            sapply(bsz[-1], function(z) sprintf("%s of %s", f_int(z[1]), f_int(z[2]))))
+fact("battery_sizes", paste0(paste(bparts[-length(bparts)], collapse = ", "), ", and ", bparts[length(bparts)]), NA, "validation-summary.csv")
+
+# -- 300 simulated profiles
+sim <- rd(T_, "pknca-simulated-data.csv")
+sim_max <- tapply(sim$rel_diff, sim$metric, function(x) max(x, na.rm = TRUE))
+sim_zero <- names(sim_max)[sim_max == 0]
+claim(setequal(sim_zero, c("cmax", "tmax", "clast.obs", "tlast")), "no difference for Cmax, Tmax, Clast, and Tlast")
+sim_other <- sim_max[setdiff(names(sim_max), c(sim_zero, "aumclast", "aumcinf.obs"))]
+lz <- sim[sim$metric == "lambda.z", ]
+claim(sum(xor(is.na(lz$pknca), is.na(lz$opnca))) == 0, "both programs or neither estimated lambda_z for every simulated profile")
+fact("sim_n", f_int(length(unique(sim$profile))), length(unique(sim$profile)), "pknca-simulated-data.csv")
+fact("sim_aumclast", f_sci(sim_max[["aumclast"]]), sim_max[["aumclast"]], "pknca-simulated-data.csv")
+fact("sim_aumcinf", f_sci(sim_max[["aumcinf.obs"]]), sim_max[["aumcinf.obs"]], "pknca-simulated-data.csv")
+fact("sim_other", f_sci(max(sim_other)), max(sim_other), "pknca-simulated-data.csv: AUC, lambda_z, half-life, CL/F, Vz/F")
+fact("sim_lz_none", f_int(sum(is.na(lz$pknca) & is.na(lz$opnca))), sum(is.na(lz$pknca) & is.na(lz$opnca)), "pknca-simulated-data.csv")
+
+# -- fixtures and the five participants (matched rule)
+fxa <- rd(V, "pknca-fixture-agreement.csv")
+fx_rel <- max(rd1(fxa$tensor, fxa$comparator), rd1(fxa$reference, fxa$comparator))
+m5 <- rd(T_, "pknca-crosscheck-data.csv")
+fact("fixtures_max", f_sci(fx_rel), fx_rel, "pknca-fixture-agreement.csv")
+fact("five_max", f_sci(max(m5$rel_diff)), max(m5$rel_diff), "pknca-crosscheck-data.csv")
+fact("five_n", f_int(length(unique(m5$participant))), length(unique(m5$participant)), "pknca-crosscheck-data.csv")
+
+# -- the censored terminal fit
+tbt <- rd(V, "tobit-agreement.csv"); tbt$rel <- rd1(tbt$opnca, tbt$comparator)
+tmx <- tbt[which.max(tbt$rel), ]
+fact("tobit_max", f_sci(tmx$rel), tmx$rel, "tobit-agreement.csv")
+fact("tobit_metric", c(sigma = "residual standard deviation", slope = "slope", intercept = "intercept", half_life = "half-life")[[tmx$metric]], NA, "tobit-agreement.csv")
+
+# -- Theoph and Indometh
+th <- rd(T_, "reference-datasets-data.csv")
+thp <- th[th$dataset == "Theoph", ]; ind <- th[th$dataset == "Indometh", ]
+fact("theoph_n", f_int(length(unique(thp$id))), length(unique(thp$id)), "reference-datasets-data.csv")
+fact("indometh_n", f_int(length(unique(ind$id))), length(unique(ind$id)), "reference-datasets-data.csv")
+fact("ref_quantities", f_int(length(unique(thp$metric))), length(unique(thp$metric)), "reference-datasets-data.csv")
+fact("theoph_pknca", f_sci(max(thp$rel_opnca_pknca, na.rm = TRUE)), NA, "reference-datasets-data.csv")
+fact("theoph_nc", f_sci(max(thp$rel_opnca_noncompart, na.rm = TRUE)), NA, "reference-datasets-data.csv")
+claim(max(thp$rel_opnca_pknca[thp$metric == "lambda_z"], thp$rel_opnca_noncompart[thp$metric == "lambda_z"], na.rm = TRUE) < 1e-9,
+      "all three programs selected the same terminal window for every Theoph profile")
+imx <- function(m, col) max(ind[[col]][ind$metric == m], na.rm = TRUE)
+fact("ind_auc_pknca", f_sci(imx("auclast", "rel_opnca_pknca")), NA, "reference-datasets-data.csv")
+fact("ind_aumc_pknca", f_sci(imx("aumclast", "rel_opnca_pknca")), NA, "reference-datasets-data.csv")
+fact("ind_auc_nc", f_sci(imx("auclast", "rel_opnca_noncompart")), NA, "reference-datasets-data.csv")
+fact("ind_aumc_nc", f_sci(imx("aumclast", "rel_opnca_noncompart")), NA, "reference-datasets-data.csv")
+win_dep <- c("aucinf_obs", "aumcinf_obs", "cl", "half_life", "lambda_z", "vz")      # depend on the terminal window
+ind_w <- ind[ind$metric %in% win_dep, ]
+ind_prof <- tapply(pmax(ind_w$rel_opnca_pknca, ind_w$rel_opnca_noncompart), ind_w$id, max)
+differs <- names(ind_prof)[ind_prof > 1e-9]
+claim(length(differs) == 1L, "exactly one Indometh profile has a different terminal window")
+fact("ind_agree_n", f_word(sum(ind_prof <= 1e-9)), sum(ind_prof <= 1e-9), "reference-datasets-data.csv: profiles with the same window")
+fact("ind_agree_max", f_sci(max(ind_prof[ind_prof <= 1e-9])), NA, "reference-datasets-data.csv: those profiles")
+fact("ind_diff_subject", sub("Indometh", "", differs), NA, "reference-datasets-data.csv")
+fact("ind_diff_max", f_pct(max(ind_prof[differs])), max(ind_prof[differs]), "reference-datasets-data.csv: window-dependent quantities of that profile")
+ind_lz <- ind[ind$id == differs & ind$metric == "lambda_z", ]
+fact("ind_diff_lz", f_pct(ind_lz$rel_opnca_noncompart), ind_lz$rel_opnca_noncompart, "reference-datasets-data.csv: lambda_z of that profile against NonCompart")
+
+# -- policy differences
+pd <- rd(V, "policy-differences.csv"); pdv <- function(n) one(pd$value[pd$name == n], n)
+fact("pol_aumc_exact", f_dec(pdv("linear_aumclast_exact"), 3), pdv("linear_aumclast_exact"), "policy-differences.csv")
+fact("pol_aumc_pknca", f_dec(pdv("linear_aumclast_pknca"), 3), pdv("linear_aumclast_pknca"), "policy-differences.csv")
+dp <- rd(T_, "pknca-crosscheck-default-policy.csv")
+dpd <- dp[dp$rel_diff > 1e-9, ]
+claim(nrow(dpd) == 2L && all(dpd$participant == dpd$participant[1]) && setequal(dpd$metric, c("auclast", "aucinf.obs")),
+      "the default post-dose BLQ rule changes AUClast and AUCinf of one participant only")
+pol <- function(metric, col) one(dpd[[col]][dpd$metric == metric], metric)
+fact("pol_participant", sub("P", "", dpd$participant[1]), NA, "pknca-crosscheck-default-policy.csv")
+fact("pol_auclast_opnca", f_dec(pol("auclast", "opnca"), 2), NA, "pknca-crosscheck-default-policy.csv")
+fact("pol_aucinf_opnca", f_dec(pol("aucinf.obs", "opnca"), 2), NA, "pknca-crosscheck-default-policy.csv")
+fact("pol_auclast_pknca", f_dec(pol("auclast", "pknca"), 2), NA, "pknca-crosscheck-default-policy.csv")
+fact("pol_aucinf_pknca", f_dec(pol("aucinf.obs", "pknca"), 2), NA, "pknca-crosscheck-default-policy.csv")
+fact("pol_auclast_pct", f_pct(pol("auclast", "rel_diff"), 2), NA, "pknca-crosscheck-default-policy.csv")
+fact("pol_aucinf_pct", f_pct(pol("aucinf.obs", "rel_diff"), 2), NA, "pknca-crosscheck-default-policy.csv")
+
+# -- the bound quoted in the Abstract: every comparison that is not a difference of convention
+conv_free <- c(sim_max[["aumclast"]], sim_max[["aumcinf.obs"]], max(sim_other), fx_rel, max(m5$rel_diff),
+               max(thp$rel_opnca_pknca, thp$rel_opnca_noncompart, na.rm = TRUE), max(ind_prof[ind_prof <= 1e-9]),
+               imx("auclast", "rel_opnca_pknca"), imx("aumclast", "rel_opnca_pknca"),
+               imx("auclast", "rel_opnca_noncompart"), imx("aumclast", "rel_opnca_noncompart"))
+fact("agree_bound", f_pow10(max(conv_free)), max(conv_free), "largest relative difference over the comparisons without a difference of convention")
+claim(max(conv_free) < 1e-12, "comparisons agree to within 1e-12 apart from differences of convention")
+
+# ============================================================ VERSIONS
+core_version <- trimws(readLines(file.path("..", "VERSION"), n = 1L))
+r_version <- as.character(read.dcf(file.path("..", "bindings", "r", "DESCRIPTION"), fields = "Version")[1, 1])
+claim(identical(as.character(utils::packageVersion("opnca")), r_version),
+      "the installed opnca R package is the version in bindings/r/DESCRIPTION")
+fact("core_version", core_version, NA, "VERSION of the opnca repository")
+fact("r_version", r_version, NA, "bindings/r/DESCRIPTION of the opnca repository")
+
+# ============================================================ WORKED EXAMPLE (Methods)
+source("scripts/cx_matrices.R", local = TRUE)
+.auc <- cx_auc_example(); .apso <- cx_apso_example(.auc); .term <- cx_terminal_example()
+fact("ex_lin_totals", sprintf("%.2f, %.2f, and %.2f", .auc$auc_lin[1], .auc$auc_lin[2], .auc$auc_lin[3]), NA,
+     "cx_auc_example(): linear AUC of P1, P4, P5")
+claim(all(.auc$auc_hyb < .auc$auc_lin), "the log-down segments reduce the area of all three participants")
+fact("ex_split_time", f_dec(.apso$split_time, 2), .apso$split_time, "cx_apso_example(): time of the sample after which Participant 1 is split")
+fact("ex_term_starts", paste0(paste(f_dec(.term$starts[-length(.term$starts)], 2), collapse = ", "), ", and ", f_dec(.term$starts[length(.term$starts)], 2)), NA,
+     "cx_terminal_example(): start times of the five suffixes")
+.best <- which.max(.term$scores[, "adj_r2"])
+.within <- sum(.term$scores[, "adj_r2"] >= max(.term$scores[, "adj_r2"]) - 1e-4)
+.n_best <- unname(.term$stats[.term$stats[, "n"] >= 3, "n"][.best])
+claim(.within == 1L && .best == which.max(.term$scores[, "adj_r2"]), "the best window is the only one within tolerance")
+fact("ex_lambda", f_dec(.term$scores[.best, "lambda_z"], 3), .term$scores[.best, "lambda_z"], "cx_terminal_example(): selected lambda_z")
+fact("ex_half_life", f_dec(log(2) / .term$scores[.best, "lambda_z"], 2), log(2) / .term$scores[.best, "lambda_z"], "cx_terminal_example(): selected half-life")
+fact("ex_points", c("1"="one","2"="two","3"="three","4"="four","5"="five")[[as.character(.n_best)]], .n_best, "cx_terminal_example(): points in the selected window")
+
+# ============================================================ SUPPLEMENT 2 (benchmarks)
+f_list <- function(x, f = f_int) { x <- sort(unique(x)); n <- length(x)
+  if (n == 1) f(x) else if (n == 2) paste(f(x), collapse = " and ") else paste0(paste(f(x[-n]), collapse = ", "), ", and ", f(x[n])) }
+f_pct_range <- function(x, d = 0) paste(f_pct(min(x), d), "to", f_pct(max(x), d))
+fact("grid_exp_N", f_list(rsize("exposure fused/reference, N=")), NA, "benchmark-ratios.csv")
+fact("grid_exp_T", f_list(rsize("exposure fused/reference, T=")), NA, "benchmark-ratios.csv")
+fact("grid_seg_T", f_list(rsize("segment tree factor, T=")), NA, "benchmark-ratios.csv")
+fact("grid_term_T", f_list(tT), NA, "benchmark-ratios.csv")
+apso_N <- rsize("apso/fused, N="); apso_T <- rsize("apso/fused, T=")
+apso_group <- unique(bench$group[bench$harness == "exposure_apso" & grepl("by_time", bench$group)])
+fact("apso_N_min", f_int(min(apso_N)), NA, "benchmark-ratios.csv"); fact("apso_N_max", f_int(max(apso_N)), NA, "benchmark-ratios.csv")
+fact("apso_T_min", f_int(min(apso_T)), NA, "benchmark-ratios.csv"); fact("apso_T_max", f_int(max(apso_T)), NA, "benchmark-ratios.csv")
+fact("apso_T_profiles", sub(".*_n", "", apso_group), NA, "benchmark-measurements.csv: group name of the exposure_apso sweep over samples")
+
+fact("ci_width_median", f_pct(bs("ci_width_median"), 1), bs("ci_width_median"), "benchmark-summary.csv")
+fact("ci_width_max", f_pct(bs("ci_width_max"), 0), bs("ci_width_max"), "benchmark-summary.csv")
+
+# ratios whose second run differs from the first by more than 10%, in words
+over10 <- ratios$ratio[ratios$drift_max > .10 & !grepl("us,|ns per|total ms", ratios$ratio)]
+claim(length(over10) == bs("ratios_over_10pct"), "the list of ratios above 10% has the counted length")
+kinds <- c("terminal S_execution, T=" = "the ratio attributed to tensor execution at %s samples",
+           "terminal S_math, T=" = "the ratio attributed to mathematical reuse at %s samples",
+           "terminal S_combined, T=" = "the combined ratio at %s samples",
+           "exposure eager/reference, T=" = "the eager-to-reference ratio at %s samples",
+           "exposure fused/reference, T=" = "the fused-to-reference ratio at %s samples",
+           "layout time-major/profile-major, N=" = "the time-major layout at %s profiles",
+           "layout blocked/profile-major, N=" = "the blocked layout at %s profiles")
+phr <- c()
+for (k in names(kinds)) {
+  hit <- over10[startsWith(over10, k)]
+  if (length(hit)) phr <- c(phr, sprintf(kinds[[k]], f_list(as.numeric(sub(k, "", hit, fixed = TRUE)))))
+}
+claim(all(sapply(over10, function(r) any(startsWith(r, names(kinds))))), "every ratio above 10% has a description in facts.R")
+fact("over10_list", paste0(paste(phr[-length(phr)], collapse = ", "), ", and ", phr[length(phr)]), NA, "benchmark-ratios.csv: drift_max > 10%")
+
+fact("ctl_same_range", f_pct_range(c(bs("controls_same_old"), bs("controls_same_new")), 1), NA, "benchmark-summary.csv")
+fact("ctl_code_range", f_pct_range(c(bs("controls_code_old1_new1"), bs("controls_code_old2_new2")), 0), NA, "benchmark-summary.csv")
+ctl <- rd(V, "benchmark-controls.csv")
+ctl_us <- function(h, g, c, s, code) {          # mean of the two alternated runs of one code
+  r <- ctl[ctl$harness == h & ctl$group == g & ctl$condition == c & ctl$size == s, ]
+  stopifnot(nrow(r) == 1L); mean(unlist(r[paste0(code, c(1, 2))]))
+}
+for (nm in list(c("ref", "auc", "exposure_metrics", "reference"), c("fused", "auc", "exposure_metrics", "tensor:fused"),
+                c("blocked", "layout_simd", "layout_by_profiles_t24", "blocked_aosoa:kernel_only"))) {
+  fact(paste0("ctl_", nm[1], "_old"), f_dec(ctl_us(nm[2], nm[3], nm[4], 128, "old"), 0), NA, "benchmark-controls.csv: mean of the alternated runs, earlier code")
+  fact(paste0("ctl_", nm[1], "_new"), f_dec(ctl_us(nm[2], nm[3], nm[4], 128, "new"), 0), NA, "benchmark-controls.csv: mean of the alternated runs, current code")
+}
+fact("blk128_old", f_dec(rat("layout blocked/profile-major, N=128", "earlier"), 2), NA, "benchmark-ratios.csv (earlier code)")
+fact("blk128_new", f_dec(rat("layout blocked/profile-major, N=128"), 2), NA, "benchmark-ratios.csv")
+fact("apso128_old", f_dec(rat("apso/fused, N=128", "earlier"), 1), NA, "benchmark-ratios.csv (earlier code)")
+fact("apso128_new", f_dec(rat("apso/fused, N=128"), 1), NA, "benchmark-ratios.csv")
+claim(rat("apso/fused, N=128", "earlier") > rat("apso/fused, N=128") && mean(c(bs("controls_code_old1_new1"), bs("controls_code_old2_new2"))) > 0.2,
+      "the current code is slower than the earlier code, and the summary-to-fused ratio fell")
+
+# ---------------------------------------------------------------- audit trail
+facts_table <- data.frame(name = names(fct), text = unlist(fct), source = unlist(fx_src), stringsAsFactors = FALSE)
+write.csv(facts_table, file.path("OUTPUTS", "facts.csv"), row.names = FALSE)

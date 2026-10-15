@@ -5,8 +5,6 @@
 #   - Criterion runs of the opnca benchmark harnesses (raw text in
 #     OUTPUTS/validation/raw/crit_*.txt, parsed by scripts/collect_benchmarks.py
 #     into benchmark-measurements.csv);
-#   - the statistical validation example (power_type1_validation.json,
-#     decision_concordance_report.json);
 #   - the peak-allocation test (terminal-memory.csv).
 # See OUTPUTS/validation/README.md for the environment, commit, and commands.
 

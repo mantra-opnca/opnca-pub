@@ -1,0 +1,13 @@
+name,value,definition
+tests_passed,94,tests of the validation suite that passed (sum over the test binaries)
+tests_failed,0,tests of the validation suite that failed
+tests_named_ok,94,tests reported ok by name (must equal tests_passed)
+fixture_cases_agree,15,fixture cases in which both implementations agree with the stored values
+fixture_cases_total,15,fixture cases run
+tobit_passed,1,tests of the censored terminal fit that passed
+battery_cases,12,randomized cases of the battery of opnca validate
+battery_routes,3,routes in the battery (besides the case without a fixed route)
+battery_sizes,1/6; 4/12; 16/24,profiles/samples of each battery size
+battery_pknca_cases,3,stored PKNCA fixture cases checked by opnca validate
+tests_listed,62,tests listed in Supplemental 3 (catalog without the bioequivalence and outlier-screening areas)
+tests_not_listed,32,tests of the suite not listed in Supplemental 3 (bioequivalence and outlier screening)

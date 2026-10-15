@@ -148,7 +148,7 @@ The fundamental premise of \gls{TNO}-\gls{NCA} can be summarized with the expres
 $$
 \mathcal{F}_\theta: (C, A, M, D, Q) \to (Y, G)
 $$
-Any \gls{NCA} program computes some such map from data to results; what is proposed here is to write it as operations on arrays that hold all profiles at once, instead of as a procedure applied to one profile at a time. For a single-dose study the tensors of concentration and time are matrices of dimension $N \times T$, with one row per profile and one column per sampling occasion. Shorter profiles are padded, and a structural mask excludes the padding from every operation. The word tensor is used because further axes (period, analyte, replicate) extend the same arrays, as in the crossover below, and because array programming [@harris2020array] offers the operations needed. The concentration and actual time axes of the tensor for the profiles in {{< crossref "TblCxTsimple" >}}, 5 typical concentration-time profiles, are shown below.
+Any \gls{NCA} program computes some such map from data to results; what is proposed here is to write it as operations on arrays that hold all profiles at once, instead of as a procedure applied to one profile at a time. For a single-dose study the tensors of concentration and time are matrices of dimension $N \times T$, with one row per profile and one column per sampling occasion. Shorter profiles are padded, and a structural mask excludes the padding from every operation. The word tensor is used because further axes (period, analyte, replicate) extend the same arrays, and because array programming [@harris2020array] offers the operations needed. The concentration and actual time axes of the tensor for the profiles in {{< crossref "TblCxTsimple" >}}, 5 typical concentration-time profiles, are shown below.
 
 ```{r}
 #| label: cx-axes-matrices
@@ -305,15 +305,13 @@ source("scripts/cx_matrices.R")
 cat(cx_auc_total_hybrid_latex())
 ```
 
-As expected, the declining limbs contributed less area and the totals fell (from 290.80, 114.11, and 210.72), matching the reference implementation (see Cross-validation). The calculation is no longer linear in concentration, but it is still built from shifts, masked elementwise maps, and a reduction. Bridging across a missing or excluded sample needs a gather of the previous usable observation (Supplemental 1), which none of these participants required.
-
-Exposure was timed on synthetic batches of 8 to 2,048 profiles and of 12 to 96 samples per profile, for extrema, last observations, and linear and linear-up/log-down \gls{AUC} and \gls{AUMC}. Three implementations were compared: the profile-wise reference; an eager tensor implementation, in which every step is a separate whole-batch operation that stores its intermediate array; and a fused kernel that makes one pass over the batch and keeps only the reduced results, also with the arrays stored profile-major, time-major, or in blocks of eight profiles. Results had to agree before timing, and all runs used double precision and one thread (Supplemental 2).
+The declining limbs contributed less area, so the totals fell (from `r fct$ex_lin_totals`). The calculation is no longer linear in concentration, but it is still built from shifts, masked elementwise maps, and a reduction. Bridging across a missing or excluded sample needs a gather of the previous usable observation (Supplemental 1), which none of these participants required.
 
 ### Associative Pharmacokinetic Summary Operators (APSO)
 
 The calculation above is a single pass over complete profiles. When samples arrive later, as in a study monitored during enrollment, or a result is corrected after reanalysis, recalculation revisits every segment although only a small part of the profile changed. Summarizing blocks of consecutive observations so that the summaries can be combined, the \gls{APSO} formulation, avoids this.
 
-Block areas alone are insufficient, as can be seen by splitting Participant 1 after the fourth sample (1.95 h). The areas within the left block, $L$, and the right block, $R$, omit the segment that crosses the split, which is a substantial part of the total. Retaining the last usable observation of $L$ and the first of $R$ allows that segment to be rebuilt as a bridge, $b(L,R)$, with the same segment rule as any other.
+Block areas alone are insufficient, as can be seen by splitting Participant 1 after the fourth sample (`r fct$ex_split_time` h). The areas within the left block, $L$, and the right block, $R$, omit the segment that crosses the split, which is a substantial part of the total. Retaining the last usable observation of $L$ and the first of $R$ allows that segment to be rebuilt as a bridge, $b(L,R)$, with the same segment rule as any other.
 
 ```{r}
 #| label: cx-apso-merge
@@ -328,8 +326,6 @@ The total equals the whole-profile value above, even though the bridge is a loga
 Associativity follows from counting segments. Concatenating $L$ and $R$ keeps every segment within each block, adds at most one across the boundary, and creates no other, so $s(L \,\|\, R) = s(L) \star s(R)$, and the merge can be regrouped but not reordered, as exposure is chronological. The state at each block edge is stored, since an excluded sample at the end of a block must block a bridge into the next whereas one buried earlier must not.
 
 Appending a sample merges its one-sample summary into the running one at fixed cost. In a segment tree, a corrected observation updates $O(\log T)$ nodes, a range is answered by merging $O(\log T)$ blocks, and a reset flag carried with each summary restarts a scan at an occasion boundary such as a new dose [@blelloch1990prefix; @gibbons1996third; @sengupta2008efficient; @chatterjee_scan_primitives; @fenwick1994new]. What is specific to \gls{NCA} is the summary and the demonstration that bridges and barriers compose.
-
-Four properties of the summaries (merging in any tree order, segment-tree updates, segmented scans, and agreement with the fused exposure kernel) were checked on random profiles against whole-batch calculation (100 cases each). Correcting the middle observation of profiles of 16 to 1,024 samples was timed for a segment-tree update and for rebuilding the summary of the whole profile, and a one-shot reduction by summaries was timed against the fused exposure kernel (Supplemental 2).
 
 ### Terminal-phase regression suffix selection
 
@@ -349,7 +345,7 @@ $$
 \mathbf{Z} = \left[\,\mathcal{R}(B),\ \mathcal{R}(B \odot X),\ \mathcal{R}(B \odot Y),\ \mathcal{R}(B \odot X \odot X),\ \mathcal{R}(B \odot X \odot Y),\ \mathcal{R}(B \odot Y \odot Y)\,\right]
 $$
 
-and the candidate slopes and scores follow elementwise. The rows below are the suffixes of the last five eligible samples of Participant 1, beginning at 24.04, 12.06, 7.97, 5.96, and 3.99 h, with times anchored at the final sample; each row is the one above plus one sample.
+and the candidate slopes and scores follow elementwise. The rows below are the suffixes of the last five eligible samples of Participant 1, beginning at `r fct$ex_term_starts` h, with times anchored at the final sample; each row is the one above plus one sample.
 
 ```{r}
 #| label: cx-terminal-state
@@ -369,43 +365,47 @@ source("scripts/cx_matrices.R")
 cat(cx_terminal_scores_latex())
 ```
 
-Selection follows convention, which requires a positive $\lambda_z$ and an adjusted $R^2$ within a tolerance of the best, and prefers the most points among those within tolerance [@pknca_halflife_source]. For Participant 1, the four-point window was both best and the only one within tolerance, giving $\lambda_z = 0.125\ \mathrm{h^{-1}}$ and $t_{1/2} = \ln 2/\lambda_z = 5.54$ h. Software differ in the order of the sign condition and the tolerance, which can change the window [@ma2019pknca_pumas_phoenix], so the order is set explicitly as part of the policy.
+Selection follows convention, which requires a positive $\lambda_z$ and an adjusted $R^2$ within a tolerance of the best, and prefers the most points among those within tolerance [@pknca_halflife_source]. For Participant 1, the `r fct$ex_points`-point window was both best and the only one within tolerance, giving $\lambda_z = `r fct$ex_lambda`\ \mathrm{h^{-1}}$ and $t_{1/2} = \ln 2/\lambda_z = `r fct$ex_half_life`$ h. Software differ in the order of the sign condition and the tolerance, which can change the window [@ma2019pknca_pumas_phoenix], so the order is set explicitly as part of the policy.
 
-In practice, the raw sums are replaced by a centered state anchored at the last eligible time of each profile and updated with online moment formulas [@welford1962note; @chan1983algorithms; @pebay2008formulas], which avoids the loss of precision when times are large relative to their spread; selection is completed in three passes without retaining every candidate, so the additional state is $O(N)$ and the work remains $O(NT)$. Complexity across estimand families is summarized in {{< crossref "TblComplexity" >}} and measured scaling in @sec-results-terminal-scaling.
+In practice, the raw sums are replaced by a centered state anchored at the last eligible time of each profile and updated with online moment formulas [@welford1962note; @chan1983algorithms; @pebay2008formulas], which avoids the loss of precision when times are large relative to their spread; selection is completed in three passes without retaining every candidate, so the additional state is $O(N)$ and the work remains $O(NT)$. Complexity across estimand families is summarized in {{< crossref "TblComplexity" >}}.
 
 {{< tbl_caption "TblComplexity" "Algorithmic complexity of procedural, rolling-reference, and tensor-native evaluation across estimand families" >}}
 
 {rpfy}:complexity-comparison.rds
 
-The saving comes from reusing the nested sums, which a profile-wise program can do equally well, so it is not attributable to tensors (see Cross-validation). Arbitrary subsets of points and censored-likelihood fits have no fixed-size exact summary.
+Arbitrary subsets of points and censored-likelihood fits have no fixed-size exact summary.
 
-Suffix selection was timed for the reference refitting every suffix, the reference with rolling sufficient statistics, staged tensor selection, and an eager tensor variant that materializes every candidate, on 64 profiles of 12 to 1,536 samples and on 8 to 8,192 profiles of 24 samples, with selections required to agree before timing and peak memory recorded (Supplemental 2).
+## Benchmark design
 
-## Application to bioequivalence studies
+The timing studies compared implementations of the calculations above on deterministic synthetic batches (Supplemental 2). Each profile followed a one-compartment model with first-order absorption, with variability between profiles in the rates and volume and a log-normal error of 0.10. Samples were placed on an even grid from 0 to 24 h with the actual times perturbed by up to a quarter of the spacing, about 3% of the samples were missing, and post-peak samples below a quantification limit were below-quantification samples.
 
-A bioequivalence study is essentially an \gls{NCA} study with one further step. This section is not a new method for bioequivalence; it shows that the statistics can stay in the same tensor program as the \gls{NCA}, and the simulations check their implementation. In a crossover, the concentrations carry subject and period axes, $C_{s,p,j}$; the integration and extrema reduce only the time axis, leaving for each metric a subject-by-period matrix, $Y_{s,p} = \ln \mathrm{AUC}_{s,p}$ or $\ln C_{\max,s,p}$, which feeds the statistical analysis directly.
+All conditions used the same toolchain, release flags, double precision, policy, and tie-breaking, on one thread of an Apple M4 Pro [@hoefler2015scientific]. Times are the estimates per call of Criterion, a benchmarking library for Rust that repeats each call after a warm-up period and gives a 95% bootstrap confidence interval (Supplemental 2). Before a batch was timed, the implementations were required to agree to a scaled difference of $10^{-9}$. The whole set of timings was run twice, and the first run is reported.
 
-The analysis is standard [@ichm13a; @schuirmann1987comparison]. In a complete two-sequence, two-period crossover, a fixed-effects model with sequence, subject within sequence, period, and treatment reduces to a within-subject contrast. With $d_s = \tfrac{1}{2}\left(Y_{s,2} - Y_{s,1}\right)$, the estimated log ratio of test to reference removes the period and subject effects together,
+### Exposure
 
-$$
-\hat{\theta} = \bar{d}_{RT} - \bar{d}_{TR}, \qquad
-\mathrm{SE}\left(\hat{\theta}\right) = s_d\sqrt{\frac{1}{n_{RT}} + \frac{1}{n_{TR}}}, \qquad
-\nu = n_{RT} + n_{TR} - 2
-$$
+Exposure was timed on `r fct$exp_N_min` to `r fct$exp_N_max` profiles of 24 samples, and on 128 profiles of `r fct$exp_T_min` to `r fct$exp_T_max` samples. The panel was the extrema with their times, the last observation, and \gls{AUC} and \gls{AUMC} by the linear, the linear-up/log-down, and the pure log-down rule, which the kernels compute in one pass. Three implementations were compared:
 
-where $s_d^2$ is the pooled variance of $d_s$ within sequences. The \gls{GMR} is $\exp(\hat{\theta})$, and a 90% \gls{CI}, $\exp\left(\hat{\theta} \pm t_{0.95,\nu}\,\mathrm{SE}\right)$, within 80.00%-125.00% is equivalent to rejecting both one-sided hypotheses of the \gls{TOST} at the 5% level. Other designs use the same fixed-effects model through \gls{OLS}.
+- the profile-wise reference;
+- an eager tensor implementation, in which every step is a separate whole-batch operation that stores its intermediate array; and
+- a fused kernel that makes one pass over the batch and keeps only the reduced results.
 
-Two pieces of work used synthetic data. The first was a worked trial of 24 subjects in a two-sequence, two-period crossover with a test bioavailability 95% that of the reference (Supplemental 2), analyzed as above for $\mathrm{AUC}_{\mathrm{last}}$ and $C_{\max}$, individually and jointly (both required to meet the limits), with the influence of each sample examined through the derivative of the \gls{GMR} with respect to it.
+The fused kernel was also run on three memory layouts of the same arrays:
 
-The second was a simulation of operating characteristics: trials of 8 to 64 subjects (500 per size) with an intra-subject \gls{CV} of 20% and an inter-subject \gls{CV} of 30%. The probability of concluding equivalence was estimated at a true \gls{GMR} of 1.05, for power, and at 1.25, for Type 1 error, using the standard \gls{TOST} of $\mathrm{AUC}_{\mathrm{last}}$, the joint \gls{TOST} of $\mathrm{AUC}_{\mathrm{last}}$ and $C_{\max}$, and a Studentized wild bootstrap-$t$ of $\mathrm{AUC}_{\mathrm{last}}$ (in the first 100 trials of each size). The scenarios were repeated with each post-dose concentration multiplied by 2.5 with a probability of 5%, to compare the standard analysis with the same analysis after the exclusion of observations flagged by point-level outlier screening. Excluding data after inspecting them is not an accepted regulatory procedure, so the screened analysis is a stress test. Decisions among methods were compared in 500 trials of 24 subjects with a true \gls{GMR} of 1.05 and 3% of concentrations contaminated. A workflow from simulated population pharmacokinetics through exposure and \gls{TOST} to power optimization, with analytical derivatives or finite differences, was timed as a tensor-resident pipeline and as a profile-wise loop for 960 to 19,200 simulated profiles (Supplemental 2).
+- profile-major, the usual $N \times T$ array, in which the samples of one profile are adjacent in memory;
+- time-major, a $T \times N$ array, in which the values of all profiles at one sample index are adjacent; and
+- blocked, an $N/8 \times T \times 8$ array, in which profiles are grouped in blocks of eight and the eight values at one sample index are adjacent within a block.
 
-## Cross-validation
+The time-major and blocked layouts were timed with the kernel alone and with the cost of converting from profile-major included.
 
-The implementation of the framework, `opnca` (version 0.1.4), was cross-validated against known answers, an independent implementation of the same calculations, and the open-source implementation \gls{PKNCA}, with differences examined as possible differences of policy before being treated as numerical errors.
+### Associative summaries
 
-The known answers were closed-form profiles and algebraic properties of the exposure calculation, such as homogeneity in concentration and invariance to a shared shift of times. Each test of the validation suite, with its oracle and comparison rule, is listed in Supplemental 3.
+Four properties of the summaries were checked on random profiles against whole-batch calculation, with 100 cases each: merging in any tree order, segment-tree updates, segmented scans, and agreement with the fused exposure kernel. Two timings were made. The first was the correction of the middle observation of profiles of `r fct$seg_T_min` to `r fct$seg_T_max` samples, by a segment-tree update and by rebuilding the summary of the whole profile from its observations. The second was a one-shot reduction of whole batches by summaries, against the fused exposure kernel.
 
-The independent implementation is a profile-wise version of the exposure, terminal, and bioequivalence calculations, written separately and sharing only low-level numerical helpers with the tensor-native version. For terminal selection it supports both naive refitting of every suffix and rolling sufficient statistics, which separates the benefit of mathematical reuse from that of tensor execution. The implementations were compared on randomized profiles (200 cases per property), and agreement was required before any timing was reported. With $t_{\mathrm{refit}}$, $t_{\mathrm{rolling}}$, and $t_{\mathrm{tensor}}$ the run times of the three conditions,
+### Terminal-phase selection
+
+Suffix selection was timed on `r fct$tsw_profiles` profiles of `r fct$T_typical` to `r fct$T_long` samples, and on `r fct$tN_min` to `r fct$tN_max` profiles of `r fct$tsw_samples_N` samples, with at least three points, an adjusted $R^2$ tolerance of $10^{-4}$, and $T_{\max}$ not excluded. Four conditions were compared: the reference refitting every suffix, the reference with rolling sufficient statistics, staged tensor selection, and an eager tensor variant that materializes every candidate. They were required to select the same windows and to agree on the fitted values.
+
+With $t_{\mathrm{refit}}$, $t_{\mathrm{rolling}}$, and $t_{\mathrm{tensor}}$ the run times of the first three conditions, the benefit of mathematical reuse and that of tensor execution were separated as
 
 $$
 S_{\mathrm{math}} = \frac{t_{\mathrm{refit}}}{t_{\mathrm{rolling}}}, \qquad
@@ -413,16 +413,29 @@ S_{\mathrm{execution}} = \frac{t_{\mathrm{rolling}}}{t_{\mathrm{tensor}}}, \qqua
 S_{\mathrm{combined}} = \frac{t_{\mathrm{refit}}}{t_{\mathrm{tensor}}} = S_{\mathrm{math}}\,S_{\mathrm{execution}},
 $$
 
-where $S_{\mathrm{execution}} \le 1$ would indicate no additional advantage from tensor execution, whatever the combined speedup. All timed conditions used the same toolchain, release flags, double precision, policy, and tie-breaking, on a single thread of an Apple M4 Pro [@hoefler2015scientific].
+where $S_{\mathrm{execution}} \le 1$ would indicate no additional advantage from tensor execution, whatever the combined speedup. Peak allocation of the eager and staged variants was recorded for `r fct$mem_profiles` profiles of `r fct$mem_samples` samples, as the peak above the starting level of a counting allocator during one call.
 
-\gls{PKNCA} [@denney2015pknca] and NonCompart [@kim2018noncompart], independently written open-source R packages, codify \gls{NCA} conventions and were used as external calculations, not as standards of truth, so agreement shows that the same conventions were implemented. Neither was a timing baseline, since an R package and a compiled implementation would confound language runtime with algorithm.
+## Cross-validation
 
-Four sets of comparisons were made. In the first, fixtures were generated from PKNCA (versions in Supplemental 3) for conventional handling of \gls{BLQ} and missing samples, for metrics derived from the first moment (\gls{AUMC}, mean residence time, and clearance and volumes for an intravenous bolus), and for a censored terminal fit against the Tobit half-life method on one manually chosen window, which separates the optimizer from window selection [@pknca_tobit_docs]. Relative tolerances (Supplemental 3) were set before the first-moment values were inspected. In the second, 300 simulated profiles were analyzed in both programs for the metrics in {{< crossref "FigPknca" >}}, in the third, the five participants of the example, and in the fourth, the 12 profiles of the Theoph data set distributed with R, analyzed by opnca, PKNCA, and NonCompart with each program choosing its own terminal window. Differences were relative to the value from the other program. Policies for integration, \gls{BLQ} and missing samples, and terminal windows were matched (Supplemental 3), and for linear segments of the \gls{AUMC} the trapezoid on the sampled products $t\,C$ used by PKNCA and, as documented, Phoenix WinNonlin was used in place of the exact integral [@purves1992optimum]. The bioequivalence statistics were also compared with an independent fixed-effects analysis of the same data.
+The implementation of the framework, opnca (version `r fct$core_version`), was cross-validated against known answers, an independent implementation of the same calculations, and the open-source programs \gls{PKNCA} and NonCompart, with differences examined as possible differences of policy before being treated as numerical errors.
+
+The known answers were closed-form profiles (a linear ramp, a monoexponential intravenous bolus, and a duplicated maximum) and algebraic properties of the exposure calculation, such as homogeneity in concentration and invariance of \gls{AUC} to a shared shift of times. Each test of the validation suite, with its oracle and comparison rule, is listed in Supplemental 3.
+
+The independent implementation is a profile-wise version of the exposure and terminal calculations, written separately and sharing only low-level numerical helpers with the tensor-native version. For terminal selection it supports both naive refitting of every suffix and rolling sufficient statistics. The two implementations were compared on randomized profiles (200 cases per property).
+
+\gls{PKNCA} [@denney2015pknca] and NonCompart [@kim2018noncompart], independently written open-source R packages, codify \gls{NCA} conventions and were used as external calculations, not as standards of truth, so agreement shows that the same conventions were implemented. Neither was a timing baseline, since an R package and a compiled implementation would confound language runtime with algorithm. Four sets of comparisons were made, with differences taken relative to the value from the other program:
+
+1. **Fixtures.** Profiles analyzed in PKNCA, with the values stored and each implementation required to reproduce them within a relative tolerance (Supplemental 3). They covered conventional handling of \gls{BLQ} and missing samples ($10^{-10}$), metrics derived from the first moment ($10^{-8}$, set before the values were inspected), and a censored terminal fit ($10^{-3}$). In the last, the six terminal samples of one profile (two below quantification) were fitted by the Tobit half-life method of PKNCA and by opnca on the same window, which separates the optimizer from window selection [@pknca_tobit_docs].
+2. **Simulated profiles.** `r fct$sim_n` profiles of a one-compartment model with first-order absorption and log-normal variability between profiles, with 8 to 12 samples from a 24 h schedule, actual times perturbed by 3\%, and a log-normal error of 0.10, analyzed in both programs for `r fct$ref_quantities` quantities (the quantities and the simulation parameters are in Supplemental 3).
+3. **Example participants.** The five participants of the example above.
+4. **Public data sets.** The `r fct$theoph_n` profiles of the Theoph data set (oral dosing) and the `r fct$indometh_n` profiles of the Indometh data set (intravenous bolus, first sample at 0.25 h, so with no concentration at the dose time), distributed with R, analyzed in opnca, PKNCA, and NonCompart, each choosing its own terminal window. For the intravenous profiles, opnca and NonCompart back-extrapolate the concentration at the dose time log-linearly from the first two samples (Supplemental 1), and PKNCA was given its own estimate as a sample at time zero.
+
+Settings were matched across programs (Supplemental 3): linear-up/log-down integration, the same handling of \gls{BLQ} and missing samples, and terminal windows of at least three points with an adjusted $R^2$ tolerance of $10^{-4}$, a positive slope, and $T_{\max}$ excluded. For linear segments of the \gls{AUMC}, the trapezoid on the sampled products $t\,C$ used by PKNCA and, as documented, Phoenix WinNonlin was used in place of the exact integral [@purves1992optimum].
 
 ## AI Use
 
-Large-language models (Claude Sonnet 5, GPT-5.6-Sol, and Gemini 3.8 Flash; versions and settings varied) were used for the implementation in code, much of the mathematics, and drafts of the text, tables, and figure code, under human direction and review: the framework, the specification of the calculations, and the design of the comparisons were directed throughout, and all output was reviewed manually. The code was checked by unit tests and by the comparisons above. Because the tests were also written with model assistance, the oracle of each is listed in Supplemental 3, and the repositories of the `opnca` engine and R package record the development history.
+Large-language models (Claude Sonnet 5, GPT-5.6-Sol, and Gemini 3.8 Flash; versions and settings varied) were used for the implementation in code, much of the mathematics, and drafts of the text, tables, and figure code, under human direction and review: the framework, the specification of the calculations, and the design of the comparisons were directed throughout, and all output was reviewed manually. The code was checked by unit tests and by the comparisons above. Because the tests were also written with model assistance, the oracle of each is listed in Supplemental 3, and the repositories of the opnca engine and R package record the development history.
 
 ## Availability
 
-`opnca` is open source under the Apache License 2.0, with the Rust engine at https://github.com/jprybylski/opnca (core version 0.1.4, commit c46b44c) and the R interface at https://github.com/jprybylski/opnca-r.
+opnca is open source under the Apache License 2.0, with the Rust engine at https://github.com/mantra-opnca/opnca (core version `r fct$core_version`) and the R interface at https://github.com/mantra-opnca/opnca-r.
