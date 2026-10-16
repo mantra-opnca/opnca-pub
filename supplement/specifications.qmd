@@ -2,7 +2,7 @@
 title: "Supplemental 2: Specifications of the simulations and benchmarks"
 format:
   docx:
-    reference-doc: ../templates/aaps-reference.docx
+    reference-doc: ../templates/aaps-reference-supplement.docx
 execute:
   echo: false
   warning: false

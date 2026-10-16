@@ -1,5 +1,5 @@
 ---
-pagetitle: "Tensor-Native Operator Noncompartmental Analysis: Introduction and Implementation"
+pagetitle: "Tensor-Native Operator Noncompartmental Analysis"
 bibliography: references.bib
 csl: csl/aaps-vancouver.csl
 format:
@@ -36,7 +36,7 @@ open on purpose, not resolved by this restructuring pass.
 -->
 
 ::: {custom-style="Title"}
-Tensor-Native Operator Noncompartmental Analysis: Introduction and Implementation
+Tensor-Native Operator Noncompartmental Analysis
 :::
 
 ## Abstract {.unnumbered}

@@ -1,24 +1,24 @@
 ---
-title: "Tensor-Native Operator Noncompartmental Analysis: Introduction and Implementation"
+title: "Tensor-Native Operator Noncompartmental Analysis"
 document-status: "Manuscript Draft"
 address:
-  - "[TODO: corresponding author mailing address, line 1]"
-  - "[TODO: line 2 -- city, state/nation, postal code]"
+  - "225 Binney Street, Bldg. 1"
+  - "Cambridge, MA 02142"
 title-page-extra:
   - label: "Running Head"
-    value: "[TODO: <50 characters including spaces, e.g. \"Tensor-Native Operator NCA\"]"
+    value: "Tensor-Native Operator NCA"
   - label: "Author(s)"
-    value: "[TODO: full first names, no degrees, in author order]"
+    value: "John P. Prybylski"
   - label: "Affiliation(s)"
-    value: "[TODO: department, institution, city, state/nation -- one entry per author]"
+    value: "Biogen, Cambridge, MA"
   - label: "Corresponding Author"
-    value: "[TODO: name]"
+    value: "John P. Prybylski"
   - label: "Corresponding Author Email"
-    value: "[TODO]"
+    value: "john.prybylski@biogen.com"
   - label: "Corresponding Author Phone"
-    value: "[TODO: office/cellular]"
+    value: "959-746-0758"
   - label: "Conflicts of Interest"
-    value: "[TODO: all authors' conflicts, or an explicit statement of none, per the AAPS Journals Ethics Policy]"
+    value: "Author is an employee and shaeholder for Biogen."
 format:
   docx:
     filters: [quarto-plus, quartifyr]

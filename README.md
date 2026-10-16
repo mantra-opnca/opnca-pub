@@ -73,6 +73,9 @@ publication/
       └── add_continuous_line_numbers.py   # one-time reference-docx patch
 ```
 
+The supplements use `templates/aaps-reference-supplement.docx`, the same reference document without line numbers.
+
+
 ## Why this structure (AAPS Journal's actual requirements)
 
 Fetched directly from AAPS's Instructions for Authors PDF (Original Research

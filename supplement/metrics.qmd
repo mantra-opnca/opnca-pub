@@ -2,7 +2,7 @@
 title: "Supplemental 1: Computation of NCA metrics in TNO-NCA"
 format:
   docx:
-    reference-doc: ../templates/aaps-reference.docx
+    reference-doc: ../templates/aaps-reference-supplement.docx
 execute:
   echo: false
   warning: false

@@ -2,7 +2,7 @@
 title: "Supplemental 3: Validation of the TNO-NCA implementation"
 format:
   docx:
-    reference-doc: ../templates/aaps-reference.docx
+    reference-doc: ../templates/aaps-reference-supplement.docx
 execute:
   echo: false
   warning: false
