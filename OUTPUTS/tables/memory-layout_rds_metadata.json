@@ -80,15 +80,15 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01_generate_tables.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-10-12 21:27:36"
+    "latest_time": "2026-10-15 22:16:07"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/memory-layout.rds",
-    "creation_time": "2026-10-13 10:59:29",
+    "creation_time": "2026-10-19 18:36:33",
     "file_type": "rds",
     "meta_type": "NA",
-    "hash": "ba4b2e96be790f1d6959eb90ebb61b139d5cdcf9006dc60bce19d4944d6905c9",
+    "hash": "a70e00790d12fd75426797270cf1cb12a39791c6c6147faf610e6111a96af553",
     "table1": false,
     "footnotes": {
       "equations": [],

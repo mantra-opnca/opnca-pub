@@ -1,0 +1,10 @@
+tag,role,cpu,machine_type,zone,vcpu,rustc,rustflags
+c3,primary,Intel(R) Xeon(R) Platinum 8481C CPU @ 2.70GHz,c3-standard-4,us-central1-a,4,1.98.0,
+c3-native,native,Intel(R) Xeon(R) Platinum 8481C CPU @ 2.70GHz,c3-standard-4,us-central1-a,4,1.98.0,-C target-cpu=native
+c3-rep,replicate,Intel(R) Xeon(R) Platinum 8481C CPU @ 2.70GHz,c3-standard-4,us-central1-a,4,1.98.0,
+c4a,primary,Neoverse-V2,c4a-standard-4,us-central1-b,4,1.98.0,
+c4a-native,native,Neoverse-V2,c4a-standard-4,us-central1-b,4,1.98.0,-C target-cpu=native
+c4a-rep,replicate,Neoverse-V2,c4a-standard-4,us-central1-b,4,1.98.0,
+c4d,primary,AMD EPYC 9B45,c4d-standard-4,us-east1-b,4,1.98.0,
+c4d-native,native,AMD EPYC 9B45,c4d-standard-4,us-east1-b,4,1.98.0,-C target-cpu=native
+c4d-rep,replicate,AMD EPYC 9B45,c4d-standard-4,us-east1-b,4,1.98.0,

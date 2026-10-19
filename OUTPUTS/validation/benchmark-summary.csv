@@ -1,16 +1,11 @@
 name,value,definition
-drift_times_median,0.01688034188034182,median |second run / first run - 1| over every timed measurement
-drift_times_max,0.2586431190128907,largest |second run / first run - 1| over every timed measurement
-drift_ratios_median,0.016077695270382053,median |second run / first run - 1| over the benchmark ratios
+drift_times_median,0.0022681150769965353,median |second run / first run - 1| over every timed measurement
+drift_times_max,0.12480642115203011,largest |second run / first run - 1| over every timed measurement
+drift_ratios_median,0.003239468748436003,median |second run / first run - 1| over the benchmark ratios
 ratios_n,100,number of ratios compared between the two runs
-ratios_over_10pct,5,ratios whose second run differs from the first by more than 10%
-controls_n,121,"number of control measurements (same harness, earlier and current code, alternated)"
-controls_same_old,0.016477034894782916,median |old2/old1 - 1|: earlier code repeated
-controls_same_new,0.018383155138555596,median |new2/new1 - 1|: current code repeated
-controls_code_old1_new1,0.32297424834838884,"median |new1/old1 - 1|: earlier against current code, first pair"
-controls_code_old2_new2,0.30240851484062103,"median |new2/old2 - 1|: earlier against current code, second pair"
-ci_width_median,0.005513723585134728,median (upper - lower bound) / mean over all timed measurements
-ci_width_max,0.18033529678296337,largest (upper - lower bound) / mean over all timed measurements
+ratios_over_10pct,0,ratios whose second run differs from the first by more than 10%
+ci_width_median,0.0013329132636987133,median (upper - lower bound) / mean over all timed measurements
+ci_width_max,0.0314738222536063,largest (upper - lower bound) / mean over all timed measurements
 agreement_primary_n,109,"agreement checks made before timing, primary run"
 agreement_primary_max,1.161e-11,"largest scaled difference in the agreement checks, primary run"
 agreement_replicate_n,109,"agreement checks made before timing, replicate run"

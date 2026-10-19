@@ -1,0 +1,170 @@
+   Compiling opnca-benches v0.1.4 (/Users/jprybylski/opnca-bench/benches)
+    Finished `bench` profile [optimized] target(s) in 1.37s
+     Running associative.rs (target/release/deps/associative-1245df5edb7c8ac7)
+Gnuplot not found, using plotters backend
+Benchmarking streaming_ingestion/streaming_append_all/16
+Benchmarking streaming_ingestion/streaming_append_all/16: Warming up for 1.0000 s
+Benchmarking streaming_ingestion/streaming_append_all/16: Collecting 20 samples in estimated 3.0001 s (6.0M iterations)
+Benchmarking streaming_ingestion/streaming_append_all/16: Analyzing
+streaming_ingestion/streaming_append_all/16
+                        time:   [486.12 ns 486.21 ns 486.31 ns]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low mild
+  1 (5.00%) high mild
+Benchmarking streaming_ingestion/sequential_fold/16
+Benchmarking streaming_ingestion/sequential_fold/16: Warming up for 1.0000 s
+Benchmarking streaming_ingestion/sequential_fold/16: Collecting 20 samples in estimated 3.0001 s (6.1M iterations)
+Benchmarking streaming_ingestion/sequential_fold/16: Analyzing
+streaming_ingestion/sequential_fold/16
+                        time:   [487.38 ns 487.62 ns 487.83 ns]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking streaming_ingestion/tree_reduction/16
+Benchmarking streaming_ingestion/tree_reduction/16: Warming up for 1.0000 s
+Benchmarking streaming_ingestion/tree_reduction/16: Collecting 20 samples in estimated 3.0001 s (8.6M iterations)
+Benchmarking streaming_ingestion/tree_reduction/16: Analyzing
+streaming_ingestion/tree_reduction/16
+                        time:   [390.71 ns 390.75 ns 390.82 ns]
+Found 4 outliers among 20 measurements (20.00%)
+  1 (5.00%) low severe
+  1 (5.00%) high mild
+  2 (10.00%) high severe
+Benchmarking streaming_ingestion/streaming_append_all/64
+Benchmarking streaming_ingestion/streaming_append_all/64: Warming up for 1.0000 s
+Benchmarking streaming_ingestion/streaming_append_all/64: Collecting 20 samples in estimated 3.0001 s (1.5M iterations)
+Benchmarking streaming_ingestion/streaming_append_all/64: Analyzing
+streaming_ingestion/streaming_append_all/64
+                        time:   [1.9929 µs 1.9934 µs 1.9938 µs]
+Benchmarking streaming_ingestion/sequential_fold/64
+Benchmarking streaming_ingestion/sequential_fold/64: Warming up for 1.0000 s
+Benchmarking streaming_ingestion/sequential_fold/64: Collecting 20 samples in estimated 3.0004 s (1.5M iterations)
+Benchmarking streaming_ingestion/sequential_fold/64: Analyzing
+streaming_ingestion/sequential_fold/64
+                        time:   [1.9992 µs 2.0003 µs 2.0017 µs]
+Benchmarking streaming_ingestion/tree_reduction/64
+Benchmarking streaming_ingestion/tree_reduction/64: Warming up for 1.0000 s
+Benchmarking streaming_ingestion/tree_reduction/64: Collecting 20 samples in estimated 3.0001 s (2.0M iterations)
+Benchmarking streaming_ingestion/tree_reduction/64: Analyzing
+streaming_ingestion/tree_reduction/64
+                        time:   [1.4098 µs 1.4102 µs 1.4106 µs]
+Benchmarking streaming_ingestion/streaming_append_all/256
+Benchmarking streaming_ingestion/streaming_append_all/256: Warming up for 1.0000 s
+Benchmarking streaming_ingestion/streaming_append_all/256: Collecting 20 samples in estimated 3.0015 s (352k iterations)
+Benchmarking streaming_ingestion/streaming_append_all/256: Analyzing
+streaming_ingestion/streaming_append_all/256
+                        time:   [8.3570 µs 8.3627 µs 8.3715 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high severe
+Benchmarking streaming_ingestion/sequential_fold/256
+Benchmarking streaming_ingestion/sequential_fold/256: Warming up for 1.0000 s
+Benchmarking streaming_ingestion/sequential_fold/256: Collecting 20 samples in estimated 3.0010 s (358k iterations)
+Benchmarking streaming_ingestion/sequential_fold/256: Analyzing
+streaming_ingestion/sequential_fold/256
+                        time:   [8.3575 µs 8.3591 µs 8.3612 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking streaming_ingestion/tree_reduction/256
+Benchmarking streaming_ingestion/tree_reduction/256: Warming up for 1.0000 s
+Benchmarking streaming_ingestion/tree_reduction/256: Collecting 20 samples in estimated 3.0009 s (581k iterations)
+Benchmarking streaming_ingestion/tree_reduction/256: Analyzing
+streaming_ingestion/tree_reduction/256
+                        time:   [6.2146 µs 6.2160 µs 6.2175 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+Benchmarking streaming_ingestion/streaming_append_all/1024
+Benchmarking streaming_ingestion/streaming_append_all/1024: Warming up for 1.0000 s
+Benchmarking streaming_ingestion/streaming_append_all/1024: Collecting 20 samples in estimated 3.0055 s (87k iterations)
+Benchmarking streaming_ingestion/streaming_append_all/1024: Analyzing
+streaming_ingestion/streaming_append_all/1024
+                        time:   [33.875 µs 33.894 µs 33.916 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking streaming_ingestion/sequential_fold/1024
+Benchmarking streaming_ingestion/sequential_fold/1024: Warming up for 1.0000 s
+Benchmarking streaming_ingestion/sequential_fold/1024: Collecting 20 samples in estimated 3.0070 s (88k iterations)
+Benchmarking streaming_ingestion/sequential_fold/1024: Analyzing
+streaming_ingestion/sequential_fold/1024
+                        time:   [33.911 µs 33.935 µs 33.961 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking streaming_ingestion/tree_reduction/1024
+Benchmarking streaming_ingestion/tree_reduction/1024: Warming up for 1.0000 s
+Benchmarking streaming_ingestion/tree_reduction/1024: Collecting 20 samples in estimated 3.0001 s (123k iterations)
+Benchmarking streaming_ingestion/tree_reduction/1024: Analyzing
+streaming_ingestion/tree_reduction/1024
+                        time:   [20.520 µs 20.525 µs 20.534 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+
+AGREEMENT segment_tree_point_update N=1 T=16 update_vs_rebuild max_diff=0.000e0
+Benchmarking segment_tree_point_update/segment_tree_update/16
+Benchmarking segment_tree_point_update/segment_tree_update/16: Warming up for 1.0000 s
+Benchmarking segment_tree_point_update/segment_tree_update/16: Collecting 20 samples in estimated 3.0000 s (32M iterations)
+Benchmarking segment_tree_point_update/segment_tree_update/16: Analyzing
+segment_tree_point_update/segment_tree_update/16
+                        time:   [93.610 ns 93.657 ns 93.693 ns]
+Benchmarking segment_tree_point_update/full_recompute/16
+Benchmarking segment_tree_point_update/full_recompute/16: Warming up for 1.0000 s
+Benchmarking segment_tree_point_update/full_recompute/16: Collecting 20 samples in estimated 3.0000 s (8.7M iterations)
+Benchmarking segment_tree_point_update/full_recompute/16: Analyzing
+segment_tree_point_update/full_recompute/16
+                        time:   [341.98 ns 342.10 ns 342.26 ns]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+AGREEMENT segment_tree_point_update N=1 T=64 update_vs_rebuild max_diff=0.000e0
+Benchmarking segment_tree_point_update/segment_tree_update/64
+Benchmarking segment_tree_point_update/segment_tree_update/64: Warming up for 1.0000 s
+Benchmarking segment_tree_point_update/segment_tree_update/64: Collecting 20 samples in estimated 3.0000 s (15M iterations)
+Benchmarking segment_tree_point_update/segment_tree_update/64: Analyzing
+segment_tree_point_update/segment_tree_update/64
+                        time:   [195.09 ns 195.17 ns 195.28 ns]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking segment_tree_point_update/full_recompute/64
+Benchmarking segment_tree_point_update/full_recompute/64: Warming up for 1.0000 s
+Benchmarking segment_tree_point_update/full_recompute/64: Collecting 20 samples in estimated 3.0001 s (2.0M iterations)
+Benchmarking segment_tree_point_update/full_recompute/64: Analyzing
+segment_tree_point_update/full_recompute/64
+                        time:   [1.5905 µs 1.5917 µs 1.5932 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+AGREEMENT segment_tree_point_update N=1 T=256 update_vs_rebuild max_diff=0.000e0
+Benchmarking segment_tree_point_update/segment_tree_update/256
+Benchmarking segment_tree_point_update/segment_tree_update/256: Warming up for 1.0000 s
+Benchmarking segment_tree_point_update/segment_tree_update/256: Collecting 20 samples in estimated 3.0000 s (9.4M iterations)
+Benchmarking segment_tree_point_update/segment_tree_update/256: Analyzing
+segment_tree_point_update/segment_tree_update/256
+                        time:   [320.07 ns 320.17 ns 320.34 ns]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking segment_tree_point_update/full_recompute/256
+Benchmarking segment_tree_point_update/full_recompute/256: Warming up for 1.0000 s
+Benchmarking segment_tree_point_update/full_recompute/256: Collecting 20 samples in estimated 3.0005 s (582k iterations)
+Benchmarking segment_tree_point_update/full_recompute/256: Analyzing
+segment_tree_point_update/full_recompute/256
+                        time:   [5.2201 µs 5.2220 µs 5.2240 µs]
+AGREEMENT segment_tree_point_update N=1 T=1024 update_vs_rebuild max_diff=0.000e0
+Benchmarking segment_tree_point_update/segment_tree_update/1024
+Benchmarking segment_tree_point_update/segment_tree_update/1024: Warming up for 1.0000 s
+Benchmarking segment_tree_point_update/segment_tree_update/1024: Collecting 20 samples in estimated 3.0000 s (7.2M iterations)
+Benchmarking segment_tree_point_update/segment_tree_update/1024: Analyzing
+segment_tree_point_update/segment_tree_update/1024
+                        time:   [420.52 ns 420.60 ns 420.71 ns]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking segment_tree_point_update/full_recompute/1024
+Benchmarking segment_tree_point_update/full_recompute/1024: Warming up for 1.0000 s
+Benchmarking segment_tree_point_update/full_recompute/1024: Collecting 20 samples in estimated 3.0037 s (125k iterations)
+Benchmarking segment_tree_point_update/full_recompute/1024: Analyzing
+segment_tree_point_update/full_recompute/1024
+                        time:   [24.171 µs 24.182 µs 24.189 µs]
+
+Benchmarking segmented_scan_multidose/segmented_scan_batch
+Benchmarking segmented_scan_multidose/segmented_scan_batch: Warming up for 1.0000 s
+Benchmarking segmented_scan_multidose/segmented_scan_batch: Collecting 20 samples in estimated 3.0059 s (20k iterations)
+Benchmarking segmented_scan_multidose/segmented_scan_batch: Analyzing
+segmented_scan_multidose/segmented_scan_batch
+                        time:   [154.28 µs 154.33 µs 154.38 µs]
+

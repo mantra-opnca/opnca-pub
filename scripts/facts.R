@@ -80,14 +80,12 @@ bs <- function(name) one(bsum$value[bsum$name == name], name)
 vsum <- rd(V, "validation-summary.csv")
 vs <- function(name) { v <- one(vsum$value[vsum$name == name], name); n <- suppressWarnings(as.numeric(v)); if (is.na(n)) v else n }
 rep_bench <- rd(V, "benchmark-measurements-replicate.csv")
-earlier_bench <- rd(V, "benchmark-measurements-earlier.csv")
-noiseless_bench <- rd(V, "benchmark-measurements-noiseless.csv")
 bmk <- function(d, harness, group, condition, size) {
   v <- d$mean_us[d$harness == harness & d$group == group & d$condition == condition & d$size == as.character(size)]
   one(v, paste(harness, group, condition, size))
 }
-mem <- rd(V, "terminal-memory.csv"); mem_old <- rd(V, "terminal-memory-earlier.csv")
-stopifnot(nrow(mem) == 1L, nrow(mem_old) == 1L)
+mem <- rd(V, "terminal-memory.csv")
+stopifnot(nrow(mem) == 1L)
 
 # ============================================================ BENCHMARKS (main text)
 # -- agreement before timing and repeatability
@@ -165,7 +163,7 @@ fact("ns_staged_max", f_dec(ns_N[length(ns_N)], 0), ns_N[length(ns_N)], "termina
 fact("tN_min", f_int(min(tN)), min(tN), "benchmark-measurements.csv"); fact("tN_max", f_int(max(tN)), max(tN), "benchmark-measurements.csv")
 
 # ratios at named sizes
-tmin <- min(tT); tref <- 192; tcross <- 384; tmax <- max(tT)
+tmin <- min(tT); tref <- 48; tcross <- 96; tmax <- max(tT)
 sm <- function(t, run = "primary") rat(paste0("terminal S_math, T=", t), run)
 se <- function(t, run = "primary") rat(paste0("terminal S_execution, T=", t), run)
 sc <- function(t, run = "primary") rat(paste0("terminal S_combined, T=", t), run)
@@ -183,18 +181,19 @@ fact("sm_long_int", f_dec(sm(tmax), 0), sm(tmax), "terminal S_math at the longes
 fact("se_typ", f_dec(se(tmin), 2), se(tmin), "terminal S_execution at the shortest length")
 fact("se_typ_1", f_dec(se(tmin), 1), se(tmin), "terminal S_execution at the shortest length, one decimal")
 fact("se_typ_rep", f_dec(se(tmin, "replicate"), 2), se(tmin, "replicate"), "second run")
-fact("se_mid", f_dec(se(tref), 2), se(tref), "terminal S_execution at 192 samples")
+fact("se_mid", f_dec(se(tref), 2), se(tref), "terminal S_execution at the mid length")
 fact("se_mid_rep", f_dec(se(tref, "replicate"), 2), se(tref, "replicate"), "second run")
-fact("se_cross_runs", same_or_pair(se(tcross), se(tcross, "replicate"), 2), NA, "terminal S_execution at 384 samples, both runs")
-fact("se_cross", f_dec(se(tcross), 2), se(tcross), "terminal S_execution at 384 samples")
+fact("se_cross_runs", same_or_pair(se(tcross), se(tcross, "replicate"), 2), NA, "terminal S_execution at the crossing length, both runs")
+fact("se_cross", f_dec(se(tcross), 2), se(tcross), "terminal S_execution at the crossing length")
 fact("se_long", f_dec(se(tmax), 2), se(tmax), "terminal S_execution at the longest length")
 fact("sc_typ", f_dec(sc(tmin), 2), sc(tmin), "terminal S_combined at the shortest length")
 fact("sc_typ_1", f_dec(sc(tmin), 1), sc(tmin), "terminal S_combined at the shortest length, one decimal")
 fact("sc_long", f_dec(sc(tmax), 1), sc(tmax), "terminal S_combined at the longest length")
-claim(abs(se(tref) - 1) < 0.05 && abs(se(tref, "replicate") - 1) < 0.15, "S_execution is about 1 at 192 samples")
-claim(all(sapply(tT[tT >= tcross], se) < 1) && all(sapply(tT[tT >= tcross], se, run = "replicate") < 1), "S_execution is below 1 from 384 samples in both runs")
-claim(all(sapply(tT[tT < tcross & tT <= 96], se) > 1), "S_execution is above 1 up to 96 samples")
-claim(abs(sm(tmin) - 1) < 0.05 && se(tmin) > 1.2, "at the typical length the saving is from tensor execution, not from reuse of sums")
+claim(abs(se(tref) - 1) < 0.05 && abs(se(tref, "replicate") - 1) < 0.05, "S_execution is about 1 at the mid length")
+claim(all(sapply(tT[tT >= tcross], se) < 1) && all(sapply(tT[tT >= tcross], se, run = "replicate") < 1), "S_execution is below 1 from the crossing length in both runs")
+claim(all(sapply(tT[tT < tref], se) > 1) && all(sapply(tT[tT < tref], se, run = "replicate") > 1), "S_execution is above 1 below the mid length in both runs")
+claim(abs(sm(tmin) - 1) < 0.05 && sc(tmin) < 1.1 && sc(tmin, "replicate") < 1.1, "at the typical length neither reuse of sums nor tensor execution gives a saving of more than 10%")
+claim(max(sapply(tT, se)) < 1.2, "S_execution never exceeds 1.2")
 claim(se(tmax) < 1 && sm(tmax) > 5, "the saving at long profiles is mathematical reuse, and the execution ratio is below 1")
 
 # profile-count sweep (24 samples)
@@ -212,7 +211,6 @@ fact("mem_staged", f_bytes(mem$staged_peak_bytes), mem$staged_peak_bytes, "termi
 fact("mem_ratio", f_dec(mem$eager_peak_bytes / mem$staged_peak_bytes, 0), mem$eager_peak_bytes / mem$staged_peak_bytes, "terminal-memory.csv")
 fact("mem_profiles", f_int(mem$profiles), mem$profiles, "terminal-memory.csv")
 fact("mem_samples", f_int(mem$samples), mem$samples, "terminal-memory.csv")
-fact("mem_staged_old", f_bytes(mem_old$staged_peak_bytes), mem_old$staged_peak_bytes, "terminal-memory-earlier.csv")
 
 # ============================================================ VALIDATION
 f_pow10 <- function(x) {                     # 10⁻¹², the power of ten that bounds x
@@ -346,6 +344,7 @@ fact("ex_points", c("1"="one","2"="two","3"="three","4"="four","5"="five")[[as.c
 f_list <- function(x, f = f_int) { x <- sort(unique(x)); n <- length(x)
   if (n == 1) f(x) else if (n == 2) paste(f(x), collapse = " and ") else paste0(paste(f(x[-n]), collapse = ", "), ", and ", f(x[n])) }
 f_pct_range <- function(x, d = 0) paste(f_pct(min(x), d), "to", f_pct(max(x), d))
+f_prange <- function(x, d) if (f_pct(min(x), d) == f_pct(max(x), d)) f_pct(min(x), d) else f_pct_range(x, d)
 fact("grid_exp_N", f_list(rsize("exposure fused/reference, N=")), NA, "benchmark-ratios.csv")
 fact("grid_exp_T", f_list(rsize("exposure fused/reference, T=")), NA, "benchmark-ratios.csv")
 fact("grid_seg_T", f_list(rsize("segment tree factor, T=")), NA, "benchmark-ratios.csv")
@@ -375,26 +374,97 @@ for (k in names(kinds)) {
   if (length(hit)) phr <- c(phr, sprintf(kinds[[k]], f_list(as.numeric(sub(k, "", hit, fixed = TRUE)))))
 }
 claim(all(sapply(over10, function(r) any(startsWith(r, names(kinds))))), "every ratio above 10% has a description in facts.R")
-fact("over10_list", paste0(paste(phr[-length(phr)], collapse = ", "), ", and ", phr[length(phr)]), NA, "benchmark-ratios.csv: drift_max > 10%")
+fact("over10_list", if (length(phr)) paste0(paste(phr[-length(phr)], collapse = ", "), if (length(phr) > 1) ", and " else "", phr[length(phr)]) else "none", NA, "benchmark-ratios.csv: drift_max > 10%")
+fact("over10_sentence", if (length(over10)) sprintf("%s of the %s ratios differed by more than 10%% (%s); these are the quantities for which a second value or a range is given in the main text", f_int(length(over10)), f_int(bs("ratios_n")), fct$over10_list)
+                        else sprintf("none of the %s ratios differed by more than 10%%", f_int(bs("ratios_n"))), NA, "benchmark-ratios.csv: drift_max > 10%, in words")
 
-fact("ctl_same_range", f_pct_range(c(bs("controls_same_old"), bs("controls_same_new")), 1), NA, "benchmark-summary.csv")
-fact("ctl_code_range", f_pct_range(c(bs("controls_code_old1_new1"), bs("controls_code_old2_new2")), 0), NA, "benchmark-summary.csv")
-ctl <- rd(V, "benchmark-controls.csv")
-ctl_us <- function(h, g, c, s, code) {          # mean of the two alternated runs of one code
-  r <- ctl[ctl$harness == h & ctl$group == g & ctl$condition == c & ctl$size == s, ]
-  stopifnot(nrow(r) == 1L); mean(unlist(r[paste0(code, c(1, 2))]))
-}
-for (nm in list(c("ref", "auc", "exposure_metrics", "reference"), c("fused", "auc", "exposure_metrics", "tensor:fused"),
-                c("blocked", "layout_simd", "layout_by_profiles_t24", "blocked_aosoa:kernel_only"))) {
-  fact(paste0("ctl_", nm[1], "_old"), f_dec(ctl_us(nm[2], nm[3], nm[4], 128, "old"), 0), NA, "benchmark-controls.csv: mean of the alternated runs, earlier code")
-  fact(paste0("ctl_", nm[1], "_new"), f_dec(ctl_us(nm[2], nm[3], nm[4], 128, "new"), 0), NA, "benchmark-controls.csv: mean of the alternated runs, current code")
-}
-fact("blk128_old", f_dec(rat("layout blocked/profile-major, N=128", "earlier"), 2), NA, "benchmark-ratios.csv (earlier code)")
-fact("blk128_new", f_dec(rat("layout blocked/profile-major, N=128"), 2), NA, "benchmark-ratios.csv")
-fact("apso128_old", f_dec(rat("apso/fused, N=128", "earlier"), 1), NA, "benchmark-ratios.csv (earlier code)")
-fact("apso128_new", f_dec(rat("apso/fused, N=128"), 1), NA, "benchmark-ratios.csv")
-claim(rat("apso/fused, N=128", "earlier") > rat("apso/fused, N=128") && mean(c(bs("controls_code_old1_new1"), bs("controls_code_old2_new2"))) > 0.2,
-      "the current code is slower than the earlier code, and the summary-to-fused ratio fell")
+
+# ============================================================ OTHER PROCESSORS (Supplement 2, Results, Discussion)
+# The primary result is the first complete run on one Google Compute Engine virtual machine (PRIMARY of
+# scripts/collect_benchmarks.py). The same harnesses were run on two other server processors, each twice, and with the
+# code built for the processor (scripts/cloud_bench.sh, tidied by scripts/collect_platforms.py).
+primary_tag <- "c3"
+plat <- rd(V, "platforms.csv")
+pr <- rd(V, "benchmark-platform-ratios.csv")
+psum <- rd(V, "benchmark-platform-summary.csv")
+ps <- function(name) one(psum$value[psum$name == name], name)
+prat <- function(name, tag) one(pr[[make.names(tag)]][pr$ratio == name], paste(name, tag))
+# the primary run in benchmark-ratios.csv and the same run in the platform table must be one and the same
+claim(isTRUE(all.equal(unname(sapply(ratios$ratio, prat, tag = primary_tag)), ratios$primary)), "the primary run is the first baseline run of the primary processor")
+claim(isTRUE(all.equal(unname(sapply(ratios$ratio, prat, tag = paste0(primary_tag, "-rep"))), ratios$replicate)), "the replicate is the second baseline run of the primary processor")
+claim(plat$role[plat$tag == primary_tag] == "primary", "the primary processor has a baseline run")
+firsts <- plat$tag[plat$role == "primary"]                       # first baseline run on each processor
+others <- setdiff(firsts, primary_tag)                            # the processors other than the primary
+stopifnot(length(others) >= 1L)
+cloud_se <- function(t) sapply(others, function(g) prat(paste0("terminal S_execution, T=", t), g))
+cloud_sm <- function(t) sapply(others, function(g) prat(paste0("terminal S_math, T=", t), g))
+cloud_sc <- function(t) sapply(others, function(g) prat(paste0("terminal S_combined, T=", t), g))
+allp <- c(primary_tag, others)
+all_rat <- function(name) sapply(allp, function(g) prat(name, g))
+cpu_name <- function(x) trimws(gsub("\\(R\\)|CPU @.*$|Processor", "", x))
+art_name <- function(x) paste("an", ifelse(grepl("Neoverse", x), paste("Arm", x), x))
+cpus <- art_name(cpu_name(plat$cpu[match(others, plat$tag)]))
+fact("pl_primary_tag", primary_tag, NA, "tag of the primary run (scripts/collect_benchmarks.py PRIMARY)")
+fact("pl_primary_cpu", sub("^an ", "", art_name(cpu_name(plat$cpu[plat$tag == primary_tag]))), NA, "platforms.csv: lscpu model name of the primary processor")
+fact("pl_primary_type", plat$machine_type[plat$tag == primary_tag], NA, "platforms.csv: machine type of the primary run")
+fact("pl_primary_zone", plat$zone[plat$tag == primary_tag], NA, "platforms.csv: zone of the primary run")
+fact("pl_primary_rustc", plat$rustc[plat$tag == primary_tag], NA, "platforms.csv: rustc of the primary run")
+fact("pl_n", f_word(length(others)), length(others), "platforms.csv: processors other than the primary one")
+fact("pl_n_all", f_word(length(others) + 1L), length(others) + 1L, "platforms.csv: processors including the primary one")
+fact("pl_cpus", if (length(cpus) == 1L) cpus else if (length(cpus) == 2L) paste(cpus, collapse = " and ") else paste0(paste(cpus[-length(cpus)], collapse = ", "), ", and ", cpus[length(cpus)]), NA, "platforms.csv: lscpu model names of the other processors")
+fact("pl_n_runs_all", if (nrow(plat) <= 12) f_word(nrow(plat)) else f_int(nrow(plat)), nrow(plat), "platforms.csv: complete runs of the timing harnesses, all processors")
+vc <- unique(plat$vcpu); stopifnot(length(vc) == 1L)
+fact("pl_vcpu", f_word(as.integer(vc)), as.integer(vc), "platforms.csv: virtual CPUs of the machine types")
+fact("pl_se_typ", f_range(cloud_se(tmin), 2), NA, "benchmark-platform-ratios.csv: S_execution at the shortest length, other processors")
+fact("pl_se_mid", f_range(cloud_se(tref), 2), NA, "benchmark-platform-ratios.csv: S_execution at the mid length, other processors")
+fact("pl_se_max", f_dec(max(sapply(tT, function(t) max(c(se(t), cloud_se(t))))), 2), NA, "benchmark-platform-ratios.csv: largest S_execution over the lengths and all processors")
+fact("pl_sm_typ", f_range(cloud_sm(tmin), 2), NA, "benchmark-platform-ratios.csv: S_math at the shortest length, other processors")
+fact("pl_sm_long", f_range(cloud_sm(tmax), 1), NA, "benchmark-platform-ratios.csv: S_math at the longest length, other processors")
+fact("pl_sm_long_all", f_range(all_rat(paste0("terminal S_math, T=", tmax)), 1), NA, "benchmark-platform-ratios.csv: S_math at the longest length, all processors")
+fact("pl_sc_typ", f_range(cloud_sc(tmin), 2), NA, "benchmark-platform-ratios.csv: S_combined at the shortest length, other processors")
+fact("pl_sc_typ_all", f_range(all_rat(paste0("terminal S_combined, T=", tmin)), 2), NA, "benchmark-platform-ratios.csv: S_combined at the shortest length, all processors")
+fact("pl_sc_long", f_range(cloud_sc(tmax), 1), NA, "benchmark-platform-ratios.csv: S_combined at the longest length, other processors")
+fact("pl_sc_long_all", f_range(all_rat(paste0("terminal S_combined, T=", tmax)), 1), NA, "benchmark-platform-ratios.csv: S_combined at the longest length, all processors")
+fact("pl_se_cross", f_range(all_rat(paste0("terminal S_execution, T=", tcross)), 2), NA, "benchmark-platform-ratios.csv: S_execution at the crossing length, all processors")
+fact("pl_se_long", f_range(all_rat(paste0("terminal S_execution, T=", tmax)), 2), NA, "benchmark-platform-ratios.csv: S_execution at the longest length, all processors")
+fact("pl_seN_max_n", f_range(all_rat(paste0("terminal S_execution, N=", max(tN))), 2), NA, "benchmark-platform-ratios.csv: S_execution at the largest batch, all processors")
+fact("pl_fused", f_range(c(all_rat("exposure fused/reference, N=2048"), all_rat("exposure fused/reference, T=96")), 2), NA, "benchmark-platform-ratios.csv: fused / reference, all processors")
+fact("pl_eager", f_range(c(all_rat("exposure eager/reference, N=2048"), all_rat("exposure eager/reference, T=96")), 1), NA, "benchmark-platform-ratios.csv: eager / reference, all processors")
+fact("pl_blocked", f_range(c(all_rat("layout blocked/profile-major, N=2048"), all_rat("layout blocked/profile-major, T=24")), 2), NA, "benchmark-platform-ratios.csv: blocked / profile-major, all processors")
+fact("pl_seg_min", f_range(all_rat("segment tree factor, T=16"), 1), NA, "benchmark-platform-ratios.csv: segment tree factor at the shortest profile, all processors")
+fact("pl_seg_max", f_range(all_rat("segment tree factor, T=1024"), 0), NA, "benchmark-platform-ratios.csv: segment tree factor at the longest profile, all processors")
+# builds for the processor (-C target-cpu=native) against the baseline build
+nat <- plat$tag[plat$role == "native"]
+terminal_names <- grep("^terminal S_", pr$ratio, value = TRUE)
+ratio_names_ <- pr$ratio[!grepl("us,|ns per|total ms", pr$ratio)]
+dev_native <- function(g, nms) { b <- sub("-native$", "", g); abs(sapply(nms, function(r) prat(r, g) / prat(r, b)) - 1) }
+med_native <- sapply(nat, function(g) median(dev_native(g, ratio_names_)))
+max_native_term <- sapply(nat, function(g) max(dev_native(g, terminal_names)))
+fact("pl_native_med", f_pct_range(med_native, 0), NA, "benchmark-platform-ratios.csv: median |native / baseline - 1| over the ratios")
+fact("pl_native_term_max", f_pct(max(max_native_term), 0), max(max_native_term), "benchmark-platform-ratios.csv: largest |native / baseline - 1| over the terminal ratios")
+# repeatability
+rep_tags <- setdiff(plat$tag[plat$role == "replicate"], paste0(primary_tag, "-rep"))
+drift_cloud <- sapply(sub("-rep$", "", rep_tags), function(b) ps(paste0("drift_times_median_", b)))
+fact("pl_drift", f_prange(drift_cloud, 1), NA, "benchmark-platform-summary.csv: median |second / first run - 1| of the times, other processors")
+ratio_drift_cloud <- sapply(sub("-rep$", "", rep_tags), function(b) ps(paste0("drift_ratios_median_", b)))
+fact("pl_drift_ratios", f_prange(ratio_drift_cloud, 1), NA, "benchmark-platform-summary.csv: median |second / first run - 1| of the ratios, other processors")
+over10_cloud <- sapply(sub("-rep$", "", rep_tags), function(b) ps(paste0("drift_ratios_over_10_", b)))
+fact("pl_over10_phrase", if (sum(over10_cloud) == 0) "none of the ratios" else sprintf("%s of the ratios", f_int(sum(over10_cloud))), sum(over10_cloud), "benchmark-platform-summary.csv: ratios over 10% apart between two runs, other processors, in words")
+fact("pl_over10_total", f_int(sum(over10_cloud)), sum(over10_cloud), "benchmark-platform-summary.csv: ratios over 10% apart between two runs, other processors")
+fact("pl_ci_med", f_prange(sapply(others, function(g) ps(paste0("ci_width_median_", g))), 2), NA, "benchmark-platform-summary.csv: median Criterion interval width, other processors")
+agree_all <- psum$value[startsWith(psum$name, "agreement_max_")]
+fact("pl_agree_max", f_sci(max(agree_all)), max(agree_all), "benchmark-platform-summary.csv: largest scaled difference of the agreement checks over all runs")
+fact("pl_agree_n", f_int(sum(psum$value[startsWith(psum$name, "agreement_n_")])), NA, "benchmark-platform-summary.csv: agreement checks over all runs")
+claim(length(unique(psum$value[startsWith(psum$name, "mem_staged_")])) == 1L, "the peak allocation of staged selection is the same on every processor")
+# statements of the text that the data must support
+claim(all(sapply(allp, function(g) prat(paste0("terminal S_math, T=", tmax), g)) > 5), "S_math is above 5 at the longest length on every processor")
+claim(all(sapply(tT[tT >= tcross], function(t) all(c(se(t), cloud_se(t)) < 1))), "S_execution is below 1 from the crossing length on every processor")
+claim(max(c(se(tmin), cloud_se(tmin))) < 1.2 && min(c(se(tmin), cloud_se(tmin))) > 1, "S_execution at the shortest length is between 1 and 1.2 on every processor")
+claim(all(all_rat("layout blocked/profile-major, N=2048") < 0.6), "the blocked layout is below 0.6 of the profile-major time on every processor")
+claim(all(all_rat("exposure eager/reference, N=2048") > 1.5), "the eager implementation is more than 1.5 times the reference on every processor")
+claim(max(abs(all_rat("exposure fused/reference, N=2048") - 1)) < 0.1, "the fused kernel is within 10% of the reference on every processor")
+claim(all(all_rat("segment tree factor, T=1024") > 10), "the segment tree is more than 10 times faster than rebuilding at the longest profile on every processor")
+claim(max(agree_all) <= 1e-9, "every agreement check of every run is within 1e-9")
 
 # ---------------------------------------------------------------- audit trail
 facts_table <- data.frame(name = names(fct), text = unlist(fct), source = unlist(fx_src), stringsAsFactors = FALSE)

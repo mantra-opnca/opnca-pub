@@ -1,0 +1,137 @@
+   Compiling opnca-benches v0.1.4 (/Users/jprybylski/opnca-bench/benches)
+    Finished `bench` profile [optimized] target(s) in 1.64s
+     Running exposure_apso.rs (target/release/deps/exposure_apso-33b5b255f4612502)
+Gnuplot not found, using plotters backend
+AGREEMENT exposure_apso N=8 T=24 apso_vs_fused max_diff=6.649e-16
+Benchmarking exposure_apso_by_n_t24/fused/8
+Benchmarking exposure_apso_by_n_t24/fused/8: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_n_t24/fused/8: Collecting 20 samples in estimated 3.0008 s (476k iterations)
+Benchmarking exposure_apso_by_n_t24/fused/8: Analyzing
+exposure_apso_by_n_t24/fused/8
+                        time:   [6.3131 µs 6.3133 µs 6.3136 µs]
+Benchmarking exposure_apso_by_n_t24/apso/8
+Benchmarking exposure_apso_by_n_t24/apso/8: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_n_t24/apso/8: Collecting 20 samples in estimated 3.0010 s (318k iterations)
+Benchmarking exposure_apso_by_n_t24/apso/8: Analyzing
+exposure_apso_by_n_t24/apso/8
+                        time:   [9.6087 µs 9.6118 µs 9.6156 µs]
+AGREEMENT exposure_apso N=32 T=24 apso_vs_fused max_diff=2.367e-15
+Benchmarking exposure_apso_by_n_t24/fused/32
+Benchmarking exposure_apso_by_n_t24/fused/32: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_n_t24/fused/32: Collecting 20 samples in estimated 3.0013 s (114k iterations)
+Benchmarking exposure_apso_by_n_t24/fused/32: Analyzing
+exposure_apso_by_n_t24/fused/32
+                        time:   [26.244 µs 26.245 µs 26.246 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking exposure_apso_by_n_t24/apso/32
+Benchmarking exposure_apso_by_n_t24/apso/32: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_n_t24/apso/32: Collecting 20 samples in estimated 3.0022 s (81k iterations)
+Benchmarking exposure_apso_by_n_t24/apso/32: Analyzing
+exposure_apso_by_n_t24/apso/32
+                        time:   [37.883 µs 37.904 µs 37.928 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+AGREEMENT exposure_apso N=128 T=24 apso_vs_fused max_diff=2.367e-15
+Benchmarking exposure_apso_by_n_t24/fused/128
+Benchmarking exposure_apso_by_n_t24/fused/128: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_n_t24/fused/128: Collecting 20 samples in estimated 3.0090 s (29k iterations)
+Benchmarking exposure_apso_by_n_t24/fused/128: Analyzing
+exposure_apso_by_n_t24/fused/128
+                        time:   [102.13 µs 102.14 µs 102.15 µs]
+Benchmarking exposure_apso_by_n_t24/apso/128
+Benchmarking exposure_apso_by_n_t24/apso/128: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_n_t24/apso/128: Collecting 20 samples in estimated 3.0221 s (21k iterations)
+Benchmarking exposure_apso_by_n_t24/apso/128: Analyzing
+exposure_apso_by_n_t24/apso/128
+                        time:   [149.53 µs 149.57 µs 149.61 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+AGREEMENT exposure_apso N=512 T=24 apso_vs_fused max_diff=6.645e-15
+Benchmarking exposure_apso_by_n_t24/fused/512
+Benchmarking exposure_apso_by_n_t24/fused/512: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_n_t24/fused/512: Collecting 20 samples in estimated 3.0383 s (7140 iterations)
+Benchmarking exposure_apso_by_n_t24/fused/512: Analyzing
+exposure_apso_by_n_t24/fused/512
+                        time:   [422.26 µs 422.35 µs 422.49 µs]
+Benchmarking exposure_apso_by_n_t24/apso/512
+Benchmarking exposure_apso_by_n_t24/apso/512: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_n_t24/apso/512: Collecting 20 samples in estimated 3.0822 s (5250 iterations)
+Benchmarking exposure_apso_by_n_t24/apso/512: Analyzing
+exposure_apso_by_n_t24/apso/512
+                        time:   [603.97 µs 604.11 µs 604.29 µs]
+AGREEMENT exposure_apso N=2048 T=24 apso_vs_fused max_diff=6.645e-15
+Benchmarking exposure_apso_by_n_t24/fused/2048
+Benchmarking exposure_apso_by_n_t24/fused/2048: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_n_t24/fused/2048: Collecting 20 samples in estimated 3.3017 s (1890 iterations)
+Benchmarking exposure_apso_by_n_t24/fused/2048: Analyzing
+exposure_apso_by_n_t24/fused/2048
+                        time:   [1.7456 ms 1.7457 ms 1.7459 ms]
+Benchmarking exposure_apso_by_n_t24/apso/2048
+Benchmarking exposure_apso_by_n_t24/apso/2048: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_n_t24/apso/2048: Collecting 20 samples in estimated 3.0323 s (1260 iterations)
+Benchmarking exposure_apso_by_n_t24/apso/2048: Analyzing
+exposure_apso_by_n_t24/apso/2048
+                        time:   [2.4679 ms 2.4684 ms 2.4689 ms]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+
+AGREEMENT exposure_apso N=64 T=12 apso_vs_fused max_diff=1.008e-15
+Benchmarking exposure_apso_by_time_n64/fused/12
+Benchmarking exposure_apso_by_time_n64/fused/12: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_time_n64/fused/12: Collecting 20 samples in estimated 3.0049 s (114k iterations)
+Benchmarking exposure_apso_by_time_n64/fused/12: Analyzing
+exposure_apso_by_time_n64/fused/12
+                        time:   [26.370 µs 26.371 µs 26.373 µs]
+Benchmarking exposure_apso_by_time_n64/apso/12
+Benchmarking exposure_apso_by_time_n64/apso/12: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_time_n64/apso/12: Collecting 20 samples in estimated 3.0039 s (75k iterations)
+Benchmarking exposure_apso_by_time_n64/apso/12: Analyzing
+exposure_apso_by_time_n64/apso/12
+                        time:   [41.191 µs 41.194 µs 41.196 µs]
+AGREEMENT exposure_apso N=64 T=24 apso_vs_fused max_diff=2.367e-15
+Benchmarking exposure_apso_by_time_n64/fused/24
+Benchmarking exposure_apso_by_time_n64/fused/24: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_time_n64/fused/24: Collecting 20 samples in estimated 3.0017 s (57k iterations)
+Benchmarking exposure_apso_by_time_n64/fused/24: Analyzing
+exposure_apso_by_time_n64/fused/24
+                        time:   [52.718 µs 52.722 µs 52.726 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking exposure_apso_by_time_n64/apso/24
+Benchmarking exposure_apso_by_time_n64/apso/24: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_time_n64/apso/24: Collecting 20 samples in estimated 3.0093 s (41k iterations)
+Benchmarking exposure_apso_by_time_n64/apso/24: Analyzing
+exposure_apso_by_time_n64/apso/24
+                        time:   [75.939 µs 75.949 µs 75.961 µs]
+AGREEMENT exposure_apso N=64 T=48 apso_vs_fused max_diff=1.121e-15
+Benchmarking exposure_apso_by_time_n64/fused/48
+Benchmarking exposure_apso_by_time_n64/fused/48: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_time_n64/fused/48: Collecting 20 samples in estimated 3.0096 s (30k iterations)
+Benchmarking exposure_apso_by_time_n64/fused/48: Analyzing
+exposure_apso_by_time_n64/fused/48
+                        time:   [100.66 µs 100.67 µs 100.70 µs]
+Benchmarking exposure_apso_by_time_n64/apso/48
+Benchmarking exposure_apso_by_time_n64/apso/48: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_time_n64/apso/48: Collecting 20 samples in estimated 3.0143 s (21k iterations)
+Benchmarking exposure_apso_by_time_n64/apso/48: Analyzing
+exposure_apso_by_time_n64/apso/48
+                        time:   [144.23 µs 144.24 µs 144.26 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+AGREEMENT exposure_apso N=64 T=96 apso_vs_fused max_diff=4.669e-16
+Benchmarking exposure_apso_by_time_n64/fused/96
+Benchmarking exposure_apso_by_time_n64/fused/96: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_time_n64/fused/96: Collecting 20 samples in estimated 3.0388 s (15k iterations)
+Benchmarking exposure_apso_by_time_n64/fused/96: Analyzing
+exposure_apso_by_time_n64/fused/96
+                        time:   [202.61 µs 202.67 µs 202.76 µs]
+Benchmarking exposure_apso_by_time_n64/apso/96
+Benchmarking exposure_apso_by_time_n64/apso/96: Warming up for 1.0000 s
+Benchmarking exposure_apso_by_time_n64/apso/96: Collecting 20 samples in estimated 3.0083 s (11k iterations)
+Benchmarking exposure_apso_by_time_n64/apso/96: Analyzing
+exposure_apso_by_time_n64/apso/96
+                        time:   [275.42 µs 275.48 µs 275.57 µs]
+

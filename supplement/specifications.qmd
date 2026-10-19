@@ -28,15 +28,13 @@ This document gives the specifications of the synthetic work described in Materi
 
 # Environment and timing
 
-Timings were measured on an Apple M4 Pro (48 GB) with rustc 1.98.0, using one thread, double precision, and the release profile. Each comparison used Criterion, a benchmarking library for Rust. For every timed computation it first ran the computation repeatedly for a warm-up of 1 s, then collected 20 samples within a measurement time of 3 s, each sample being a run of consecutive calls timed together, and reported the estimated time per call with a 95% bootstrap confidence interval. The intervals are narrow (median width `r fct$ci_width_median` of the mean time, at most `r fct$ci_width_max`) because they measure only the noise of repeating one computation on one batch; they do not include variation between batches, runs, or machines, and the departure between two complete runs (median `r fct$drift_times_median`, Table S2.2) is larger than most of them. The intervals are shown as bars in the figures and are mostly hidden by the points. Peak allocation of eager and staged terminal selection was measured on `r fct$mem_profiles` profiles of `r fct$mem_samples` samples. The Criterion harnesses are in the `benches` directory of the opnca repository. The timings are measurements of the stated workloads on one machine and are not general performance laws.
+The primary timings were measured on one thread of a virtual machine in Google Compute Engine (machine type `r fct$pl_primary_type`, `r fct$pl_vcpu` virtual CPUs, `r fct$pl_primary_cpu`, zone `r fct$pl_primary_zone`) that was created for the purpose and deleted afterwards, with rustc `r fct$pl_primary_rustc`, double precision, and the release profile. A virtual CPU is a hardware thread, so a core may have been shared with another tenant of the host, but nothing else ran on the virtual machine. Each comparison used Criterion, a benchmarking library for Rust. For every timed computation it first ran the computation repeatedly for a warm-up of 1 s, then collected 20 samples within a measurement time of 3 s, each sample being a run of consecutive calls timed together, and reported the estimated time per call with a 95% bootstrap confidence interval. The intervals are narrow (median width `r fct$ci_width_median` of the mean time, at most `r fct$ci_width_max`) because they measure only the noise of repeating one computation on one batch; they do not include variation between batches, runs, or machines, and the departure between two complete runs (median `r fct$drift_times_median`, Table S2.2) is the more direct measure of repeatability. The intervals are shown as bars in the figures and are mostly hidden by the points. Peak allocation of eager and staged terminal selection was measured on `r fct$mem_profiles` profiles of `r fct$mem_samples` samples. The Criterion harnesses are in the `benches` directory of the opnca repository. The timings are measurements of the stated workloads on the machines described here and are not general performance laws. The tables and figures of the main text are from this machine type, and the runs on other processors are described under Other processors.
 
 # Benchmark batches
 
 All timed batches were built by `realistic_batch` of the `opnca-io` crate (seed 20261012), $N$ profiles of $T$ samples each, with a dose of 100 mg by the extravascular route. Each profile follows a one-compartment model with first-order absorption, $C(t) = D k_a/\left(V(k_a - k_e)\right)\left(e^{-k_e t} - e^{-k_a t}\right)$, with $k_a = 1.5\,e^{0.4 z_1}$, $k_e = 0.15\,e^{0.4 z_2}$, and $V = 50\,e^{0.25 z_3}$ per hour and per volume unit, where the $z$ are independent standard normal draws for each profile, and a multiplicative log-normal error $e^{0.10 z}$ on every concentration. The samples are placed evenly between 0 and 24 h, $24\,j/(T-1)$ for $j = 0, \ldots, T-1$, and the actual time of every sample after the first is moved by a uniform amount of up to a quarter of the spacing, so that times stay increasing at any $T$. The concentration at time zero is 0. Each sample after the first is missing with a probability of 3%, and a sample after the time of the peak whose concentration is below 0.05 is marked below the limit of quantification (0.05). Missing and below-quantification samples are not usable, and missing samples are bridged. The generator is deterministic, so the same batches are produced on any machine. The profile-wise reference, the whole-batch implementations, and the layouts all read the same batch.
 
 The terminal benchmark used log-down integration, at least three points, an adjusted $R^2$ tolerance of $10^{-4}$, no exclusion of $T_{\max}$, a positive slope, and the PKNCA compatibility mode. The peak-allocation test used `r fct$mem_profiles` profiles of `r fct$mem_samples` samples from the same generator.
-
-An earlier set of timings used the noiseless batches of `synthetic_batch` (a concentration of $100\,e^{-\lambda t}$, $\lambda = 0.15 + 0.01\,(i \bmod 7)$, sampled every 0.5 h, with no missing or below-quantification samples). In those batches every segment declines, so the logarithmic branch applies throughout and the linear branch and the handling of missing samples are not exercised, and every terminal suffix fits almost perfectly. They are kept as a sensitivity comparison (Table S2.2).
 
 # Agreement before timing
 
@@ -65,11 +63,9 @@ cat("\n\n**Table S2.1.** Agreement of the implementations on the timed batches, 
 flextable(agg) |> style_ft(c(1.4, 2.6, 0.8, 1.4)) |> width(j = 1:4, width = c(1.4, 2.6, 0.8, 1.4))
 ```
 
-# Repeated runs, earlier code, and noiseless batches
+# Repeated runs
 
-The whole set of timings was run twice on the same machine with the same code, and the first run is the one reported in the main text. The second run reproduced the times with a median difference of `r fct$drift_times_median`, and `r fct$ratios_over_10` of the `r fct$ratios_n` ratios differed by more than 10% (`r fct$over10_list`); these are the quantities for which the main text gives both values or a range.
-
-Two further sets of timings are kept for comparison (Table S2.2). The first was made on the version of the code before the pure log-down rule and the dose-time segment of an intravenous bolus were added to the exposure kernels. To separate the effect of the code from run-to-run variation, the harnesses for exposure, layouts, summaries, and peak allocation were run alternately on the earlier and on the current code (twice each) on the same batches. Repeated runs of the same code differed by a median of `r fct$ctl_same_range` in time, and the current code took longer than the earlier code by a median of `r fct$ctl_code_range`: at 128 profiles of 24 samples, for example, the mean time of the reference exposure was about `r fct$ctl_ref_old` and `r fct$ctl_ref_new` µs, of the fused kernel `r fct$ctl_fused_old` and `r fct$ctl_fused_new` µs, and of the blocked kernel `r fct$ctl_blocked_old` and `r fct$ctl_blocked_new` µs on the earlier and the current code. This is consistent with the kernels of both engines now computing a third rule in the same pass; the peak allocation of staged terminal selection also rose, from `r fct$mem_staged_old` to `r fct$mem_staged`. The ratios moved accordingly (columns 1 and 3 of Table S2.2): the blocked layout took `r fct$blk128_old` of the profile-major time at 128 profiles on the earlier code and `r fct$blk128_new` on the current code, and the reduction by summaries took `r fct$apso128_old` and `r fct$apso128_new` times as long as the fused kernel. The second set is the earliest timings, on the noiseless batches of `synthetic_batch`, also on the earlier code, so that columns 3 and 4 differ only in the data. The conclusions of the main text hold in each set: reuse of sums accounts for the saving in terminal selection at long profiles, the ratio attributed to tensor execution falls below 1 at long profiles and in very large batches, the eager implementation is slower than the profile-wise reference, the blocked layout is the fastest, and the segment tree is faster than rebuilding.
+The whole set of timings was run twice, on two virtual machines of the same type with the same code, and the first run is the one reported in the main text. The second run reproduced the times with a median difference of `r fct$drift_times_median`, and `r fct$over10_sentence`. Table S2.2 gives the principal ratios of both runs.
 
 ```{r}
 #| label: replicate
@@ -77,19 +73,63 @@ Two further sets of timings are kept for comparison (Table S2.2). The first was 
 #| echo: false
 rt <- read.csv(file.path(val, "benchmark-ratios.csv"))
 pick <- c("terminal S_math, T=12", "terminal S_execution, T=12", "terminal S_combined, T=12",
-          "terminal S_execution, T=192", "terminal S_execution, T=384", "terminal S_execution, T=768",
+          "terminal S_execution, T=48", "terminal S_execution, T=96", "terminal S_execution, T=384", "terminal S_execution, T=768",
           "terminal S_math, T=1536", "terminal S_execution, T=1536", "terminal S_combined, T=1536",
           "terminal S_execution, N=8192", "terminal S_combined, N=8192",
           "exposure fused/reference, T=48", "exposure fused/reference, N=2048", "exposure eager/reference, N=8",
-          "exposure eager/reference, N=128", "layout blocked/profile-major, N=128", "layout blocked/profile-major, T=96",
-          "layout time-major/profile-major, N=2048", "segment tree factor, T=16", "segment tree factor, T=1024",
-          "apso/fused, N=128", "apso/fused, T=96")
+          "exposure eager/reference, N=128", "exposure eager/reference, N=2048", "layout blocked/profile-major, N=128",
+          "layout blocked/profile-major, T=96", "layout time-major/profile-major, N=2048",
+          "segment tree factor, T=16", "segment tree factor, T=1024", "apso/fused, N=128", "apso/fused, T=96")
 stopifnot(all(pick %in% rt$ratio))
 o <- rt[match(pick, rt$ratio), ]
-o <- data.frame(Ratio = o$ratio, `Current code, first run` = sprintf("%.2f", o$primary), `Current code, second run` = sprintf("%.2f", o$replicate),
-                `Earlier code` = sprintf("%.2f", o$earlier), `Earlier code, noiseless batches` = sprintf("%.2f", o$noiseless), check.names = FALSE)
-cat("\n\n**Table S2.2.** Principal timing ratios in the first run on the current code (reported in the main text), in a second run of the same code, on the earlier code, and on the earlier code with the noiseless batches of the first set of timings. S is the time ratio of the main text; N is the number of profiles (24 samples each) and T the number of samples per profile (64 profiles for terminal selection, 128 for exposure, 64 for summaries).\n\n")
-flextable(o) |> style_ft(c(2.4, 0.9, 0.9, 0.9, 1.1)) |> width(j = 1:5, width = c(2.4, 0.9, 0.9, 0.9, 1.1))
+o <- data.frame(Ratio = o$ratio, `First run` = sprintf("%.2f", o$primary), `Second run` = sprintf("%.2f", o$replicate), check.names = FALSE)
+cat("\n\n**Table S2.2.** Principal timing ratios in the first run (reported in the main text) and the second run of the same code on a new virtual machine of the same type. S is the time ratio of the main text; N is the number of profiles (24 samples each) and T the number of samples per profile (64 profiles for terminal selection, 128 for exposure, 64 for summaries).\n\n")
+flextable(o) |> style_ft(c(3.4, 1.2, 1.2)) |> width(j = 1:3, width = c(3.4, 1.2, 1.2))
+```
+
+# Other processors
+
+To see how far the timings depend on the processor, the harnesses of the main text were also run on `r fct$pl_n` other server processors in Google Compute Engine: `r fct$pl_cpus` (Table S2.3). Each run used the same source commit, `rustc` version, release profile, and one thread as the primary run, on a newly created virtual machine that was deleted afterwards, and the zone was whichever had capacity when the machine was requested. The code was built for the baseline instruction set of the architecture; a further pass, on the same machine type, built it for the processor (`-C target-cpu=native`). The baseline build was run twice on each processor and the build for the processor once, and the first baseline run is shown in Table S2.4.
+
+All `r fct$pl_agree_n` agreement checks of the `r fct$pl_n_runs_all` runs were within `r fct$pl_agree_max`, and the peak allocation of staged terminal selection was the same on every processor. On the other processors the Criterion intervals had a median width of `r fct$pl_ci_med` of the mean time (`r fct$ci_width_median` on the primary), and two complete runs differed by a median of `r fct$pl_drift` in time and `r fct$pl_drift_ratios` in the ratios, and `r fct$pl_over10_phrase` differed by more than 10% (the median difference in time on the primary was `r fct$drift_times_median`). Building for the processor changed the ratios by a median of `r fct$pl_native_med`, and the terminal-selection ratios by at most `r fct$pl_native_term_max`, so the baseline builds are the ones shown.
+
+The saving from mathematical reuse, the poor showing of the eager implementation, the blocked layout, and the segment tree were reproduced on every processor, with the sizes of the ratios differing by processor (Table S2.4). The ratio attributed to tensor execution in terminal selection was below 1 from `r fct$T_cross` samples on every processor, and at no length did it exceed `r fct$pl_se_max` on any of them. Whether the remaining differences arise from the memory system, the vector units, or the code generated for them was not investigated.
+
+```{r}
+#| label: platforms
+#| results: asis
+#| echo: false
+pf <- read.csv(file.path(val, "platforms.csv"))
+cpu_label <- function(x) { x <- trimws(gsub("\\(R\\)|CPU @.*$", "", x)); ifelse(grepl("Neoverse", x), paste("Arm", x), x) }
+role_label <- c(primary = "baseline, first run", replicate = "baseline, second run", native = "built for the processor")
+o <- data.frame(Run = pf$tag, Processor = cpu_label(pf$cpu), `Machine type` = pf$machine_type,
+                Zone = ifelse(pf$zone == "", "not applicable", pf$zone), Build = role_label[pf$role], check.names = FALSE)
+cat("\n\n**Table S2.3.** Machines and builds of the timings. Every run was on one thread with `rustc` ", unique(pf$rustc[pf$rustc != ""])[1], ". The first baseline run of ", fct$pl_primary_tag, " is the primary result.\n\n", sep = "")
+flextable(o) |> style_ft(c(1.0, 2.2, 1.2, 1.1, 1.4)) |> width(j = 1:5, width = c(1.0, 2.2, 1.2, 1.1, 1.4))
+```
+
+```{r}
+#| label: platform-ratios
+#| results: asis
+#| echo: false
+pr <- read.csv(file.path(val, "benchmark-platform-ratios.csv"), check.names = FALSE)
+pick <- c("terminal S_math, T=12", "terminal S_execution, T=12", "terminal S_combined, T=12",
+          "terminal S_execution, T=96", "terminal S_execution, T=384",
+          "terminal S_math, T=1536", "terminal S_execution, T=1536", "terminal S_combined, T=1536",
+          "terminal S_execution, N=8192",
+          "exposure fused/reference, N=2048", "exposure eager/reference, N=2048",
+          "layout blocked/profile-major, N=2048", "layout blocked/profile-major, T=96",
+          "layout time-major/profile-major, N=2048", "segment tree factor, T=16", "segment tree factor, T=1024",
+          "apso/fused, N=128")
+stopifnot(all(pick %in% pr$ratio))
+tags <- c(fct$pl_primary_tag, setdiff(pf$tag[pf$role == "primary"], fct$pl_primary_tag))
+stopifnot(all(make.names(tags) %in% make.names(names(pr))))
+o <- pr[match(pick, pr$ratio), c("ratio", tags)]
+names(o) <- c("Ratio", cpu_label(pf$cpu[match(tags, pf$tag)]))
+o[-1] <- lapply(o[-1], function(x) sprintf("%.2f", x))
+cat("\n\n**Table S2.4.** Principal timing ratios in the first baseline run on each processor (the first column is the primary result). S is the time ratio of the main text; N is the number of profiles (24 samples each) and T the number of samples per profile (64 profiles for terminal selection, 128 for exposure, 64 for summaries).\n\n")
+wd <- c(2.4, rep(4.2 / length(tags), length(tags)))
+flextable(o) |> style_ft(wd) |> width(j = seq_along(wd), width = wd)
 ```
 
 # Exposure benchmark

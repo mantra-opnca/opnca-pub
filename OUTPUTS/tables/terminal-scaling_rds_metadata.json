@@ -76,20 +76,20 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01_generate_tables.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-10-12 21:27:36"
+    "latest_time": "2026-10-15 22:16:07"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/terminal-scaling.rds",
-    "creation_time": "2026-10-13 10:59:29",
+    "creation_time": "2026-10-19 18:36:33",
     "file_type": "rds",
     "meta_type": "NA",
-    "hash": "6be1b66eaf30f7a84a0a1e44ff7c5e006105ad03c2e27f2f85e5587b42cfacfc",
+    "hash": "6322e3356609871c7d646b3ba0f2ae4a2b85ff335e21e788d8595db261254649",
     "table1": false,
     "footnotes": {
       "equations": [],
       "notes": [
-        "Mean execution time of terminal suffix selection for 64 synthetic profiles with T = 12 to 1,536 samples. Single thread, f64. S_math = refit/rolling, S_execution = rolling/staged and S_combined = refit/staged, as defined in Methods (Cross-validation). Development-machine measurement (Apple M4 Pro); see OUTPUTS/validation/README.md."
+        "Mean execution time of terminal suffix selection for 64 synthetic profiles with T = 12 to 1,536 samples. Single thread, f64. S_math = refit/rolling, S_execution = rolling/staged and S_combined = refit/staged, as defined in Methods (Cross-validation). Development-machine (laptop) measurement; see OUTPUTS/validation/README.md."
       ],
       "abbreviations": []
     }

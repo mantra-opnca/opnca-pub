@@ -101,7 +101,7 @@ save_rds_with_metadata(
     "profiles with T = 12 to 1,536 samples. Single thread, f64.",
     "S_math = refit/rolling, S_execution = rolling/staged and",
     "S_combined = refit/staged, as defined in Methods (Cross-validation).",
-    "Development-machine measurement (Apple M4 Pro); see",
+    "Development-machine (laptop) measurement; see",
     "OUTPUTS/validation/README.md."
   )
 )

@@ -2,21 +2,17 @@
 
 Run from publication/:  python3 scripts/collect_benchmarks.py
 
-Runs (each a directory of crit_<harness>.txt and terminal_memory.txt):
-  raw             primary run, current code (scripts/run_benchmarks.sh)
-  raw-replicate   a second complete run, same code and harness
-  raw-earlier     a complete run on the earlier code, before the pure log-down rule and the
-                  IV-bolus segment were added to the exposure kernels
-  raw-noiseless   the first set of runs (earlier code) on noiseless monoexponential batches
-  raw-controls/   {old1, old2, new1, new2, ...}: the control runs that separate the effect
-                  of the code from run-to-run noise (four harnesses, no terminal sweep)
-Output: OUTPUTS/validation/benchmark-measurements{,-replicate,-earlier,-noiseless}.csv
+Runs (each a directory of crit_<harness>.txt and terminal_memory.txt, written by scripts/cloud_bench.sh):
+  raw-<PRIMARY>       primary run: the first complete run on the primary processor, a Google Compute Engine virtual
+                      machine with nothing else running on it
+  raw-<PRIMARY>-rep   a second complete run of the same code and harness on a new virtual machine of the same type
+
+Output: OUTPUTS/validation/benchmark-measurements{,-replicate}.csv
         columns: harness, group, condition, size, mean_us, low_us, high_us
         (mean_us is the Criterion point estimate; low/high bound its confidence interval)
-        OUTPUTS/validation/terminal-memory{,-replicate,-earlier,-noiseless}.csv
+        OUTPUTS/validation/terminal-memory{,-replicate}.csv
         OUTPUTS/validation/benchmark-agreement{,-replicate}.csv  (the AGREEMENT lines printed by the
         harnesses before each batch was timed: harness, group, N, T, comparison, max_diff)
-        OUTPUTS/validation/benchmark-controls.csv  (every measurement of the control runs, one column per run)
 """
 import csv
 import re
@@ -100,11 +96,10 @@ def collect_controls() -> None:
     print(f"controls: {list(runs)} on {len(keys)} common measurements")
 
 
+PRIMARY = "c3"   # the processor whose first complete run is the primary result; its second run is the replicate
+
 if __name__ == "__main__":
-    collect(out / "raw", "")
-    collect(out / "raw-replicate", "-replicate")
-    collect(out / "raw-earlier", "-earlier")
-    collect(out / "raw-noiseless", "-noiseless")
-    collect_agreement(out / "raw")
-    collect_agreement(out / "raw-replicate", "-replicate")
-    collect_controls()
+    collect(out / f"raw-{PRIMARY}", "")
+    collect(out / f"raw-{PRIMARY}-rep", "-replicate")
+    collect_agreement(out / f"raw-{PRIMARY}")
+    collect_agreement(out / f"raw-{PRIMARY}-rep", "-replicate")

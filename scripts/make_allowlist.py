@@ -28,7 +28,6 @@ rows = [
 
 rows += [
  # Supplemental 2: environment and design of the benchmark batches (fixed choices, not measurements)
- ("supplement/specifications.qmd", r"Apple M4 Pro \(48 GB\) with rustc 1\.98\.0", "environment"),
  ("supplement/specifications.qmd", r"warm-up of 1 s, then collected 20 samples within a measurement time of 3 s", "Criterion settings"),
  ("supplement/specifications.qmd", r"a 95% bootstrap", "Criterion default"),
  ("supplement/specifications.qmd", r"\(seed 20261012\)", "generator seed"),

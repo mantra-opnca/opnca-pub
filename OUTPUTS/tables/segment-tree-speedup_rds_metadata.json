@@ -80,15 +80,15 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01_generate_tables.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-10-12 21:27:36"
+    "latest_time": "2026-10-15 22:16:07"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/segment-tree-speedup.rds",
-    "creation_time": "2026-10-13 10:59:30",
+    "creation_time": "2026-10-19 18:36:33",
     "file_type": "rds",
     "meta_type": "NA",
-    "hash": "919fe50a68c848bcc65e5e39876868cb9818369222ea0be2e791df287bd938dc",
+    "hash": "9ed03aea2eb2360c59067f5e7146fb25f15d0aee708f5f78acdbfc63aae7886c",
     "table1": false,
     "footnotes": {
       "equations": [],
