@@ -54,7 +54,7 @@ The property tests of the summary merge passed (100 randomized cases each). Corr
 
 A one-shot reduction of whole profiles by summaries took `r fct$apso_range` times as long as the fused exposure kernel.
 
-### Terminal-phase suffix selection {#sec-results-terminal-scaling}
+### Terminal-slope suffix selection {#sec-results-terminal-scaling}
 
 For `r fct$tsw_profiles` profiles, the time per profile-sample of suffix selection was `r fct$ns_small_range` ns under all four conditions up to `r fct$tsw_T_small_max` samples per profile ({{< crossref "FigTerminal" >}}a). From `r fct$tsw_T_large_min` to `r fct$tsw_T_large_max` samples it rose from `r fct$ns_refit_192` to `r fct$ns_refit_1536` ns when every suffix was refitted and changed by at most `r fct$ns_others_fold`-fold under the other conditions. With `r fct$tsw_samples_N` samples per profile, the time under staged selection rose from `r fct$ns_staged_min` ns at `r fct$ns_staged_min_at` profiles to `r fct$ns_staged_max` ns at `r fct$tN_max` ({{< crossref "FigTerminal" >}}b).
 

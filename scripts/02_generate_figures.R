@@ -471,7 +471,7 @@ save_fig(
     "(intravenous bolus, with the concentration at the dose time back-extrapolated)",
     "data sets against PKNCA and against NonCompart. The largest relative difference includes the",
     "reference engine for the fixtures. CL/F and Vz/F (volume of distribution",
-    "in the terminal phase) are for the extravascular profiles, CL and Vz for the intravenous ones."
+    "in the terminal slope) are for the extravascular profiles, CL and Vz for the intravenous ones."
   ),
   abbrevs = c("AUC", "AUMC", "CL", "BLQ", "PKNCA")
 )

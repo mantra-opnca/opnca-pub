@@ -85,7 +85,7 @@ scope for this pass; the docx target is the one AAPS actually needs.
   @hoffmann2025censored; @curve_registration_bayesian; @elastic_sparse_curves;
   @fisher_rao_geometry] rather than presenting it as a novel geodesic method.
 
-### Terminal-phase regression suffix selection {#sec-methods-terminal}
+### Terminal-slope regression suffix selection {#sec-methods-terminal}
 
 - Adjusted-$R^2$ candidate scoring; PKNCA-compatible eligibility ($n\ge3$
   points, optional $T_{\max}$ exclusion) -- cite
@@ -176,7 +176,7 @@ Common computations are recast in this framework as matrix operations such as sh
 
 ### Exposure integration
 
-The first computation recast in this way is the \gls{AUC}, derived here for Participants 1, 4, and 5 from {{< crossref "TblCxTsimple" >}}; the terminal elimination rate is left to the terminal-phase section. The tensors are those after a \gls{BLQ} policy has been applied, so pre-dose samples below the limit of quantification became usable zeros and the 24 h sample of Participant 4 was no longer eligible. The observation-state masks thus collapse to one usable mask, $U$, which is 1 where a concentration may enter an exposure calculation and 0 where it may not.
+The first computation recast in this way is the \gls{AUC}, derived here for Participants 1, 4, and 5 from {{< crossref "TblCxTsimple" >}}; the terminal elimination rate is left to the terminal-slope section. The tensors are those after a \gls{BLQ} policy has been applied, so pre-dose samples below the limit of quantification became usable zeros and the 24 h sample of Participant 4 was no longer eligible. The observation-state masks thus collapse to one usable mask, $U$, which is 1 where a concentration may enter an exposure calculation and 0 where it may not.
 
 ```{r}
 #| label: cx-auc-inputs
@@ -327,7 +327,7 @@ Associativity follows from counting segments. Concatenating $L$ and $R$ keeps ev
 
 Appending a sample merges its one-sample summary into the running one at fixed cost. In a segment tree, a corrected observation updates $O(\log T)$ nodes, a range is answered by merging $O(\log T)$ blocks, and a reset flag carried with each summary restarts a scan at an occasion boundary such as a new dose [@blelloch1990prefix; @gibbons1996third; @sengupta2008efficient; @chatterjee_scan_primitives; @fenwick1994new]. What is specific to \gls{NCA} is the summary and the demonstration that bridges and barriers compose.
 
-### Terminal-phase regression suffix selection
+### Terminal-slope regression suffix selection
 
 The terminal elimination rate, $\lambda_z$, is the negative slope of $\ln C$ against time over the last few quantifiable samples, and most software chooses the window by fitting several candidates and scoring them by adjusted $R^2$ [@kowalski1994automated; @scheerans2008proposal; @toutain2004evaluation; @noe2020evaluation]. A sample is generally eligible if it is usable and positive, since the logarithm of zero is undefined, and optionally if it follows $T_{\max}$. The candidates are the suffixes of a participant's eligible samples with at least three points.
 
@@ -401,7 +401,7 @@ The time-major and blocked layouts were timed with the kernel alone and with the
 
 Four properties of the summaries were checked on random profiles against whole-batch calculation, with 100 cases each: merging in any tree order, segment-tree updates, segmented scans, and agreement with the fused exposure kernel. Two timings were made. The first was the correction of the middle observation of profiles of `r fct$seg_T_min` to `r fct$seg_T_max` samples, by a segment-tree update and by rebuilding the summary of the whole profile from its observations. The second was a one-shot reduction of whole batches by summaries, against the fused exposure kernel.
 
-### Terminal-phase selection
+### Terminal-slope selection
 
 Suffix selection was timed on `r fct$tsw_profiles` profiles of `r fct$T_typical` to `r fct$T_long` samples, and on `r fct$tN_min` to `r fct$tN_max` profiles of `r fct$tsw_samples_N` samples, with at least three points, an adjusted $R^2$ tolerance of $10^{-4}$, and $T_{\max}$ not excluded. Four conditions were compared: the reference refitting every suffix, the reference with rolling sufficient statistics, staged tensor selection, and an eager tensor variant that materializes every candidate. They were required to select the same windows and to agree on the fitted values.
 

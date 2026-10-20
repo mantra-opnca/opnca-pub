@@ -148,6 +148,6 @@ The cost of correcting one observation was timed for profiles of `r fct$grid_seg
 
 The one-shot reduction compared the fused exposure kernel with the calculation of the same panel by reducing summaries, on batches of `r fct$apso_N_min` to `r fct$apso_N_max` profiles of 24 samples and of `r fct$apso_T_profiles` profiles of `r fct$apso_T_min` to `r fct$apso_T_max` samples from the same generator. The equivalence of the results was checked before timing.
 
-# Terminal-phase benchmark
+# Terminal-slope benchmark
 
 Suffix selection was timed on `r fct$tsw_profiles` profiles of `r fct$grid_term_T` samples, and on `r fct$tN_min` to `r fct$tN_max` profiles of `r fct$tsw_samples_N` samples, for the profile-wise reference refitting every suffix, the reference with rolling sufficient statistics, tensor selection in stages, and an eager tensor variant that materializes every candidate. In staged selection the regression state is updated in three passes over the batch and the candidates are not retained, so the additional memory is of the order of $N$; the eager variant stores the state of every suffix, an array of dimension $[N,T]$ per statistic. The grid is wider than that of the harness shipped with opnca.

@@ -75,7 +75,7 @@
     "footnotes": {
       "equations": [],
       "notes": [
-        "The comparator, PKNCA or NonCompart (vertical axis), against opnca (horizontal axis) for every value compared, on log axes with the line of identity. One panel per quantity: 300 simulated profiles, the pinned fixtures (tensor engine), the five participants of the example under matched policies, the censored terminal fit (lambda_z and t1/2), and the Theoph (oral) and Indometh (intravenous bolus, with the concentration at the dose time back-extrapolated) data sets against PKNCA and against NonCompart. The largest relative difference includes the reference engine for the fixtures. CL/F and Vz/F (volume of distribution in the terminal phase) are for the extravascular profiles, CL and Vz for the intravenous ones."
+        "The comparator, PKNCA or NonCompart (vertical axis), against opnca (horizontal axis) for every value compared, on log axes with the line of identity. One panel per quantity: 300 simulated profiles, the pinned fixtures (tensor engine), the five participants of the example under matched policies, the censored terminal fit (lambda_z and t1/2), and the Theoph (oral) and Indometh (intravenous bolus, with the concentration at the dose time back-extrapolated) data sets against PKNCA and against NonCompart. The largest relative difference includes the reference engine for the fixtures. CL/F and Vz/F (volume of distribution in the terminal slope) are for the extravascular profiles, CL and Vz for the intravenous ones."
       ],
       "abbreviations": [
         "AUC",
