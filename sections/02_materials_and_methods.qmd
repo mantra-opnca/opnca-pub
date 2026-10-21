@@ -176,7 +176,7 @@ Common computations are recast in this framework as matrix operations such as sh
 
 ### Exposure integration
 
-The first computation recast in this way is the \gls{AUC}, derived here for Participants 1, 4, and 5 from {{< crossref "TblCxTsimple" >}}; the terminal elimination rate is left to the terminal-slope section. The tensors are those after a \gls{BLQ} policy has been applied, so pre-dose samples below the limit of quantification became usable zeros and the 24 h sample of Participant 4 was no longer eligible. The observation-state masks thus collapse to one usable mask, $U$, which is 1 where a concentration may enter an exposure calculation and 0 where it may not.
+It may be clarifying to expand upon the details of the example from the Introduction. This recasts the estimation for \gls{AUC}, derived here for Participants 1, 4, and 5 from {{< crossref "TblCxTsimple" >}}; the terminal elimination rate is left to the terminal-slope section. The tensors are those after a \gls{BLQ} policy has been applied, so pre-dose samples below the limit of quantification became usable zeros and the 24 h sample of Participant 4 was no longer eligible. The observation-state masks thus collapse to one usable mask, $U$, which is 1 where a concentration may enter an exposure calculation and 0 where it may not.
 
 ```{r}
 #| label: cx-auc-inputs
@@ -250,52 +250,9 @@ source("scripts/cx_matrices.R")
 cat(cx_auc_total_latex())
 ```
 
-No concentration was interpolated to a nominal time, and since no step involved more than one row, all profiles were processed at once.
+No concentration was interpolated to a nominal time, and since no step involved more than one row, all profiles were processed at once. The linear trapezoid is bilinear in $(A, C)$, a property that does not extend to most other \gls{NCA} metrics.
 
-The differences and neighbor averages are also products with sparse matrices. With $K_\Delta$ the $(T-1) \times T$ matrix with $-1$ on its main diagonal ($i=j$) and $1$ immediately to its right, and $K_\mu$ the matrix with $1/2$ in both positions, $\Delta A = A K_\Delta^\top$ and $\bar{C} = C K_\mu^\top$, where $\top$ is the transpose, so that
-
-$$
-\mathrm{AUC} = \left[\left(A K_\Delta^\top\right) \odot \left(C K_\mu^\top\right) \odot V\right]\mathbf{1}
-$$
-
-An implementation would slice adjacent columns instead, but the matrices make the structure explicit. The expression is bilinear in $(A, C)$, which is a property of the linear trapezoid and does not extend to most other \gls{NCA} metrics.
-
-Because the linear trapezoid tends to overestimate the area under a declining exponential limb, a widely used convention, and the default in \gls{PKNCA}, is linear-up/log-down [@purves1992optimum; @yu1995evaluation; @denney2015pknca]. Segments declining between two positive concentrations are integrated assuming exponential decay, and all others remain linear. In the batch this needs one additional mask and a different evaluation of $S$, since the views, $V$, $\Delta A$, and the reduction are unchanged. The log mask marks valid segments that are positive and declining,
-
-$$
-L = V \odot \left[C^{-} > 0\right] \odot \left[C^{+} > 0\right] \odot \left[C^{+} < C^{-}\right]
-$$
-
-where $[\,\cdot\,]$ is 1 if its condition holds and 0 otherwise.
-
-```{r}
-#| label: cx-auc-logmask
-#| echo: false
-#| results: asis
-source("scripts/cx_matrices.R")
-cat(cx_auc_logmask_latex())
-```
-
-The first segment of every participant stayed linear, since the pre-dose concentration is zero, and the last segment of Participant 4 was excluded by $V$. Each trapezoid is then
-
-$$
-S_{ij} =
-\begin{cases}
-\Delta A_{ij}\,\dfrac{C^{-}_{ij} - C^{+}_{ij}}{\ln C^{-}_{ij} - \ln C^{+}_{ij}}, & L_{ij} = 1, \\
-\Delta A_{ij}\,\bar{C}_{ij}, & V_{ij} = 1,\ L_{ij} = 0, \\
-0, & V_{ij} = 0,
-\end{cases}
-$$
-
-with the logarithm evaluated only where $L$ is 1, so no zero or negative concentration reaches it. Nearly equal concentrations are handled with a series expansion to avoid numerical instability [@niesen_wright_phi].
-
-```{r}
-#| label: cx-auc-s-hybrid
-#| echo: false
-#| results: asis
-source("scripts/cx_matrices.R")
-cat(cx_auc_s_hybrid_latex())
-```
+Because the linear trapezoid tends to overestimate the area under a declining exponential limb, a widely used convention, and the default in many \gls{NCA} software tools, is linear-up/log-down [@purves1992optimum; @yu1995evaluation; @denney2015pknca]. Segments declining between two positive concentrations are integrated assuming exponential decay, and all others remain linear. In the batch this needs one additional mask, $L$, which marks the valid segments that are positive and declining, and a different evaluation of $S$, since the views, $V$, $\Delta A$, and the reduction are unchanged (Supplemental 1). The logarithm is evaluated only where $L$ is 1, so no zero or negative concentration reaches it, and nearly equal concentrations are handled with a series expansion [@niesen_wright_phi].
 
 ```{r}
 #| label: cx-auc-total-hybrid
@@ -321,7 +278,7 @@ source("scripts/cx_matrices.R")
 cat(cx_apso_latex())
 ```
 
-The total equals the whole-profile value above, even though the bridge is a logarithmic segment. A block summary, $s(B)$, thus holds the internal \gls{AUC} and \gls{AUMC}, the first and last usable observations, the extrema, and a little bookkeeping on missing and excluded samples at the block edges. The chronological merge, $s(L) \star s(R)$, adds the internal areas to the bridge and combines the other fields, and the summary of no observations is the identity, $e \star s = s \star e = s$.
+The total equals the whole-profile value above, even though the bridge is a logarithmic segment. A block summary, $s(B)$, thus holds the internal \gls{AUC} and \gls{AUMC}, the first and last usable observations, the extrema, and a little bookkeeping on missing and excluded samples at the block edges. The chronological merge operation, $s(L) \star s(R)$, adds the internal areas to the bridge and combines the other fields, and the summary of no observations ($e$) is the identity, $e \star s = s \star e = s$.
 
 Associativity follows from counting segments. Concatenating $L$ and $R$ keeps every segment within each block, adds at most one across the boundary, and creates no other, so $s(L \,\|\, R) = s(L) \star s(R)$, and the merge can be regrouped but not reordered, as exposure is chronological. The state at each block edge is stored, since an excluded sample at the end of a block must block a bridge into the next whereas one buried earlier must not.
 
@@ -367,13 +324,15 @@ cat(cx_terminal_scores_latex())
 
 Selection follows convention, which requires a positive $\lambda_z$ and an adjusted $R^2$ within a tolerance of the best, and prefers the most points among those within tolerance [@pknca_halflife_source]. For Participant 1, the `r fct$ex_points`-point window was both best and the only one within tolerance, giving $\lambda_z = `r fct$ex_lambda`\ \mathrm{h^{-1}}$ and $t_{1/2} = \ln 2/\lambda_z = `r fct$ex_half_life`$ h. Software differ in the order of the sign condition and the tolerance, which can change the window [@ma2019pknca_pumas_phoenix], so the order is set explicitly as part of the policy.
 
-In practice, the raw sums are replaced by a centered state anchored at the last eligible time of each profile and updated with online moment formulas [@welford1962note; @chan1983algorithms; @pebay2008formulas], which avoids the loss of precision when times are large relative to their spread; selection is completed in three passes without retaining every candidate, so the additional state is $O(N)$ and the work remains $O(NT)$. Complexity across estimand families is summarized in {{< crossref "TblComplexity" >}}.
+In practice, the raw sums are replaced by a centered state anchored at the last eligible time of each profile and updated with online moment formulas [@welford1962note; @chan1983algorithms; @pebay2008formulas], which avoids the loss of precision when times are large relative to their spread; selection is completed in three passes without retaining every candidate, so the additional state is $O(N)$ and the work remains $O(NT)$. Complexity across estimand families is summarized in {{< crossref "TblComplexity" >}}. Arbitrary subsets of points and censored-likelihood fits have no fixed-size exact summary.
 
 {{< tbl_caption "TblComplexity" "Algorithmic complexity of procedural, rolling-reference, and tensor-native evaluation across estimand families" >}}
 
 {rpfy}:complexity-comparison.rds
 
-Arbitrary subsets of points and censored-likelihood fits have no fixed-size exact summary.
+```{=openxml}
+<w:p/>
+```
 
 ## Benchmark design
 
@@ -417,20 +376,20 @@ where $S_{\mathrm{execution}} \le 1$ would indicate no additional advantage from
 
 ## Cross-validation
 
-The implementation of the framework, opnca (version `r fct$core_version`), was cross-validated against known answers, an independent implementation of the same calculations, and the open-source programs \gls{PKNCA} and NonCompart, with differences examined as possible differences of policy before being treated as numerical errors.
+The implementation of the framework, opnca (version `r fct$core_version`), was cross-validated against known answers, an independent implementation of the same calculations, and the open-source programs \gls{PKNCA} and NonCompart, with policies selected to match, where defaults differ.
 
 The known answers were closed-form profiles (a linear ramp, a monoexponential intravenous bolus, and a duplicated maximum) and algebraic properties of the exposure calculation, such as homogeneity in concentration and invariance of \gls{AUC} to a shared shift of times. Each test of the validation suite, with its oracle and comparison rule, is listed in Supplemental 3.
 
-The independent implementation is a profile-wise version of the exposure and terminal calculations, written separately and sharing only low-level numerical helpers with the tensor-native version. For terminal selection it supports both naive refitting of every suffix and rolling sufficient statistics. The two implementations were compared on randomized profiles (200 cases per property).
+The independent implementation is a profile-wise version of the exposure and terminal calculations built into opnca, written separately and sharing only low-level numerical helpers with the tensor-native version. For terminal selection it supports both naive refitting of every suffix and rolling sufficient statistics. The two implementations were compared on randomized profiles (200 cases per property).
 
-\gls{PKNCA} [@denney2015pknca] and NonCompart [@kim2018noncompart], independently written open-source R packages, codify \gls{NCA} conventions and were used as external calculations, not as standards of truth, so agreement shows that the same conventions were implemented. Neither was a timing baseline, since an R package and a compiled implementation would confound language runtime with algorithm. Four sets of comparisons were made, with differences taken relative to the value from the other program:
+\gls{PKNCA} [@denney2015pknca] and NonCompart [@kim2018noncompart], independently written open-source R packages, codify \gls{NCA} conventions and were used as external comparators, so agreement shows that the same conventions were implemented (ie, agreement is not necessarily objective accuracy). Neither was a timing baseline, since an R package and a compiled implementation would confound language runtime with algorithm. Four sets of comparisons were made, with differences taken relative to the value from the other program:
 
-1. **Fixtures.** Profiles analyzed in PKNCA, with the values stored and each implementation required to reproduce them within a relative tolerance (Supplemental 3). They covered conventional handling of \gls{BLQ} and missing samples ($10^{-10}$), metrics derived from the first moment ($10^{-8}$, set before the values were inspected), and a censored terminal fit ($10^{-3}$). In the last, the six terminal samples of one profile (two below quantification) were fitted by the Tobit half-life method of PKNCA and by opnca on the same window, which separates the optimizer from window selection [@pknca_tobit_docs].
-2. **Simulated profiles.** `r fct$sim_n` profiles of a one-compartment model with first-order absorption and log-normal variability between profiles, with 8 to 12 samples from a 24 h schedule, actual times perturbed by 3\%, and a log-normal error of 0.10, analyzed in both programs for `r fct$ref_quantities` quantities (the quantities and the simulation parameters are in Supplemental 3).
+1. **Fixtures.** Profiles analyzed in PKNCA, with the values stored and each implementation required to reproduce them within a relative tolerance (Supplemental 3). They covered conventional handling of \gls{BLQ} and missing samples, metrics derived from the first moment, and a censored terminal fit, in which the Tobit half-life method of PKNCA and opnca were applied to the same window, which separates the optimizer from window selection [@pknca_tobit_docs].
+2. **Simulated profiles.** `r fct$sim_n` profiles of a one-compartment model with first-order absorption, analyzed in both programs for `r fct$ref_quantities` quantities (Supplemental 3).
 3. **Example participants.** The five participants of the example above.
-4. **Public data sets.** The `r fct$theoph_n` profiles of the Theoph data set (oral dosing) and the `r fct$indometh_n` profiles of the Indometh data set (intravenous bolus, first sample at 0.25 h, so with no concentration at the dose time), distributed with R, analyzed in opnca, PKNCA, and NonCompart, each choosing its own terminal window. For the intravenous profiles, opnca and NonCompart back-extrapolate the concentration at the dose time log-linearly from the first two samples (Supplemental 1), and PKNCA was given its own estimate as a sample at time zero.
+4. **Public data sets.** The `r fct$theoph_n` profiles of the Theoph data set, oral dosing [@boeckmann1994nonmem], and the `r fct$indometh_n` profiles of the Indometh data set, intravenous bolus with the first sample at 0.25 h and so no concentration at the dose time [@kwan1976indomethacin], both distributed with R, analyzed in opnca, PKNCA, and NonCompart, each choosing its own terminal window. For the intravenous profiles, opnca and NonCompart back-extrapolate the concentration at the dose time log-linearly from the first two samples (Supplemental 1), and PKNCA was given its own estimate as a sample at time zero.
 
-Settings were matched across programs (Supplemental 3): linear-up/log-down integration, the same handling of \gls{BLQ} and missing samples, and terminal windows of at least three points with an adjusted $R^2$ tolerance of $10^{-4}$, a positive slope, and $T_{\max}$ excluded. For linear segments of the \gls{AUMC}, the trapezoid on the sampled products $t\,C$ used by PKNCA and, as documented, Phoenix WinNonlin was used in place of the exact integral [@purves1992optimum].
+Settings were matched across programs (Supplemental 3). For linear segments of the \gls{AUMC}, the trapezoid on the sampled products $t\,C$ used by PKNCA and, as documented, Phoenix WinNonlin was used in place of the exact integral [@purves1992optimum].
 
 ## AI Use
 
