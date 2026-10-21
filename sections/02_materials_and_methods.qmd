@@ -264,26 +264,6 @@ cat(cx_auc_total_hybrid_latex())
 
 The declining limbs contributed less area, so the totals fell (from `r fct$ex_lin_totals`). The calculation is no longer linear in concentration, but it is still built from shifts, masked elementwise maps, and a reduction. Bridging across a missing or excluded sample needs a gather of the previous usable observation (Supplemental 1), which none of these participants required.
 
-### Associative Pharmacokinetic Summary Operators (APSO)
-
-The calculation above is a single pass over complete profiles. When samples arrive later, as in a study monitored during enrollment, or a result is corrected after reanalysis, recalculation revisits every segment although only a small part of the profile changed. Summarizing blocks of consecutive observations so that the summaries can be combined, the \gls{APSO} formulation, avoids this.
-
-Block areas alone are insufficient, as can be seen by splitting Participant 1 after the fourth sample (`r fct$ex_split_time` h). The areas within the left block, $L$, and the right block, $R$, omit the segment that crosses the split, which is a substantial part of the total. Retaining the last usable observation of $L$ and the first of $R$ allows that segment to be rebuilt as a bridge, $b(L,R)$, with the same segment rule as any other.
-
-```{r}
-#| label: cx-apso-merge
-#| echo: false
-#| results: asis
-source("scripts/cx_matrices.R")
-cat(cx_apso_latex())
-```
-
-The total equals the whole-profile value above, even though the bridge is a logarithmic segment. A block summary, $s(B)$, thus holds the internal \gls{AUC} and \gls{AUMC}, the first and last usable observations, the extrema, and a little bookkeeping on missing and excluded samples at the block edges. The chronological merge operation, $s(L) \star s(R)$, adds the internal areas to the bridge and combines the other fields, and the summary of no observations ($e$) is the identity, $e \star s = s \star e = s$.
-
-Associativity follows from counting segments. Concatenating $L$ and $R$ keeps every segment within each block, adds at most one across the boundary, and creates no other, so $s(L \,\|\, R) = s(L) \star s(R)$, and the merge can be regrouped but not reordered, as exposure is chronological. The state at each block edge is stored, since an excluded sample at the end of a block must block a bridge into the next whereas one buried earlier must not.
-
-Appending a sample merges its one-sample summary into the running one at fixed cost. In a segment tree, a corrected observation updates $O(\log T)$ nodes, a range is answered by merging $O(\log T)$ blocks, and a reset flag carried with each summary restarts a scan at an occasion boundary such as a new dose [@blelloch1990prefix; @gibbons1996third; @sengupta2008efficient; @chatterjee_scan_primitives; @fenwick1994new]. What is specific to \gls{NCA} is the summary and the demonstration that bridges and barriers compose.
-
 ### Terminal-slope regression suffix selection
 
 The terminal elimination rate, $\lambda_z$, is the negative slope of $\ln C$ against time over the last few quantifiable samples, and most software chooses the window by fitting several candidates and scoring them by adjusted $R^2$ [@kowalski1994automated; @scheerans2008proposal; @toutain2004evaluation; @noe2020evaluation]. A sample is generally eligible if it is usable and positive, since the logarithm of zero is undefined, and optionally if it follows $T_{\max}$. The candidates are the suffixes of a participant's eligible samples with at least three points.
@@ -356,10 +336,6 @@ The fused kernel was also run on three memory layouts of the same arrays:
 
 The time-major and blocked layouts were timed with the kernel alone and with the cost of converting from profile-major included.
 
-### Associative summaries
-
-Four properties of the summaries were checked on random profiles against whole-batch calculation, with 100 cases each: merging in any tree order, segment-tree updates, segmented scans, and agreement with the fused exposure kernel. Two timings were made. The first was the correction of the middle observation of profiles of `r fct$seg_T_min` to `r fct$seg_T_max` samples, by a segment-tree update and by rebuilding the summary of the whole profile from its observations. The second was a one-shot reduction of whole batches by summaries, against the fused exposure kernel.
-
 ### Terminal-slope selection
 
 Suffix selection was timed on `r fct$tsw_profiles` profiles of `r fct$T_typical` to `r fct$T_long` samples, and on `r fct$tN_min` to `r fct$tN_max` profiles of `r fct$tsw_samples_N` samples, with at least three points, an adjusted $R^2$ tolerance of $10^{-4}$, and $T_{\max}$ not excluded. Four conditions were compared: the reference refitting every suffix, the reference with rolling sufficient statistics, staged tensor selection, and an eager tensor variant that materializes every candidate. They were required to select the same windows and to agree on the fitted values.
@@ -390,6 +366,10 @@ The independent implementation is a profile-wise version of the exposure and ter
 4. **Public data sets.** The `r fct$theoph_n` profiles of the Theoph data set, oral dosing [@boeckmann1994nonmem], and the `r fct$indometh_n` profiles of the Indometh data set, intravenous bolus with the first sample at 0.25 h and so no concentration at the dose time [@kwan1976indomethacin], both distributed with R, analyzed in opnca, PKNCA, and NonCompart, each choosing its own terminal window. For the intravenous profiles, opnca and NonCompart back-extrapolate the concentration at the dose time log-linearly from the first two samples (Supplemental 1), and PKNCA was given its own estimate as a sample at time zero.
 
 Settings were matched across programs (Supplemental 3). For linear segments of the \gls{AUMC}, the trapezoid on the sampled products $t\,C$ used by PKNCA and, as documented, Phoenix WinNonlin was used in place of the exact integral [@purves1992optimum].
+
+## Sampling-schedule robustness
+
+How far the estimates of an analysis would have moved had some samples been lost is a question usually answered by hand, for a few chosen subsets, and it was examined here as an example of a workload that suits a whole-batch formulation. The `r fct$theoph_n` subjects of the Theoph data set, each with `r fct$ss_n_full` samples, were used. The first and last sample of each subject were always kept, so that every reduced profile covered the same window as the full one, and every subset of at least two of the `r fct$ss_interior` interior samples was analyzed, which gave `r fct$ss_n_sched` schedules for each subject and `r fct$ss_n_prof` profiles of `r fct$ss_n_min` to `r fct$ss_n_full` samples. All profiles were passed to opnca in one call, requesting $C_{\max}$, $T_{\max}$, $\mathrm{AUC}_{\mathrm{last}}$, $\lambda_z$, and the half-life, with $T_{\max}$ excluded from the terminal window as in the comparisons above. Each result was compared with the same subject's result for the full profile, and a $\lambda_z$ that could not be estimated from the remaining samples was counted separately. No schedule was selected or ranked, since the aim was to illustrate the computation and not to propose a sampling design.
 
 ## AI Use
 

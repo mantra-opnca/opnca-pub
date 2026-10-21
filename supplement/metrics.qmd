@@ -251,6 +251,25 @@ $$
 
 where $\Gamma_a$ and $\Gamma_b$ are the small areas between each limit and the sample before it, evaluated with a linear segment, and are zero when the limit coincides with a sample. A limit outside the observed times requires an explicit extrapolation or rejection policy. For $K$ intervals this costs $O(NT)$ once and then $O(K \log T)$ per profile instead of $O(KT)$. The area over a dosing interval, $\mathrm{AUC}_\tau$, is this expression with $a = 0$ and $b = \tau$. Other integrals of a piecewise concentration, such as the time above a threshold, are obtained in the same way by replacing the segment value with another segment kernel.
 
+# Associative summaries of exposure
+
+The calculation of the main text is a single pass over complete profiles. When samples arrive later, as in a study monitored during enrollment, or a result is corrected after reanalysis, recalculation revisits every segment although only a small part of the profile changed. Summarizing blocks of consecutive observations so that the summaries can be combined, the formulation of associative pharmacokinetic summary operators (APSO), avoids this.
+
+Block areas alone are insufficient, as can be seen by splitting Participant 1 after the fourth sample (`r sprintf("%.2f", cx_apso_example()$split_time)` h). The areas within the left block, $L$, and the right block, $R$, omit the segment that crosses the split, which is a substantial part of the total. Retaining the last usable observation of $L$ and the first of $R$ allows that segment to be rebuilt as a bridge, $b(L,R)$, with the same segment rule as any other.
+
+```{r}
+#| label: cx-apso-merge
+#| echo: false
+#| results: asis
+cat(cx_apso_latex())
+```
+
+The total equals the whole-profile value of the main text, even though the bridge is a logarithmic segment. A block summary, $s(B)$, thus holds the internal AUC and AUMC, the first and last usable observations, the extrema, and a little bookkeeping on missing and excluded samples at the block edges. The chronological merge operation, $s(L) \star s(R)$, adds the internal areas to the bridge and combines the other fields, and the summary of no observations ($e$) is the identity, $e \star s = s \star e = s$.
+
+Associativity follows from counting segments. Concatenating $L$ and $R$ keeps every segment within each block, adds at most one across the boundary, and creates no other, so $s(L \,\|\, R) = s(L) \star s(R)$, and the merge can be regrouped but not reordered, as exposure is chronological. The state at each block edge is stored, since an excluded sample at the end of a block must block a bridge into the next whereas one buried earlier must not.
+
+Appending a sample merges its one-sample summary into the running one at fixed cost. In a segment tree, a corrected observation updates $O(\log T)$ nodes, a range is answered by merging $O(\log T)$ blocks, and a reset flag carried with each summary restarts a scan at an occasion boundary such as a new dose. What is specific to NCA is the summary and the demonstration that bridges and barriers compose.
+
 # Terminal-slope and extrapolated metrics
 
 The terminal statistics of the main text give, for each profile, the selected candidate with its number of points, $n$, its starting position, and the sums from which the regression follows. The slope, $\hat{b}_1 = Q_{xy}/Q_{xx}$, gives the terminal rate, $\lambda_z = -\hat{b}_1$, and the intercept follows from the same sums, $\hat{b}_0 = \left(S_y - \hat{b}_1 S_x\right)/n$. The concentration at the last time predicted by the fitted line is $\widehat{C}_{\mathrm{last}} = \exp\left(\hat{b}_0 + \hat{b}_1 x_{\mathrm{last}}\right)$, with $x_{\mathrm{last}}$ the anchored last time. The remaining metrics are elementwise transformations of $\lambda_z$ and of the quantities above, each defined only where $\lambda_z > 0$ and otherwise reported as not estimable,

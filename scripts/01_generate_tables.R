@@ -139,36 +139,6 @@ save_rds_with_metadata(
 )
 
 # -----------------------------------------------------------------------
-# Table: associative segment tree point update vs full recomputation
-# Source: benchmark-measurements.csv (Criterion harness `associative`,
-# group segment_tree_point_update).
-# -----------------------------------------------------------------------
-seg_t <- c(16, 64, 256, 1024)
-full_us <- sapply(seg_t, function(t) bm("associative", "segment_tree_point_update", "full_recompute", t))
-tree_us <- sapply(seg_t, function(t) bm("associative", "segment_tree_point_update", "segment_tree_update", t))
-segment_tree <- data.frame(
-  `Profile Length (T)` = seg_t,
-  `Summary Rebuild, us` = sprintf("%.3f", full_us),
-  `Segment Tree Update, us` = sprintf("%.3f", tree_us),
-  `Point-Update Speedup` = sprintf("%.1fx", full_us / tree_us),
-  check.names = FALSE
-)
-
-segment_tree_ft <- style_ft(flextable(segment_tree))
-
-save_rds_with_metadata(
-  object = segment_tree_ft,
-  file = file.path(tables_path, "segment-tree-speedup.rds"),
-  config_yaml = config_yaml,
-  meta_notes = paste(
-    "Correcting one observation by recalculating the profile versus",
-    "updating a segment tree of APSO summaries, by profile length T.",
-    "Single thread, f64; development-machine measurement."
-  ),
-  meta_abbrevs = c("NCA", "APSO")
-)
-
-# -----------------------------------------------------------------------
 # Table: Cohort Morphometry across 5 public PK datasets
 # Source: sections/03_results.qmd's already-established table (itself
 # carried over from the original chapters/05_empirical_results.qmd,
@@ -243,13 +213,6 @@ complexity <- data.frame(
     "O(NU) masked urine sum", "O(NTKI) tiled projected BFGS",
     "O(NDRT) tiled Welford pooling", "O(T)"
   ),
-  `Associative Monoid (APSO)` = c(
-    "O(N log T) segment tree", "O(1) stream / O(N log T) tree",
-    "O(1) stream / O(N log T) tree", "O(NK log T) segment tree query",
-    "O(NT) associative suffix merge", "O(NT)", "O(N)",
-    "O(NT) semiring reset scan", "O(NU)", "--", "--",
-    "O(log T) segment tree update"
-  ),
   `Live Memory` = c(
     "O(N)", "O(N)", "O(N)", "O(NK)", "O(N)", "O(N)", "O(N)", "O(N)",
     "O(N)", "O(N K_tile T)", "O(N D R_tile T)", "O(T)"
@@ -274,12 +237,12 @@ save_rds_with_metadata(
   config_yaml = config_yaml,
   meta_notes = paste(
     "Traditional procedural profile-wise evaluation vs. TNO-NCA's",
-    "tensor-native operators and associative monoids across all",
+    "tensor-native operators across all",
     "standard and model-assisted estimand families. This is a",
     "theoretical/analytical complexity comparison, not a measured",
     "result -- contrast with the empirical tables in Results."
   ),
-  meta_abbrevs = c("APSO", "NCA")
+  meta_abbrevs = c("NCA")
 )
 
 # -----------------------------------------------------------------------

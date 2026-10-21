@@ -80,23 +80,22 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01_generate_tables.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-10-15 22:16:07"
+    "latest_time": "2026-10-19 22:47:11"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/complexity-comparison.rds",
-    "creation_time": "2026-10-19 18:36:33",
+    "creation_time": "2026-10-20 21:46:26",
     "file_type": "rds",
     "meta_type": "NA",
-    "hash": "a22d8d3fc769f98711973da11a2ae0f2708ab2431337833d18724f4cbe124650",
+    "hash": "50e7ae6fcc4ad1f854ea1fdab4f52c9ddc129bc12d27801091325eaa6ef999e1",
     "table1": false,
     "footnotes": {
       "equations": [],
       "notes": [
-        "Traditional procedural profile-wise evaluation vs. TNO-NCA's tensor-native operators and associative monoids across all standard and model-assisted estimand families. This is a theoretical/analytical complexity comparison, not a measured result -- contrast with the empirical tables in Results."
+        "Traditional procedural profile-wise evaluation vs. TNO-NCA's tensor-native operators across all standard and model-assisted estimand families. This is a theoretical/analytical complexity comparison, not a measured result -- contrast with the empirical tables in Results."
       ],
       "abbreviations": [
-        "APSO",
         "NCA"
       ]
     }

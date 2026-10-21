@@ -122,18 +122,6 @@ fact("timemajor_rep_max", f_dec(max(tmj_rep), 2), max(tmj_rep), "benchmark-ratio
 claim(max(tmj_rep) > max(tmj), "the time-major ratio reached a higher value in the second run than in the first")
 claim(max(blk) < 1 && min(tmj) > 1, "blocked layout is faster and time-major layout slower than profile-major")
 
-# -- associative summaries
-st <- function(t, what) one(ratios$primary[ratios$ratio == paste0("segment tree ", what, ", T=", t)], paste(what, t))
-st_sizes <- rsize("segment tree factor, T=")
-t_lo <- min(st_sizes); t_hi <- max(st_sizes)
-fact("seg_T_min", f_int(t_lo), t_lo, "benchmark-ratios.csv"); fact("seg_T_max", f_int(t_hi), t_hi, "benchmark-ratios.csv")
-fact("seg_factor_min", f_sig(st(t_lo, "factor"), 2), st(t_lo, "factor"), "benchmark-ratios.csv")
-fact("seg_factor_max", f_sig(st(t_hi, "factor"), 2), st(t_hi, "factor"), "benchmark-ratios.csv")
-fact("seg_gain_min_us", f_sig(st(t_lo, "rebuild us") - st(t_lo, "update us"), 2), NA, "benchmark-ratios.csv: rebuild - update")
-fact("seg_gain_max_us", f_sig(st(t_hi, "rebuild us") - st(t_hi, "update us"), 3), NA, "benchmark-ratios.csv: rebuild - update")
-apso <- c(rset("apso/fused, N="), rset("apso/fused, T="))
-fact("apso_range", f_range(apso, 1), NA, "benchmark-ratios.csv: apso/fused")
-
 # -- terminal-phase selection
 tsw <- function(g, cond, size) bmk(bench, "terminal_sweep", g, cond, size)
 nsps <- function(t_us, n_prof, n_samp) 1000 * t_us / (n_prof * n_samp)   # ns per profile-sample
@@ -325,11 +313,10 @@ fact("r_version", r_version, NA, "bindings/r/DESCRIPTION of the opnca repository
 
 # ============================================================ WORKED EXAMPLE (Methods)
 source("scripts/cx_matrices.R", local = TRUE)
-.auc <- cx_auc_example(); .apso <- cx_apso_example(.auc); .term <- cx_terminal_example()
+.auc <- cx_auc_example(); .term <- cx_terminal_example()
 fact("ex_lin_totals", sprintf("%.2f, %.2f, and %.2f", .auc$auc_lin[1], .auc$auc_lin[2], .auc$auc_lin[3]), NA,
      "cx_auc_example(): linear AUC of P1, P4, P5")
 claim(all(.auc$auc_hyb < .auc$auc_lin), "the log-down segments reduce the area of all three participants")
-fact("ex_split_time", f_dec(.apso$split_time, 2), .apso$split_time, "cx_apso_example(): time of the sample after which Participant 1 is split")
 fact("ex_term_starts", paste0(paste(f_dec(.term$starts[-length(.term$starts)], 2), collapse = ", "), ", and ", f_dec(.term$starts[length(.term$starts)], 2)), NA,
      "cx_terminal_example(): start times of the five suffixes")
 .best <- which.max(.term$scores[, "adj_r2"])
@@ -431,8 +418,6 @@ fact("pl_seN_max_n", f_range(all_rat(paste0("terminal S_execution, N=", max(tN))
 fact("pl_fused", f_range(c(all_rat("exposure fused/reference, N=2048"), all_rat("exposure fused/reference, T=96")), 2), NA, "benchmark-platform-ratios.csv: fused / reference, all processors")
 fact("pl_eager", f_range(c(all_rat("exposure eager/reference, N=2048"), all_rat("exposure eager/reference, T=96")), 1), NA, "benchmark-platform-ratios.csv: eager / reference, all processors")
 fact("pl_blocked", f_range(c(all_rat("layout blocked/profile-major, N=2048"), all_rat("layout blocked/profile-major, T=24")), 2), NA, "benchmark-platform-ratios.csv: blocked / profile-major, all processors")
-fact("pl_seg_min", f_range(all_rat("segment tree factor, T=16"), 1), NA, "benchmark-platform-ratios.csv: segment tree factor at the shortest profile, all processors")
-fact("pl_seg_max", f_range(all_rat("segment tree factor, T=1024"), 0), NA, "benchmark-platform-ratios.csv: segment tree factor at the longest profile, all processors")
 # builds for the processor (-C target-cpu=native) against the baseline build
 nat <- plat$tag[plat$role == "native"]
 terminal_names <- grep("^terminal S_", pr$ratio, value = TRUE)
@@ -465,6 +450,46 @@ claim(all(all_rat("exposure eager/reference, N=2048") > 1.5), "the eager impleme
 claim(max(abs(all_rat("exposure fused/reference, N=2048") - 1)) < 0.1, "the fused kernel is within 10% of the reference on every processor")
 claim(all(all_rat("segment tree factor, T=1024") > 10), "the segment tree is more than 10 times faster than rebuilding at the longest profile on every processor")
 claim(max(agree_all) <= 1e-9, "every agreement check of every run is within 1e-9")
+
+# ---------------------------------------------------------------- sampling schedules
+# Theoph with samples removed (scripts/sampling_schedules.R): the first and last sample of each
+# subject are kept, and every subset of at least 2 of the interior samples is analyzed.
+ssd <- rd(T_, "sampling-schedules-data.csv")
+ssr <- rd(file.path(V, "raw-schedule"), "runtime.csv")
+src_ss <- "sampling-schedules-data.csv"
+ss_n_subj <- length(unique(ssd$subject)); ss_n_full <- max(ssd$n_samples); ss_n_min <- min(ssd$n_samples)
+ss_k_max <- max(ssd$k_lost)
+fact("ss_n_subj", f_int(ss_n_subj), ss_n_subj, src_ss)
+fact("ss_n_sched", f_int(ssr$n_schedules), ssr$n_schedules, "raw-schedule/runtime.csv")
+fact("ss_n_prof", f_int(ssr$n_profiles), ssr$n_profiles, "raw-schedule/runtime.csv")
+fact("ss_n_full", f_int(ss_n_full), ss_n_full, src_ss)
+fact("ss_n_min", f_int(ss_n_min), ss_n_min, src_ss)
+fact("ss_interior", f_int(ss_n_full - 2), ss_n_full - 2, src_ss)
+fact("ss_k_max", f_int(ss_k_max), ss_k_max, src_ss)
+fact("ss_runtime", f_sig(ssr$seconds_median, 2), ssr$seconds_median, "raw-schedule/runtime.csv: median of the repeated calls, seconds")
+claim(ssr$n_profiles == ss_n_subj * ssr$n_schedules, "the profiles are the subjects times the schedules")
+claim(all(ssd$status %in% c("ok", "insufficient_data")), "every result is either estimated or lacks data")
+ss_err <- function(metric, k, p = 0.5) { x <- ssd[ssd$metric == metric & ssd$k_lost == k, ]; unname(quantile(abs(x$rel_err), p)) }
+ss_ok <- function(k) { x <- ssd[ssd$metric == "lambda_z" & ssd$k_lost == k, ]; mean(x$status == "ok") }
+ss_same <- function(metric, k) { x <- ssd[ssd$metric == metric & ssd$k_lost == k, ]; mean(x$abs_err == 0) }
+ks <- 0:ss_k_max
+for (k in c(1, 3, ss_k_max)) {
+  fact(paste0("ss_auc_med_k", if (k == ss_k_max) "max" else k), f_pct(ss_err("auclast", k), 1), ss_err("auclast", k), src_ss)
+}
+fact("ss_auc_p95_k3", f_pct(ss_err("auclast", 3, 0.95), 1), ss_err("auclast", 3, 0.95), src_ss)
+fact("ss_cmax_same_k1", f_pct(ss_same("cmax", 1), 0), ss_same("cmax", 1), src_ss)
+fact("ss_cmax_same_k3", f_pct(ss_same("cmax", 3), 0), ss_same("cmax", 3), src_ss)
+ok_k <- sapply(ks, ss_ok)
+ss_k_all <- max(ks[ok_k == 1]); ss_k_90 <- min(ks[ok_k < 0.9])
+fact("ss_lz_all_k", f_int(ss_k_all), ss_k_all, "largest number of lost samples with lambda_z estimable in every profile")
+fact("ss_lz_below90_k", f_int(ss_k_90), ss_k_90, "smallest number of lost samples with lambda_z estimable in fewer than 90% of the profiles")
+fact("ss_lz_ok_below90", f_pct(ss_ok(ss_k_90), 0), ss_ok(ss_k_90), src_ss)
+fact("ss_lz_ok_kmax", f_pct(ss_ok(ss_k_max), 0), ss_ok(ss_k_max), src_ss)
+lz <- ssd[ssd$metric == "lambda_z" & ssd$status == "ok" & ssd$k_lost == 3, ]
+fact("ss_lz_err_med_k3", f_pct(median(abs(lz$rel_err)), 1), median(abs(lz$rel_err)), src_ss)
+claim(all(diff(sapply(ks, function(k) ss_err("auclast", k))) >= 0), "the median AUClast difference does not fall with the number of lost samples")
+claim(all(diff(ok_k) <= 0), "the share of profiles with lambda_z does not rise with the number of lost samples")
+claim(ss_err("auclast", 0) == 0, "the full profile reproduces itself")
 
 # ---------------------------------------------------------------- audit trail
 facts_table <- data.frame(name = names(fct), text = unlist(fct), source = unlist(fx_src), stringsAsFactors = FALSE)

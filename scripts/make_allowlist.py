@@ -14,15 +14,12 @@ rows = [
  ("sections/02_materials_and_methods.qmd", r"error of 0\.10\. Samples were placed on an even grid from 0 to 24 h with the actual times perturbed by up to a quarter of the spacing, about 3% of", "generator of the timing batches"),
  ("sections/02_materials_and_methods.qmd", r"a 95% bootstrap", "Criterion default"),
  ("sections/02_materials_and_methods.qmd", r"profiles of 24 samples, and on 128 profiles of", "design of the exposure sweep"),
- ("sections/02_materials_and_methods.qmd", r"with 100 cases each", "random cases per property"),
  ("sections/02_materials_and_methods.qmd", r"\(200 cases per property\)", "random cases per property"),
- ("sections/02_materials_and_methods.qmd", r"with 8 to 12 samples from a 24 h schedule, actual times perturbed by 3\\%, and a log-normal error of 0\.10", "design of the simulated profiles"),
  ("sections/02_materials_and_methods.qmd", r"first sample at 0\.25 h", "the Indometh data"),
  ("sections/02_materials_and_methods.qmd", r"Claude Sonnet 5, GPT-5\.6-Sol, and Gemini 3\.8 Flash", "models used"),
  ("sections/02_materials_and_methods.qmd", r"Apache License 2\.0", "license"),
  ("sections/03_results.qmd", r"profiles of 24 samples", "design of the exposure sweep"),
- ("sections/03_results.qmd", r"\(100 randomized cases each\)", "random cases per property"),
- ("sections/03_results.qmd", r"tolerance of \$10\^\{-3\}\$", "tolerance of the censored fit"),
+ ("sections/03_results.qmd", r"\(95th percentile", "percentile reported in the schedule analysis"),
  ("sections/03_results.qmd", r"BLQ\} sample at 0\.5 h", "the example data"),
 ]
 

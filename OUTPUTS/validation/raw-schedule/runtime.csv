@@ -1,0 +1,2 @@
+"n_schedules","n_profiles","repeats","seconds_median","seconds_min","seconds_max","opnca_version","r_version","platform"
+502,6024,5,0.324,0.32,0.335,"0.2.4","R version 4.2.2 Patched (2022-11-10 r83330)","x86_64-pc-linux-gnu"

@@ -23,13 +23,12 @@ Subsections follow the work described in Materials and Methods. The earlier
 outline of this section (including the outlier-screening and cohort
 morphometry subsections, which Methods does not describe) is in git history.
 
-[COUNT FLAG] This section has 1 table (segment tree) and 3 figures; with the
-two tables in Methods (the example profiles and the complexity table), that is
-6 items against AAPS's "max 10 combined tables and figures" (a separate graphical
-abstract is planned). The segment-tree result is a table only (four data points
-are better read as numbers than as lines). Tables that repeated the values of a
-figure (memory layout, terminal scaling) were removed; the generating code
-remains in scripts/01_generate_tables.R and the values in OUTPUTS/validation/.
+[COUNT FLAG] This section has 4 figures; with the two tables in Methods (the example
+profiles and the complexity table), that is 6 items against AAPS's "max 10 combined
+tables and figures" (a separate graphical abstract is planned). Tables that repeated the
+values of a figure (memory layout, terminal scaling) were removed; the generating code
+remains in scripts/01_generate_tables.R and the values in OUTPUTS/validation/. The
+segment-tree table was removed with the associative summaries (Supplemental 1 and 2).
 The bioequivalence work (worked trial, operating characteristics, simulation
 workflow) was removed from the manuscript; it is in git history.
 -->
@@ -46,16 +45,6 @@ On every timed batch the implementations agreed before timing, to a scaled diffe
 <w:p/>
 ```
 
-
-### Associative summaries {#sec-results-segment-tree}
-
-The property tests of the summary merge passed (100 randomized cases each). Correcting one observation was faster with a segment tree than by rebuilding the summary of the profile at every length, by a factor of `r fct$seg_factor_min` at `r fct$seg_T_min` samples and `r fct$seg_factor_max` at `r fct$seg_T_max` samples ({{< crossref "TblSegmentTree" >}}), an absolute difference of `r fct$seg_gain_min_us` µs and `r fct$seg_gain_max_us` µs per correction.
-
-{{< tbl_caption "TblSegmentTree" "Time (µs) to correct one observation by rebuilding the summary of the profile and by updating a segment tree of summaries, by profile length" >}}
-
-{rpfy}:segment-tree-speedup.rds
-
-A one-shot reduction of whole profiles by summaries took `r fct$apso_range` times as long as the fused exposure kernel.
 
 ### Terminal-slope suffix selection {#sec-results-terminal-scaling}
 
@@ -78,3 +67,13 @@ All `r fct$tests_passed` tests of the validation suite passed, `r fct$tests_list
 {rpfy}:pknca-agreement.png
 
 The fixtures and the five participants differed from \gls{PKNCA} by at most `r fct$fixtures_max` and `r fct$five_max`. For the `r fct$theoph_n` Theoph profiles, the `r fct$ref_quantities` quantities differed from \gls{PKNCA} by at most `r fct$theoph_pknca` and from NonCompart by at most `r fct$theoph_nc`, with the same terminal window selected by all three programs for every profile. The `r fct$indometh_n` Indometh profiles, whose concentration at the dose time was back-extrapolated and flagged for every profile, agreed with both programs except where the terminal window differed (below; Supplemental 3). The censored terminal fit differed from the Tobit half-life method on the same window by up to `r fct$tobit_max` (`r fct$tobit_metric`). Three policy differences were found. With the exact-piecewise-linear rule for linear \gls{AUMC} segments, the linear fixture gave an $\mathrm{AUMC}_{\mathrm{last}}$ of `r fct$pol_aumc_exact` against `r fct$pol_aumc_pknca` from \gls{PKNCA}, a difference equal to $-\sum \Delta t^2 \Delta C / 6$ over the segments, which came mostly from the declining ones. With the default exclusion of post-dose \gls{BLQ} samples, $\mathrm{AUC}_{\mathrm{last}}$ and $\mathrm{AUC}_{\infty}$ for Participant `r fct$pol_participant` were `r fct$pol_auclast_opnca` and `r fct$pol_aucinf_opnca`, against `r fct$pol_auclast_pknca` and `r fct$pol_aucinf_pknca` from \gls{PKNCA} (`r fct$pol_auclast_pct` and `r fct$pol_aucinf_pct`), which retained the \gls{BLQ} sample at 0.5 h as zero. In the Indometh profile of subject `r fct$ind_diff_subject` the first sample is the observed maximum, which opnca and PKNCA on the observed data excluded from the terminal window, whereas NonCompart, and PKNCA once the extrapolated concentration was added as the maximum, included it, so that $\lambda_z$ and the quantities derived from it differed by `r fct$ind_diff_max` or less.
+
+## Sampling-schedule robustness {#sec-results-schedules}
+
+Losing one interior sample changed $\mathrm{AUC}_{\mathrm{last}}$ by a median of `r fct$ss_auc_med_k1`, losing three by `r fct$ss_auc_med_k3` (95th percentile `r fct$ss_auc_p95_k3`), and losing `r fct$ss_k_max`, which left `r fct$ss_n_min` samples, by `r fct$ss_auc_med_kmax` ({{< crossref "FigSampling" >}}a). $C_{\max}$ was unchanged in `r fct$ss_cmax_same_k1` of the profiles after one lost sample and in `r fct$ss_cmax_same_k3` after three. $\lambda_z$ could be estimated in every profile with up to `r fct$ss_lz_all_k` samples lost, in `r fct$ss_lz_ok_below90` of them with `r fct$ss_lz_below90_k` lost, and in `r fct$ss_lz_ok_kmax` with `r fct$ss_k_max` lost ({{< crossref "FigSampling" >}}b).
+
+{{< fig_caption "FigSampling" "Difference of AUClast and Cmax from the full profile (a) and share of profiles with an estimable lambda_z (b), by the number of interior samples lost, for the Theoph data set" >}}
+
+{rpfy}:sampling-schedules.png
+
+Where $\lambda_z$ could still be estimated after three samples were lost, it differed from the full-profile value by a median of `r fct$ss_lz_err_med_k3`. The call for the `r fct$ss_n_prof` profiles took about `r fct$ss_runtime` s on the cloud virtual machine of the timing runs (`r fct$pl_primary_type`).
