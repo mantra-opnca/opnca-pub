@@ -81,12 +81,12 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01_generate_tables.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-10-19 22:47:11"
+    "latest_time": "2026-10-21 01:50:55"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/cx-profiles-simple.rds",
-    "creation_time": "2026-10-20 21:46:26",
+    "creation_time": "2026-10-20 22:22:07",
     "file_type": "rds",
     "meta_type": "NA",
     "hash": "ca9d712e72e294c807b94d13e6810541761d6eb39dfe7ca51280b39ecf2d15e7",
@@ -94,7 +94,7 @@
     "footnotes": {
       "equations": [],
       "notes": [
-        "Simulated single 10 mg oral dose in five participants (one-compartment model, first-order absorption with lag, log-normal between-subject variability; seed 3). LLOQ = 0.5 ng/mL. BLQ: concentration below the LLOQ. Missing: sample collected at the actual time shown but no reportable result. Actual times differ from nominal times; pre-dose samples are at exactly 0 h."
+        "Simulated single 10 mg oral dose in five participants (one-compartment model, first-order absorption with lag, log-normal inter-individual variability; seed 3). LLOQ = 0.5 ng/mL. BLQ: concentration below the LLOQ. Missing: sample collected at the actual time shown but no reportable result. Actual times differ from nominal times; pre-dose samples are at exactly 0 h."
       ],
       "abbreviations": [
         "BLQ",

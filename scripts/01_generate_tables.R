@@ -359,7 +359,7 @@ save_rds_with_metadata(
   config_yaml = config_yaml,
   meta_notes = paste(
     "Simulated single 10 mg oral dose in five participants (one-compartment",
-    "model, first-order absorption with lag, log-normal between-subject",
+    "model, first-order absorption with lag, log-normal inter-individual",
     "variability; seed 3). LLOQ = 0.5 ng/mL. BLQ: concentration below the",
     "LLOQ. Missing: sample collected at the actual time shown but no",
     "reportable result. Actual times differ from nominal times; pre-dose",
