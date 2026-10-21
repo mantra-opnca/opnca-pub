@@ -1,0 +1,113 @@
+# Protocol: a bounded search for a benefit of the tensor formulation (declared before any of the runs below)
+
+Status: written 2026-10-21, before experiments E2-E4 were run. Edits after a run are listed under Deviations.
+
+## Why
+
+Every matched comparison so far found no benefit of tensor execution over a profile-wise implementation: the exposure and
+terminal kernels (S_execution), the blocked layout, the data-form experiment for machine learning
+(`scripts/ml_data_form/PROTOCOL.md`), and its pre-padded control. Reusing sums (S_math) is an algorithm that a loop can use
+too. This protocol fixes, in advance, the remaining places where a benefit is plausible, the baselines that make each
+comparison fair, and the thresholds below which the result is reported as null. A benefit of the *formulation* must be
+shown against a profile-wise implementation that does the same work with the same algorithm; a gain from a better algorithm,
+a more specific kernel, more threads, or a different language is not a tensor result.
+
+Mechanisms that can produce a benefit on a CPU or accelerator: (1) several profiles in the lanes of one SIMD instruction in a
+compute-bound kernel; (2) matrix multiplication where the work is matrix-shaped; (3) accelerator residency; (4) automatic
+differentiation of the same operators (effort and capability, not speed). A loop over profiles maps onto a GPU as well as
+tensor operations do (one thread per profile); the tensor route is the cheaper one to write.
+
+## E1 Claims audit (done before the repositories are public; opnca#65)
+
+Every speed statement in the opnca repository is labelled as an algorithm effect, a flawed baseline, a language effect, or a
+fair matched comparison, and the flawed ones are corrected or withdrawn. The simulation benchmark now has three arms with
+agreement asserted before timing. Figures kept in the repository come from a quiet cloud VM
+(`scripts/cloud_bench_audit.sh`, `OUTPUTS/validation/raw-audit/`).
+
+## E2 Compute-bound kernel with profiles in the lanes (FIM; kill test)
+
+Question: does a layout with profiles in the inner (SIMD) dimension speed up the Jacobian, information matrix and Cholesky
+solve that dominate the natural-gradient fit of `opnca-ml::geometry::fim_analysis`, compared with a loop over profiles?
+
+Kernel (one natural-gradient step without line search): for a model structure with P parameters (one-compartment oral, P = 3;
+two-compartment oral, P = 5), K = 11 sampling times, the prediction and its Jacobian at the current parameters, the P x P
+information matrix `J' W J` with the Gaussian weights of the existing code, the gradient, and the solve for the step.
+N profiles in {64, 1024, 16384}, each with its own parameters and data; a fixed number of steps (5).
+
+Arms (all single thread, release build, f64):
+- A: the existing code path, one profile at a time (`evaluate_concentrations_and_jacobians`, `compute_natural_gradient`).
+- B: the same algorithm with allocations hoisted out of the loop (stack arrays, buffers reused), so that A is not an
+  allocation test. B is the baseline.
+- C: profiles in the inner dimension (structure of arrays, lane groups of 4 and 8), the same algorithm and the same
+  arithmetic order per profile, so that results can be compared.
+
+Agreement before timing: the steps of B and C agree to a relative 1e-10 for every profile.
+
+Decision (fixed now): if C is less than 1.5 times as fast as B at N = 1024 and 16384 on the quiet VM (95% interval on the
+ratio of medians of at least 20 repetitions excludes 1.5, or the point estimate is below it), the FIM, morphometry and outlier
+modules are dropped from the search and the manuscript states in one sentence that a lane-batched kernel was not faster. If
+C is at least 1.5 times as fast, a masked-convergence batched fit (finished profiles masked out, line search per lane) is
+designed as E2b with a comparison of full fits including the cost of divergence, and the claim stays "for this kernel".
+
+Not tested, with reasons: the outlier screens are cohort reductions with no profile-wise counterpart (the cohort statistic
+needs all profiles in any implementation); the morphometry linear algebra differs from a library routine, not from a loop; the
+elastic-warping dynamic programme is sequential.
+
+## E3 Gradients through the batch (capability and effort)
+
+Question: does writing the operators as tensor operations in an automatic-differentiation framework give the derivatives of the
+estimands, and what does it cost to write and to run, compared with the hand-derived Jacobians of `opnca-ml::differentiable`?
+
+Operators: linear-up/log-down AUClast, Cmax, and lambda_z with the suffix selected by the forward pass held fixed
+(`differentiable::terminal`). Float64 PyTorch implementation `scripts/tensor_win/tnca.py` with masks, checked against the
+independent numpy reference of `scripts/ml_data_form/src/mldf/reference.py` for values.
+
+(a) Correctness. Gradients of AUClast, Cmax, lambda_z with respect to concentrations and sampling times from autograd,
+from the Rust analytic code (through a small example binary that reads binary f64), and by central differences, on 2,000
+random profiles away from selection boundaries (concentration ties, the log-down switch, the Cmax tie): maximum relative
+difference between autograd and the analytic code below 1e-6; where they differ the cause is reported.
+
+(b) Effort. Lines of code (non-blank, non-comment) of the autograd implementation and of the hand-derived implementation for
+the same quantities.
+
+(c) Cost. Population design optimisation: S = 1000 subjects with their own parameters, one shared sampling-time vector of K
+points, the loss of `evaluate_design_loss_and_gradient` summed over subjects, 30 Adam iterations. Arms: batched autograd
+(PyTorch CPU), the per-subject analytic loop in Rust, and central finite differences (reported as an algorithm effect). Time
+per iteration, single thread, quiet VM.
+
+Decision: this experiment supports a statement about capability and effort, never speed. If autograd needs per-operator special
+cases beyond the hand derivation (for the log-down switch, masks, or the frozen suffix) or disagrees with the analytic
+derivatives by more than 1e-6 away from the boundaries, that is reported as the finding.
+
+## E4 Trial simulation on an accelerator (trial on the author's RTX 4070 SUPER)
+
+Question: for bioequivalence power and type I error by simulation, does the data-parallel formulation reach an accelerator
+cheaply, and does the accelerator beat the best CPU implementation?
+
+Task: two-period crossover, one-compartment oral model with between-subject, between-occasion and residual variability, 24
+subjects per trial, K = 11 times, T trials in {1e4, 1e5, 1e6}, AUClast and Cmax, the geometric mean ratio, the 90% interval
+and the TOST decision. All random numbers are generated once (numpy, fixed seed) and written as binary f64, so every arm
+consumes the same draws; their generation is timed separately and not included.
+
+Arms: scalar Rust, one thread; scalar Rust, all cores (rayon); numpy vectorised on the CPU; PyTorch eager, CPU and GPU;
+PyTorch with `torch.compile`, GPU; a hand-written one-thread-per-profile CUDA kernel (Numba or CuPy RawKernel), GPU. Each in
+f64 and f32 where the arm allows it. Lines of code are reported for each.
+
+Agreement before timing: the pass/fail decisions are identical and the geometric mean ratios agree to 1e-12 (f64 arms); f32
+arms are compared with f64 (agreement of decisions in at least 99.99% of trials, relative GMR difference reported).
+
+Reading: time per million trials, median of at least 5 repetitions, machine state (other CPU and GPU load) recorded. The card is
+a consumer GPU with f64 at about 1/64 of its f32 rate, and the machine is not quiet, so the result is a labelled trial. Decision
+(fixed now): the best GPU arm must be at least 3 times as fast as the best all-cores CPU arm *on the same machine* to be reported
+as a benefit; a win only in f32 supports a statement about portability and precision, not the f64 engine; anything less is
+reported as null. A cloud accelerator with proper f64 remains an open item (GPU quota in the project is 0).
+
+## Interpretation (fixed now)
+
+If every experiment is null, the manuscript reports them together, once, as results (the claims in the repositories having been
+corrected under E1), next to the equivalence results, and makes no claim that the tensor formulation is faster or more
+accurate. A positive result is reported with its conditions (which kernel, which hardware, which baseline) and nothing wider.
+
+## Deviations
+
+(none yet)
