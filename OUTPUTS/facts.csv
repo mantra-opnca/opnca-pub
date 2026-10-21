@@ -182,3 +182,5 @@
 "ss_sim_auc_med_kmax","15.5%","sampling-schedules-data.csv"
 "ss_sim_lz_ok_below90","77%","sampling-schedules-data.csv"
 "ss_sim_lz_ok_kmax","0%","sampling-schedules-data.csv"
+"ss_n_prof_all","56,224","raw-schedule/runtime.csv: both data sets"
+"ss_auc_med_k3_range","1.3% to 2.5%","sampling-schedules-data.csv"
