@@ -11,7 +11,7 @@ rows = [
  # design of the timing study and of the comparisons (fixed choices, not measurements)
  ("sections/02_materials_and_methods.qmd", r"5 typical concentration-time profiles", "the example data"),
  ("sections/02_materials_and_methods.qmd", r"the 24 h sample", "the example data"),
- ("sections/02_materials_and_methods.qmd", r"error of 0\.10\. Samples were placed on an even grid from 0 to 24 h with the actual times perturbed by up to a quarter of the spacing, about 3% of", "generator of the timing batches"),
+ ("sections/02_materials_and_methods.qmd", r"about 3% missing samples", "generator of the timing batches"),
  ("sections/02_materials_and_methods.qmd", r"a 95% bootstrap|with 95% bootstrap", "Criterion default"),
  ("sections/02_materials_and_methods.qmd", r"profiles of 24 samples, and on 128 profiles of", "design of the exposure sweep"),
  ("sections/02_materials_and_methods.qmd", r"\(200 cases per property\)", "random cases per property"),

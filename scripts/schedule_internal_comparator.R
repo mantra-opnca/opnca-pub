@@ -1,6 +1,7 @@
 # Internal comparators for the sampling-schedule workload (scripts/sampling_schedules.R), all through the
 # same opnca R interface and on the same machine and session:
 #   tensor           one call, tensor engine (the production path used in the study)
+#   tensor:blocked   one call, tensor engine with the blocked exposure layout (exposure_engine = "blocked")
 #   reference:rolling one call, profile-wise reference engine with rolling sufficient statistics
 #   reference:refit   one call, profile-wise reference engine refitting every suffix
 #   per-profile loop  one tensor-engine opnca() call per profile, in an R loop (timed on subsets of 50,
@@ -51,8 +52,8 @@ if (nzchar(Sys.getenv("SMOKE"))) datasets <- datasets["Theoph"]          # quick
 
 metrics <- c("cmax", "tmax", "auclast", "lambda_z", "half_life")
 term <- terminal_rules(exclude_tmax = TRUE)
-call_opnca <- function(d, engine = "tensor", ref = "rolling")
-  opnca(d, metrics = metrics, terminal = term, engine = engine, reference_terminal = ref)
+call_opnca <- function(d, engine = "tensor", ref = "rolling", exposure = "fused")
+  opnca(d, metrics = metrics, terminal = term, engine = engine, reference_terminal = ref, exposure_engine = exposure)
 med_time <- function(f, reps) { s <- numeric(reps); for (i in seq_len(reps)) { gc(FALSE); s[i] <- unname(system.time(r <- f())["elapsed"]) }; list(sec = median(s), r = r) }
 
 rows <- list(); agree <- list()
@@ -62,6 +63,17 @@ for (ds in names(datasets)) {
   tt <- med_time(function() call_opnca(d), 5)
   add(dataset = ds, condition = "tensor", n_profiles = P, measured = TRUE, seconds = tt$sec, repeats = 5L, note = "")
   cat(ds, "tensor", tt$sec, "s\n")
+  bb <- med_time(function() call_opnca(d, exposure = "blocked"), 5)
+  add(dataset = ds, condition = "tensor:blocked", n_profiles = P, measured = TRUE, seconds = bb$sec, repeats = 5L, note = "")
+  cat(ds, "tensor blocked", bb$sec, "s\n")
+  {
+    a <- as.data.frame(tt$r$results); b <- as.data.frame(bb$r$results)
+    stopifnot(identical(a$profile_id, b$profile_id), identical(a$metric, b$metric))
+    ok <- a$status == "ok" & b$status == "ok"
+    rel <- abs(a$value[ok] - b$value[ok]) / pmax(abs(a$value[ok]), 1e-300)
+    agree[[length(agree) + 1]] <- data.frame(dataset = ds, condition = "tensor:blocked",
+      n_results = nrow(a), share_same_status = mean(a$status == b$status), max_rel_diff = max(rel))
+  }
   for (ref in c("rolling", "refit")) {
     rr <- med_time(function() call_opnca(d, "reference", ref), 3)
     add(dataset = ds, condition = paste0("reference:", ref), n_profiles = P, measured = TRUE, seconds = rr$sec, repeats = 3L, note = "")

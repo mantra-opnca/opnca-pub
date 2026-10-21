@@ -76,4 +76,12 @@ Losing one interior sample changed $\mathrm{AUC}_{\mathrm{last}}$ by a median of
 
 {rpfy}:sampling-schedules.png
 
-Where $\lambda_z$ could still be estimated after three samples were lost, it differed from the full-profile value by a median of `r fct$ss_lz_err_med_k3`. The calls for the `r fct$ss_n_prof` Theoph profiles and the `r fct$ss_sim_n_prof` simulated profiles took about `r fct$ss_runtime` and `r fct$ss_sim_runtime` s on the cloud virtual machine using the opnca R package. Timed together, the call took `r fct$ic_tensor_theoph` and `r fct$ic_tensor_simulated` s with the tensor engine and `r fct$ic_ref_theoph` and `r fct$ic_ref_simulated` s with the profile-wise reference engine (results within `r fct$ic_agree_max`), whereas one call per profile took `r fct$ic_loop_theoph` and `r fct$ic_loop_simulated` s.
+Where $\lambda_z$ could still be estimated after three samples were lost, it differed from the full-profile value by a median of `r fct$ss_lz_err_med_k3`. The calls for the `r fct$ss_n_prof` Theoph profiles and the `r fct$ss_sim_n_prof` simulated profiles took the times in {{< crossref "TblSchedule" >}}; the results of the reference engine were within `r fct$ic_agree_max` of those of the tensor engine, and those of the blocked layout identical.
+
+{{< tbl_caption "TblSchedule" "Time of the sampling-schedule analysis as one call with the profile-wise reference engine, as one call with the tensor engine on the profile-major and blocked exposure layouts, and as one tensor-engine call per profile" >}}
+
+{rpfy}:schedule-comparison.rds
+
+```{=openxml}
+<w:p/>
+```

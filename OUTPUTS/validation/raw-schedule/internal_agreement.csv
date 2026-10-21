@@ -1,5 +1,7 @@
 "dataset","condition","n_results","share_same_status","max_rel_diff"
+"Theoph","tensor:blocked",30120,1,0
 "Theoph","reference:rolling",30120,1,8.31060365910686e-16
 "Theoph","reference:refit",30120,1,2.08736654728653e-15
+"Simulated","tensor:blocked",251000,1,0
 "Simulated","reference:rolling",251000,1,4.27117129162755e-15
 "Simulated","reference:refit",251000,1,4.27117129162755e-15

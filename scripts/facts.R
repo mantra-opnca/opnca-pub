@@ -585,6 +585,8 @@ ic_s <- function(ds, cond) { x <- ic[ic$dataset == ds & ic$condition == cond, ];
 for (ds in c("Theoph", "Simulated")) {
   k <- tolower(ds)
   fact(paste0("ic_tensor_", k), f_sig(ic_s(ds, "tensor"), 2), ic_s(ds, "tensor"), "raw-schedule/internal_comparator.csv: tensor engine, one call, seconds")
+  fact(paste0("ic_blocked_", k), f_sig(ic_s(ds, "tensor:blocked"), 2), ic_s(ds, "tensor:blocked"), "raw-schedule/internal_comparator.csv: tensor engine with the blocked exposure layout, one call, seconds")
+  claim(abs(ic_s(ds, "tensor:blocked") / ic_s(ds, "tensor") - 1) < 0.2, paste("the blocked layout takes about as long as the profile-major tensor engine in one call,", ds))
   fact(paste0("ic_ref_", k), f_sig(ic_s(ds, "reference:rolling"), 2), ic_s(ds, "reference:rolling"), "raw-schedule/internal_comparator.csv: reference engine (rolling), one call, seconds")
   fact(paste0("ic_refit_", k), f_sig(ic_s(ds, "reference:refit"), 2), ic_s(ds, "reference:refit"), "raw-schedule/internal_comparator.csv: reference engine (refit), one call, seconds")
   fact(paste0("ic_loop_", k), f_sig(ic_s(ds, "per-profile loop"), 2), ic_s(ds, "per-profile loop"), "raw-schedule/internal_comparator.csv: one call per profile, seconds (full data set, measured)")
