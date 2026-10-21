@@ -192,6 +192,26 @@ fact("seN_range", f_range(seN, 2), NA, "terminal S_execution over the profile co
 fact("seN_max_n", f_dec(nS("execution", max(tN)), 2), nS("execution", max(tN)), "")
 fact("scN_max", f_dec(nS("combined", max(tN)), 2), nS("combined", max(tN)), "terminal S_combined at the largest batch")
 claim(nS("combined", max(tN)) < 1 && nS("execution", max(tN)) < 1, "S_combined and S_execution are below 1 at the largest batch")
+# the batch size from which a ratio stays below 1 at every larger size, in both runs
+below_from <- function(kind) {
+  ok <- sapply(tN, function(n) nS(kind, n) < 1 && nS(kind, n, "replicate") < 1)
+  i <- max(which(!ok)); stopifnot(i < length(tN)); tN[i + 1]
+}
+tN_exec_from <- below_from("execution"); tN_comb_from <- below_from("combined")
+fact("tN_exec_from", f_int(tN_exec_from), tN_exec_from, "smallest batch size from which terminal S_execution is below 1 at every larger size, in both runs")
+fact("tN_comb_from", f_int(tN_comb_from), tN_comb_from, "smallest batch size from which terminal S_combined is below 1 at every larger size, in both runs")
+fact("seN_from_range", f_range(seN[tN >= tN_exec_from], 2), NA, "terminal S_execution from that batch size")
+fact("scN_from_range", f_range(scN[tN >= tN_comb_from], 2), NA, "terminal S_combined from that batch size")
+# largest absolute difference per call between a tensor implementation and its profile-wise counterpart
+.pairs <- list(c("terminal_by_time", "tensor:staged", "reference:rolling"), c("terminal_by_time", "tensor:eager", "reference:rolling"),
+               c("terminal_by_profiles_t24", "tensor:staged", "reference:rolling"), c("terminal_by_profiles_t24", "tensor:eager", "reference:rolling"),
+               c("exposure_metrics", "tensor:fused", "reference"), c("exposure_metrics", "tensor:eager", "reference"),
+               c("exposure_metrics_by_time", "tensor:fused", "reference"), c("exposure_metrics_by_time", "tensor:eager", "reference"))
+.d <- unlist(lapply(.pairs, function(p) {
+  a <- bench[bench$group == p[1] & bench$condition == p[2], ]; b <- bench[bench$group == p[1] & bench$condition == p[3], ]
+  stopifnot(nrow(a) > 0, identical(a$size, b$size)); abs(a$mean_us - b$mean_us)
+}))
+fact("tensor_diff_max_ms", f_sig(max(.d) / 1000, 2), max(.d) / 1000, "benchmark-measurements.csv: largest |tensor - profile-wise| time per call over the terminal and exposure sweeps, milliseconds")
 
 # peak allocation
 fact("mem_eager", f_bytes(mem$eager_peak_bytes), mem$eager_peak_bytes, "terminal-memory.csv")
@@ -338,8 +358,15 @@ fact("grid_seg_T", f_list(rsize("segment tree factor, T=")), NA, "benchmark-rati
 fact("grid_term_T", f_list(tT), NA, "benchmark-ratios.csv")
 apso_N <- rsize("apso/fused, N="); apso_T <- rsize("apso/fused, T=")
 apso_group <- unique(bench$group[bench$harness == "exposure_apso" & grepl("by_time", bench$group)])
+fact("apso_fused_range", f_range(c(rset("apso/fused, N="), rset("apso/fused, T=")), 1), NA, "benchmark-ratios.csv: apso/fused, all sizes")
 fact("apso_N_min", f_int(min(apso_N)), NA, "benchmark-ratios.csv"); fact("apso_N_max", f_int(max(apso_N)), NA, "benchmark-ratios.csv")
 fact("apso_T_min", f_int(min(apso_T)), NA, "benchmark-ratios.csv"); fact("apso_T_max", f_int(max(apso_T)), NA, "benchmark-ratios.csv")
+.st <- bench[bench$group == "segment_tree_point_update", ]
+.st16 <- min(.st$size)
+.st_gain <- .st$mean_us[.st$condition == "full_recompute" & .st$size == .st16] - .st$mean_us[.st$condition == "segment_tree_update" & .st$size == .st16]
+fact("apso_upd_gain_us", f_dec(.st_gain, 1), .st_gain, "benchmark-measurements.csv: time saved per point update by the segment tree against recomputation, smallest profile length, microseconds")
+fact("apso_upd_len", f_int(.st16), .st16, "benchmark-measurements.csv: smallest profile length of the point-update timing")
+claim(.st_gain < 1, "at the smallest profile length the segment tree saves less than a microsecond per update")
 fact("apso_T_profiles", sub(".*_n", "", apso_group), NA, "benchmark-measurements.csv: group name of the exposure_apso sweep over samples")
 
 fact("ci_width_median", f_pct(bs("ci_width_median"), 1), bs("ci_width_median"), "benchmark-summary.csv")
@@ -415,6 +442,9 @@ fact("pl_sc_long_all", f_range(all_rat(paste0("terminal S_combined, T=", tmax)),
 fact("pl_se_cross", f_range(all_rat(paste0("terminal S_execution, T=", tcross)), 2), NA, "benchmark-platform-ratios.csv: S_execution at the crossing length, all processors")
 fact("pl_se_long", f_range(all_rat(paste0("terminal S_execution, T=", tmax)), 2), NA, "benchmark-platform-ratios.csv: S_execution at the longest length, all processors")
 fact("pl_seN_max_n", f_range(all_rat(paste0("terminal S_execution, N=", max(tN))), 2), NA, "benchmark-platform-ratios.csv: S_execution at the largest batch, all processors")
+.pl_seN <- unlist(lapply(tN[tN >= tN_exec_from], function(n) all_rat(paste0("terminal S_execution, N=", n))))
+fact("pl_seN_from_range", f_range(.pl_seN, 2), NA, "benchmark-platform-ratios.csv: S_execution from that batch size, all processors")
+claim(all(.pl_seN < 1), "S_execution is below 1 from that batch size on every processor")
 fact("pl_fused", f_range(c(all_rat("exposure fused/reference, N=2048"), all_rat("exposure fused/reference, T=96")), 2), NA, "benchmark-platform-ratios.csv: fused / reference, all processors")
 fact("pl_eager", f_range(c(all_rat("exposure eager/reference, N=2048"), all_rat("exposure eager/reference, T=96")), 1), NA, "benchmark-platform-ratios.csv: eager / reference, all processors")
 fact("pl_blocked", f_range(c(all_rat("layout blocked/profile-major, N=2048"), all_rat("layout blocked/profile-major, T=24")), 2), NA, "benchmark-platform-ratios.csv: blocked / profile-major, all processors")
@@ -468,6 +498,8 @@ fact("ss_n_full", f_int(ss_n_full), ss_n_full, src_ss)
 fact("ss_n_min", f_int(ss_n_min), ss_n_min, src_ss)
 fact("ss_interior", f_int(ss_n_full - 2), ss_n_full - 2, src_ss)
 fact("ss_k_max", f_int(ss_k_max), ss_k_max, src_ss)
+fact("ss_r_version", sub("^R version ([0-9.]+).*", "\\1", unique(ssr_all$r_version)), NA, "raw-schedule/runtime.csv")
+fact("ss_opnca_version", unique(ssr_all$opnca_version), NA, "raw-schedule/runtime.csv: version of the opnca R package")
 fact("ss_runtime", f_sig(ssr$seconds_median, 2), ssr$seconds_median, "raw-schedule/runtime.csv: median of the repeated calls, seconds")
 claim(ssr$n_profiles == ss_n_subj * ssr$n_schedules, "the profiles are the subjects times the schedules")
 claim(all(ssd$status %in% c("ok", "insufficient_data")), "every result is either estimated or lacks data")
@@ -481,6 +513,12 @@ for (k in c(1, 3, ss_k_max)) {
 fact("ss_auc_p95_k3", f_pct(ss_err("auclast", 3, 0.95), 1), ss_err("auclast", 3, 0.95), src_ss)
 fact("ss_cmax_same_k1", f_pct(ss_same("cmax", 1), 0), ss_same("cmax", 1), src_ss)
 fact("ss_cmax_same_k3", f_pct(ss_same("cmax", 3), 0), ss_same("cmax", 3), src_ss)
+# the maximum is an interior sample in every full profile, so Cmax changes exactly when that sample is among those lost
+cm3 <- ssd[ssd$metric == "cmax" & ssd$k_lost == 3 & ssd$abs_err != 0, ]
+fact("ss_cmax_chg_med_k3", f_pct(median(abs(cm3$rel_err)), 0), median(abs(cm3$rel_err)), "sampling-schedules-data.csv: median |relative change| of Cmax among the profiles in which it changed, 3 samples lost")
+claim(all(ssd$metric != "cmax" | ssd$k_lost != 0 | ssd$abs_err == 0), "Cmax of the full profile is reproduced")
+claim(all(sapply(1:ss_k_max, function(k) abs(ss_same("cmax", k) - (ss_n_full - 2 - k) / (ss_n_full - 2)) < 1e-9)),
+      "the share of profiles with an unchanged Cmax equals the share of random subsets that keep the interior sample holding the maximum")
 ok_k <- sapply(ks, ss_ok)
 ss_k_all <- max(ks[ok_k == 1]); ss_k_90 <- min(ks[ok_k < 0.9])
 fact("ss_lz_all_k", f_int(ss_k_all), ss_k_all, "largest number of lost samples with lambda_z estimable in every profile")
@@ -511,6 +549,51 @@ claim(sim_r$n_profiles == sim_n_subj * sim_r$n_schedules, "the simulated profile
 claim(all(diff(sapply(ks, sim_err)) >= 0), "the median AUClast difference of the simulated subjects does not fall with the number of lost samples")
 claim(all(diff(sapply(ks, sim_ok)) <= 0), "the share of simulated profiles with lambda_z does not rise with the number of lost samples")
 claim(sim_ok(ss_k_90) < 0.9 && all(sapply(0:2, sim_ok) > 0.98), "the simulated subjects lose lambda_z at about the same number of lost samples as Theoph")
+
+# the same schedules through the R interfaces of PKNCA and NonCompart (scripts/pknca_loop_timing.R):
+# a call that analyzes the profiles one after another; subsets are timed and a full run is extrapolated
+# when it would exceed the budget of that script
+lt <- rd(file.path(V, "raw-schedule"), "loop_timing.csv")
+la <- rd(file.path(V, "raw-schedule"), "loop_agreement.csv")
+loop_row <- function(tool, ds) { x <- lt[lt$tool == tool & lt$dataset == ds, ]; x[which.max(x$n_profiles), ] }
+loop_s <- function(tool, ds) loop_row(tool, ds)$seconds
+loop_ex <- function(tool, ds) !isTRUE(loop_row(tool, ds)$measured)
+for (tl in c("PKNCA", "NonCompart")) for (ds in c("Theoph", "Simulated")) {
+  nm <- paste0("ss_loop_", tolower(tl), "_", tolower(ds))
+  fact(nm, f_sig(loop_s(tl, ds), 2), loop_s(tl, ds), "raw-schedule/loop_timing.csv: seconds for the full data set (extrapolated when not measured)")
+  fact(paste0(nm, "_ms"), f_sig(1000 * loop_s(tl, ds) / loop_row(tl, ds)$n_profiles, 2), NA, "raw-schedule/loop_timing.csv: milliseconds per profile")
+}
+fact("ss_loop_any_extrapolated", if (any(!lt$measured[lt$n_profiles %in% c(ssr$n_profiles, sim_r$n_profiles)])) "some of the times were extrapolated from subsets of the profiles" else "all the times were measured on the full data sets", NA, "raw-schedule/loop_timing.csv")
+.lt_ex <- lt[!lt$measured, ]
+fact("ss_loop_extrap_what", if (nrow(.lt_ex) == 0) "none" else paste(paste(.lt_ex$tool, "for the", tolower(.lt_ex$dataset), "profiles"), collapse = " and "), NA, "raw-schedule/loop_timing.csv: times that were extrapolated")
+.nc <- lt[lt$tool == "NonCompart" & lt$dataset == "Simulated", ]
+.nc_full <- .nc[.nc$measured & .nc$n_profiles == max(.nc$n_profiles), ]; .nc_sub <- .nc[.nc$n_profiles == 1000, ]
+stopifnot(nrow(.nc_full) == 1, nrow(.nc_sub) == 1)
+.nc_nonlin <- .nc_full$seconds / (.nc_sub$seconds / 1000 * .nc_full$n_profiles)
+fact("ss_loop_nc_nonlin", f_dec(.nc_nonlin, 1), .nc_nonlin, "raw-schedule/loop_timing.csv: measured NonCompart time for the full simulated set over the linear extrapolation from 1000 profiles")
+fact("ss_loop_agree_max", f_sci(max(la$max_rel_diff), 1), max(la$max_rel_diff), "raw-schedule/loop_agreement.csv: largest relative difference of AUClast and Cmax from opnca on the largest subset, PKNCA and NonCompart")
+fact("ss_loop_pknca_version", unique(lt$tool_version[lt$tool == "PKNCA"]), NA, "raw-schedule/loop_timing.csv")
+fact("ss_loop_noncompart_version", unique(lt$tool_version[lt$tool == "NonCompart"]), NA, "raw-schedule/loop_timing.csv")
+fact("ss_loop_fold_theoph", f_sig(loop_s("PKNCA", "Theoph") / ssr$seconds_median, 2), NA, "PKNCA full-set time over the opnca call, Theoph")
+fact("ss_loop_fold_sim", f_sig(loop_s("PKNCA", "Simulated") / sim_r$seconds_median, 2), NA, "PKNCA full-set time over the opnca call, simulated")
+
+# the same schedules through the same R interface with the profile-wise reference engine and as one call per
+# profile (scripts/schedule_internal_comparator.R)
+ic <- rd(file.path(V, "raw-schedule"), "internal_comparator.csv")
+ica <- rd(file.path(V, "raw-schedule"), "internal_agreement.csv")
+ic_s <- function(ds, cond) { x <- ic[ic$dataset == ds & ic$condition == cond, ]; x <- x[which.max(x$n_profiles), ]; stopifnot(x$measured); x$seconds }
+for (ds in c("Theoph", "Simulated")) {
+  k <- tolower(ds)
+  fact(paste0("ic_tensor_", k), f_sig(ic_s(ds, "tensor"), 2), ic_s(ds, "tensor"), "raw-schedule/internal_comparator.csv: tensor engine, one call, seconds")
+  fact(paste0("ic_ref_", k), f_sig(ic_s(ds, "reference:rolling"), 2), ic_s(ds, "reference:rolling"), "raw-schedule/internal_comparator.csv: reference engine (rolling), one call, seconds")
+  fact(paste0("ic_refit_", k), f_sig(ic_s(ds, "reference:refit"), 2), ic_s(ds, "reference:refit"), "raw-schedule/internal_comparator.csv: reference engine (refit), one call, seconds")
+  fact(paste0("ic_loop_", k), f_sig(ic_s(ds, "per-profile loop"), 2), ic_s(ds, "per-profile loop"), "raw-schedule/internal_comparator.csv: one call per profile, seconds (full data set, measured)")
+  fact(paste0("ic_fold_", k), f_dec(ic_s(ds, "per-profile loop") / ic_s(ds, "tensor"), 0), NA, "raw-schedule/internal_comparator.csv: per-profile loop over the one tensor call")
+  claim(abs(ic_s(ds, "reference:rolling") / ic_s(ds, "tensor") - 1) < 0.2, paste("the reference engine takes about as long as the tensor engine in one call,", ds))
+  claim(ic_s(ds, "per-profile loop") > 5 * ic_s(ds, "tensor"), paste("a call per profile takes several times as long as one call,", ds))
+}
+fact("ic_agree_max", f_sci(max(ica$max_rel_diff), 1), max(ica$max_rel_diff), "raw-schedule/internal_agreement.csv: largest relative difference between the reference and tensor results over all quantities")
+claim(all(ica$share_same_status == 1), "the reference and tensor engines report the same status for every result")
 
 # ---------------------------------------------------------------- audit trail
 facts_table <- data.frame(name = names(fct), text = unlist(fct), source = unlist(fx_src), stringsAsFactors = FALSE)

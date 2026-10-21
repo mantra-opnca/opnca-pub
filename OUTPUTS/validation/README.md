@@ -6,7 +6,6 @@ Everything in this directory was produced for the manuscript's Results and is re
 | File | Content | How it was produced |
 |---|---|---|
 | `raw/crit_*.txt`, `raw/terminal_memory.txt` | Raw Criterion output (and the peak-allocation test) of the primary run (current code), one file per harness (`auc`, `terminal_sweep`, `layout_simd`, `associative`, `exposure_apso`), including the `AGREEMENT` lines printed before each batch was timed | `scripts/run_benchmarks.sh`, on `/Users/jprybylski/opnca-bench` (core 0.1.4 plus commit 0f58893): `cargo bench -p opnca-benches --bench <harness> -- --warm-up-time 1 --measurement-time 3 --sample-size 20 --noplot` |
-| `raw-prior1/`, `raw-prior2/` | The same files from the two earlier complete runs, on the 0.1.4 code before the IV-bolus and log-down changes | `scripts/run_benchmarks.sh` |
 | `raw-noiseless/` | The same files from the earlier set of runs on noiseless monoexponential batches (`synthetic_batch`) | the earlier harnesses (core 0.1.4, commit c46b44c) |
 | `benchmark-measurements{,-prior1,-prior2,-noiseless}.csv`, `terminal-memory{,-prior1,-prior2,-noiseless}.csv` | Tidy tables of the Criterion point estimates and confidence-interval bounds, and the peak allocation | `python3 scripts/collect_benchmarks.py` |
 | `benchmark-agreement{,-prior1,-prior2}.csv` | Largest scaled difference of every comparison made before timing (109 per run) | `python3 scripts/collect_benchmarks.py` |
@@ -23,9 +22,13 @@ Everything in this directory was produced for the manuscript's Results and is re
 | `policy-differences.csv` | AUMClast of the linear fixture by the trapezoid on the sampled products and by the exact integral, recomputed from the stored fixture | `Rscript scripts/policy_differences.R` |
 | `../facts.csv` | Every number quoted in the prose, as printed, with its source | written by `scripts/facts.R` at every render |
 
-Environment: Apple M4 Pro (48 GB), rustc 1.98.0, opnca core 0.1.4
-(R package opnca-r, version 0.2.4, built from `bindings/r` to a temporary library and used for the R comparisons), single thread, `f64`, release profile. Timings measured 2026-10-12 on the current code (primary and replicate runs), plus the earlier-code, noiseless, and control runs described in Supplemental 2.
+Environment of the reported timings: Google Compute Engine virtual machines, primary c3-standard-4 (Intel Xeon), with
+c4a (Arm) and c4d (AMD) cross-checks, each run twice and once with `-C target-cpu=native` (`raw-<tag>/`), opnca core 0.1.4,
+single thread, `f64`, release profile; see `platforms.csv` and Supplemental 2. The R comparisons used the opnca R
+interface (0.2.4) built from `bindings/r`. The directories `raw/`, `raw-replicate/`, `raw-earlier/`, `raw-noiseless/`,
+`raw-controls/` are earlier laptop runs that the manuscript no longer uses. `raw-schedule/` holds the sampling-schedule
+runs (`scripts/cloud_schedule_loop.sh`) including the PKNCA/NonCompart loop timings.
 
-These are development-machine measurements of the stated workloads, not general
+These are measurements of the stated workloads on the stated machines, not general
 performance laws. Rerun the harnesses and `scripts/collect_benchmarks.py` before
 reporting different hardware.

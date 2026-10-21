@@ -12,7 +12,7 @@ rows = [
  ("sections/02_materials_and_methods.qmd", r"5 typical concentration-time profiles", "the example data"),
  ("sections/02_materials_and_methods.qmd", r"the 24 h sample", "the example data"),
  ("sections/02_materials_and_methods.qmd", r"error of 0\.10\. Samples were placed on an even grid from 0 to 24 h with the actual times perturbed by up to a quarter of the spacing, about 3% of", "generator of the timing batches"),
- ("sections/02_materials_and_methods.qmd", r"a 95% bootstrap", "Criterion default"),
+ ("sections/02_materials_and_methods.qmd", r"a 95% bootstrap|with 95% bootstrap", "Criterion default"),
  ("sections/02_materials_and_methods.qmd", r"profiles of 24 samples, and on 128 profiles of", "design of the exposure sweep"),
  ("sections/02_materials_and_methods.qmd", r"\(200 cases per property\)", "random cases per property"),
  ("sections/02_materials_and_methods.qmd", r"first sample at 0\.25 h", "the Indometh data"),
@@ -55,6 +55,8 @@ rows += [
  ("supplement/validation.qmd", r"divided by 1000", "unit conversion of NonCompart"),
  ("supplement/validation.qmd", r"the first sample, at 0\.25 h", "the Indometh data"),
  ("supplement/validation.qmd", r"above 1e-12", "threshold of the table"),
+ ("sections/04_discussion.qmd", r"August and October 2026", "dates of the searches"),
+ ("supplement/specifications.qmd", r"\(seed 20261021\)|multiplied by \$e\^\{0\.03 z\}\$|standard deviation of 0\.10", "generator of the simulated participants"),
 ]
 
 with open("scripts/number_allowlist.csv", "w", newline="") as f:

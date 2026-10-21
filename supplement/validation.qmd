@@ -293,7 +293,7 @@ The data sets are public, and the profiles have the irregular times and unequal 
 
 # Limits of the suite
 
-Agreement with the profile-wise reference implementation shows that two separately written implementations coincide, not that both are correct, and both were written by the same group. External agreement rests on PKNCA, which codifies conventions and does not define them, with NonCompart added only for the two public data sets: three fixtures, the simulated profiles, the example, Theoph, and Indometh. Partial intervals, steady-state metrics, and sparse composite designs have no comparison with PKNCA, and unequal actual times are covered only by the simulated profiles.
+Agreement with the profile-wise reference implementation shows that two separately written implementations coincide, not that both are correct, and both were written by the same group. External agreement rests on PKNCA, which codifies conventions and does not define them, with NonCompart added only for the two public data sets: three fixtures, the simulated profiles, the example, Theoph, and Indometh. Partial intervals, steady-state metrics, and sparse composite designs have no comparison with PKNCA, and unequal actual times and unequal numbers of samples are covered only by the simulated profiles and the two public data sets.
 
 Some comparisons are loose by design. The backend and exposure comparisons have the relative floors noted above. Optimizers of the censored likelihood are compared on the maximized log-likelihood and not on the parameters. The simulation tests of imputation and censoring check reproducibility and monotonic behavior, and have no numerical oracle for the estimators.
 
