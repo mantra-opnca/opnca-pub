@@ -29,25 +29,36 @@ agreement asserted before timing. Figures kept in the repository come from a qui
 Question: does a layout with profiles in the inner (SIMD) dimension speed up the Jacobian, information matrix and Cholesky
 solve that dominate the natural-gradient fit of `opnca-ml::geometry::fim_analysis`, compared with a loop over profiles?
 
-Kernel (one natural-gradient step without line search): for a model structure with P parameters (one-compartment oral, P = 3;
-two-compartment oral, P = 5), K = 11 sampling times, the prediction and its Jacobian at the current parameters, the P x P
-information matrix `J' W J` with the Gaussian weights of the existing code, the gradient, and the solve for the step.
-N profiles in {64, 1024, 16384}, each with its own parameters and data; a fixed number of steps (5).
+Kernel (read from the code before the run; this replaces the closed-form kernel first written here, a deviation made before
+any run). `PkManifoldModel::evaluate_concentrations_and_jacobians` is not analytic: the concentration comes from a fixed-step
+RK4 integration of an 11-state ODE (`evaluate_states`; step at most 0.125 h, about 1,000 steps to 24 h, with the schedule fixed by
+the sampling times and the structure's event times), and the Jacobian is a central difference that repeats the integration 2P
+times. One natural-gradient step is that, then the P x P information matrix `J' W J` with proportional-error weights, the
+gradient, and the solve for the step (no line search). Structures: first-order absorption, linear clearance, no
+enterohepatic recycling, so that no event time depends on the parameters and every profile shares the step schedule;
+one-compartment (P = 3: CL, V1, ka) and two-compartment (P = 5: CL, V1, Q2, V2, ka). K = 11 sampling times to 24 h; N profiles
+in {64, 1024, 16384}, each with its own parameters and data; 5 steps.
 
 Arms (all single thread, release build, f64):
 - A: the existing code path, one profile at a time (`evaluate_concentrations_and_jacobians`, `compute_natural_gradient`).
-- B: the same algorithm with allocations hoisted out of the loop (stack arrays, buffers reused), so that A is not an
-  allocation test. B is the baseline.
-- C: profiles in the inner dimension (structure of arrays, lane groups of 4 and 8), the same algorithm and the same
-  arithmetic order per profile, so that results can be compared.
+- B: a standalone scalar kernel for these structures with the same RK4 schedule, the same finite-difference widths and the
+  same arithmetic per profile, only the states that matter, no allocation in the loop, and a Cholesky solve. The gain from A to B is
+  specialisation of an implementation, not a tensor effect; B is the baseline for the formulation.
+- C: B with profiles in the inner dimension (structure of arrays; lane groups of 4 and 8; one step schedule shared by the group),
+  the same arithmetic order per profile as B.
+- D (labelled as an algorithm effect, not a competitor): closed-form concentrations and analytic sensitivities for the same
+  models, to show how much a better algorithm is worth next to the layout.
 
-Agreement before timing: the steps of B and C agree to a relative 1e-10 for every profile.
+Agreement before timing: the step of C equals that of B to a relative 1e-12 for every profile (same arithmetic); the step of B
+agrees with that of A to a relative 1e-6 (A inverts by Gauss-Jordan with a ridge; B uses Cholesky).
 
-Decision (fixed now): if C is less than 1.5 times as fast as B at N = 1024 and 16384 on the quiet VM (95% interval on the
-ratio of medians of at least 20 repetitions excludes 1.5, or the point estimate is below it), the FIM, morphometry and outlier
-modules are dropped from the search and the manuscript states in one sentence that a lane-batched kernel was not faster. If
-C is at least 1.5 times as fast, a masked-convergence batched fit (finished profiles masked out, line search per lane) is
-designed as E2b with a comparison of full fits including the cost of divergence, and the claim stays "for this kernel".
+Decision (fixed now): if C is less than 1.5 times as fast as B at N = 1024 and 16384 on the quiet VM (95% interval on the ratio of
+medians of at least 20 repetitions excludes 1.5, or the point estimate is below it) for both structures, the FIM, morphometry and
+outlier modules are dropped from the search and the manuscript states in one sentence that a lane-batched kernel was not faster.
+If C is at least 1.5 times as fast, a masked-convergence batched fit (finished profiles masked out, line search per lane) is
+designed as E2b with a comparison of full fits including the cost of divergence, and the claim stays "for this kernel and these
+structures"; threads (rayon across profiles) are then added as the competing baseline, because a threaded loop is the realistic
+alternative.
 
 Not tested, with reasons: the outlier screens are cohort reductions with no profile-wise counterpart (the cohort statistic
 needs all profiles in any implementation); the morphometry linear algebra differs from a library routine, not from a loop; the
@@ -110,4 +121,6 @@ accurate. A positive result is reported with its conditions (which kernel, which
 
 ## Deviations
 
-(none yet)
+- 2026-10-21, before E2 was run: the E2 kernel was changed from a closed-form prediction and Jacobian to the RK4 integration with
+  finite-difference Jacobian that the existing code performs (the closed form is arm D); arm B was defined as a specialised scalar
+  kernel so that specialisation is not credited to the layout.
