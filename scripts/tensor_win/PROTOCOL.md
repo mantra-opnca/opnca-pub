@@ -37,13 +37,18 @@ times. One natural-gradient step is that, then the P x P information matrix `J' 
 gradient, and the solve for the step (no line search). Structures: first-order absorption, linear clearance, no
 enterohepatic recycling, so that no event time depends on the parameters and every profile shares the step schedule;
 one-compartment (P = 3: CL, V1, ka) and two-compartment (P = 5: CL, V1, Q2, V2, ka). K = 11 sampling times to 24 h; N profiles
-in {64, 1024, 16384}, each with its own parameters and data; 5 steps.
+in {64, 1024, 4096}, each with its own parameters and data; 2 steps (the cost per profile is constant, so the ratios do not
+depend on the number of steps; A is timed at N = 64 and 1024 only).
 
 Arms (all single thread, release build, f64):
 - A: the existing code path, one profile at a time (`evaluate_concentrations_and_jacobians`, `compute_natural_gradient`).
 - B: a standalone scalar kernel for these structures with the same RK4 schedule, the same finite-difference widths and the
   same arithmetic per profile, only the states that matter, no allocation in the loop, and a Cholesky solve. The gain from A to B is
   specialisation of an implementation, not a tensor effect; B is the baseline for the formulation.
+- B2: a profile-wise kernel that exploits the 2P + 1 independent integrations of one profile (the nominal and the 2P perturbed
+  parameter sets) as the lanes of one integration (padded to 8 or 12 lanes). This is the same work in the same order for one
+  profile, no tensor over profiles, and it answers whether any gain of C is only the independence of the integrations.
+  The baseline for the formulation is the faster of B and B2 at each size.
 - C: B with profiles in the inner dimension (structure of arrays; lane groups of 4 and 8; one step schedule shared by the group),
   the same arithmetic order per profile as B.
 - D (labelled as an algorithm effect, not a competitor): closed-form concentrations and analytic sensitivities for the same
@@ -52,7 +57,7 @@ Arms (all single thread, release build, f64):
 Agreement before timing: the step of C equals that of B to a relative 1e-12 for every profile (same arithmetic); the step of B
 agrees with that of A to a relative 1e-6 (A inverts by Gauss-Jordan with a ridge; B uses Cholesky).
 
-Decision (fixed now): if C is less than 1.5 times as fast as B at N = 1024 and 16384 on the quiet VM (95% interval on the ratio of
+Decision (fixed now): if C is less than 1.5 times as fast as the better of B and B2 at N = 1024 and 4096 on the quiet VM (95% interval on the ratio of
 medians of at least 20 repetitions excludes 1.5, or the point estimate is below it) for both structures, the FIM, morphometry and
 outlier modules are dropped from the search and the manuscript states in one sentence that a lane-batched kernel was not faster.
 If C is at least 1.5 times as fast, a masked-convergence batched fit (finished profiles masked out, line search per lane) is
@@ -121,6 +126,9 @@ accurate. A positive result is reported with its conditions (which kernel, which
 
 ## Deviations
 
+- 2026-10-21, before E2 was run: arm B2 added (profile-wise lanes over the Jacobian perturbations); N = 16384 replaced by 4096 and 5 steps
+  by 2 for run time (an estimate of 30 s per iteration at the old size); the build is run twice, the default target (decides) and
+  `-C target-cpu=native` (reported).
 - 2026-10-21, before E2 was run: the E2 kernel was changed from a closed-form prediction and Jacobian to the RK4 integration with
   finite-difference Jacobian that the existing code performs (the closed form is arm D); arm B was defined as a specialised scalar
   kernel so that specialisation is not credited to the layout.
