@@ -478,8 +478,8 @@ save_fig(
 
 # -----------------------------------------------------------------------
 # Figure: samples removed (scripts/sampling_schedules.R). The first and last sample of
-# each subject are kept, and all subsets of at least 2 of the interior samples are
-# analyzed. Top row Theoph, bottom row simulated subjects; left: difference of AUClast
+# each participant are kept, and all subsets of at least 2 of the interior samples are
+# analyzed. Top row Theoph, bottom row simulated profiles; left: difference of AUClast
 # and Cmax from the full profile; right: share of profiles with an estimable lambda_z.
 # -----------------------------------------------------------------------
 ss_all <- read.csv(file.path("OUTPUTS", "tables", "sampling-schedules-data.csv"), stringsAsFactors = FALSE)
@@ -507,30 +507,30 @@ panel_err <- function(x, title, tag) {
     labs(title = title, x = "Interior samples lost", y = "Absolute difference (%)", tag = tag) +
     guides(colour = guide_legend(nrow = 2)) + theme_ms()
 }
-panel_lz <- function(x, title, tag) {
+panel_lz <- function(x, title, tag, unit = "participant") {
   l <- x[x$metric == "lambda_z", ]
-  all_ <- aggregate(I(status == "ok") ~ k_lost, l, mean); names(all_)[2] <- "share"; all_$series <- "All subjects"
-  sub_ <- aggregate(I(status == "ok") ~ k_lost + subject, l, mean); names(sub_)[3] <- "share"; sub_$series <- "Single subject"
+  all_ <- aggregate(I(status == "ok") ~ k_lost, l, mean); names(all_)[2] <- "share"; all_$series <- paste0("All ", unit, "s")
+  sub_ <- aggregate(I(status == "ok") ~ k_lost + subject, l, mean); names(sub_)[3] <- "share"; sub_$series <- paste0("Single ", unit)
   ggplot() +
     geom_line(data = sub_, aes(k_lost, 100 * share, group = subject, colour = series), linewidth = 0.3, alpha = 0.6) +
     geom_line(data = all_, aes(k_lost, 100 * share, colour = series), linewidth = 0.9) +
     geom_point(data = all_, aes(k_lost, 100 * share, colour = series), size = 1.4) +
-    scale_colour_manual(values = c("All subjects" = pal[["green"]], "Single subject" = pal[["faint"]])) +
+    scale_colour_manual(values = setNames(c(pal[["green"]], pal[["faint"]]), c(paste0("All ", unit, "s"), paste0("Single ", unit)))) +
     scale_x_continuous(breaks = 0:max(x$k_lost)) +
     labs(title = title, x = "Interior samples lost", y = "Profiles with lambda_z (%)", tag = tag) + theme_ms()
 }
 th_d <- ss_all[ss_all$dataset == "Theoph", ]; sm_d <- ss_all[ss_all$dataset == "Simulated", ]
-t_th <- sprintf("Theoph (%d subjects)", length(unique(th_d$subject)))
-t_sm <- sprintf("Simulated (%d subjects)", length(unique(sm_d$subject)))
+t_th <- sprintf("Theoph (%d participants)", length(unique(th_d$subject)))
+t_sm <- sprintf("Simulated (%d profiles)", length(unique(sm_d$subject)))
 g_sampling <- (panel_err(th_d, t_th, "a") + panel_lz(th_d, t_th, "b")) /
-              (panel_err(sm_d, t_sm, "c") + panel_lz(sm_d, t_sm, "d"))
+              (panel_err(sm_d, t_sm, "c") + panel_lz(sm_d, t_sm, "d", unit = "profile"))
 
 save_fig(
   "sampling-schedules.png", g_sampling, height = 6.4,
   notes = paste(
-    "Samples removed from the Theoph subjects (a, b) and from simulated subjects with the same sampling structure (c, d).",
-    sprintf("The first and last sample of each subject were kept, and every subset of at least 2 of the %d interior samples was analyzed", ss_n_interior),
-    sprintf("(%s and %s profiles of %d to %d samples); each result is compared with the same subject's result for the full profile.",
+    "Samples removed from the Theoph participants (a, b) and from simulated profiles with the same sampling structure (c, d).",
+    sprintf("The first and last sample of each participant or simulated profile were kept, and every subset of at least 2 of the %d interior samples was analyzed", ss_n_interior),
+    sprintf("(%s and %s profiles of %d to %d samples); each result is compared with the result for the full profile of the same participant or simulated profile.",
             format(length(unique(paste(th_d$subject, th_d$schedule))), big.mark = ","),
             format(length(unique(paste(sm_d$subject, sm_d$schedule))), big.mark = ","), min(ss_all$n_samples), max(ss_all$n_samples)),
     "(a, c) Median and 95th percentile of the absolute relative difference of AUClast and Cmax by the number of interior samples lost; the line marks 10%.",

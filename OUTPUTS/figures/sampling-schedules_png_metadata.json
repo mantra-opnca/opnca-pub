@@ -62,20 +62,20 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/02_generate_figures.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-10-21 01:50:55"
+    "latest_time": "2026-10-21 02:14:06"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/figures/sampling-schedules.png",
-    "creation_time": "2026-10-20 22:13:35",
+    "creation_time": "2026-10-20 22:20:08",
     "file_type": "png",
     "meta_type": "NA",
-    "hash": "5fc9091d25c18d32c74e88a833bbc0959f77ee6f7d3f960e76ec39375a2b5087",
+    "hash": "7303601e458c0e4b5d7c1de55970546c1b5cfa1c42d434c4afa09af1dfbe34af",
     "table1": false,
     "footnotes": {
       "equations": [],
       "notes": [
-        "Samples removed from the Theoph subjects (a, b) and from simulated subjects with the same sampling structure (c, d). The first and last sample of each subject were kept, and every subset of at least 2 of the 9 interior samples was analyzed (6,024 and 50,200 profiles of 4 to 11 samples); each result is compared with the same subject's result for the full profile. (a, c) Median and 95th percentile of the absolute relative difference of AUClast and Cmax by the number of interior samples lost; the line marks 10%. (b, d) Share of the profiles in which lambda_z could be estimated."
+        "Samples removed from the Theoph participants (a, b) and from simulated profiles with the same sampling structure (c, d). The first and last sample of each participant or simulated profile were kept, and every subset of at least 2 of the 9 interior samples was analyzed (6,024 and 50,200 profiles of 4 to 11 samples); each result is compared with the result for the full profile of the same participant or simulated profile. (a, c) Median and 95th percentile of the absolute relative difference of AUClast and Cmax by the number of interior samples lost; the line marks 10%. (b, d) Share of the profiles in which lambda_z could be estimated."
       ],
       "abbreviations": [
         "AUC"
