@@ -262,12 +262,12 @@ impl <- function(sizes, grp) rbind(
   rel_series("auc", grp, "tensor:eager", "reference", sizes, "Eager tensor")
 )
 lay <- function(sizes, grp) {
-  b <- "profile_major:kernel_only"
+  b <- "profile_major:exposure_only"          # the same work (the exposure kernel alone) in every layout
   rbind(
-    rel_series("layout_simd", grp, "blocked_aosoa:kernel_only", b, sizes, "Blocked"),
-    rel_series("layout_simd", grp, "blocked_aosoa:with_conversion", b, sizes, "Blocked, with conversion"),
-    rel_series("layout_simd", grp, "time_major:kernel_only", b, sizes, "Time-major"),
-    rel_series("layout_simd", grp, "time_major:with_conversion", b, sizes, "Time-major, with conversion")
+    rel_series("layout_simd", grp, "blocked_aosoa:exposure_only", b, sizes, "Blocked"),
+    rel_series("layout_simd", grp, "blocked_aosoa:exposure_with_conversion", b, sizes, "Blocked, with conversion"),
+    rel_series("layout_simd", grp, "time_major:exposure_only", b, sizes, "Time-major"),
+    rel_series("layout_simd", grp, "time_major:exposure_with_conversion", b, sizes, "Time-major, with conversion")
   )
 }
 impl_cols <- c("Fused kernel" = pal[["blue"]], "Eager tensor" = pal[["vermillion"]])
@@ -280,7 +280,7 @@ lay_lt <- c("Blocked" = "solid", "Blocked, with conversion" = "dashed",
 da <- impl(n_vals, "exposure_metrics"); db <- impl(t_vals, "exposure_metrics_by_time")
 dc <- lay(n_vals, "layout_by_profiles_t24"); dd <- lay(t_vals, "layout_by_time_n128")
 yl_top <- shared_ylim(da, db); yl_bot <- shared_ylim(dc, dd)
-yb_top <- c(1, 1.5, 2, 3); yb_bot <- c(0.4, 0.5, 0.7, 1, 1.5)
+yb_top <- c(1, 1.5, 2, 3); yb_bot <- c(1, 1.1, 1.25, 1.5)
 pa <- sweep_panel(da, impl_cols, impl_lt, n_vals, yb_top, "Profiles (N)", "Time relative to reference",
                   "24 samples per profile", yl_top, ref = 1, tag = "a")
 pb <- sweep_panel(db, impl_cols, impl_lt, t_vals, yb_top, "Samples per profile (T)", NULL,

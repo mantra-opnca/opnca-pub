@@ -1,12 +1,12 @@
 name,value,definition
 drift_times_median,0.0022681150769965353,median |second run / first run - 1| over every timed measurement
 drift_times_max,0.12480642115203011,largest |second run / first run - 1| over every timed measurement
-drift_ratios_median,0.003239468748436003,median |second run / first run - 1| over the benchmark ratios
-ratios_n,100,number of ratios compared between the two runs
-ratios_over_10pct,0,ratios whose second run differs from the first by more than 10%
-ci_width_median,0.0013329132636987133,median (upper - lower bound) / mean over all timed measurements
+drift_ratios_median,0.0033389356197136566,median |second run / first run - 1| over the benchmark ratios
+ratios_n,109,number of ratios compared between the two runs
+ratios_over_10pct,1,ratios whose second run differs from the first by more than 10%
+ci_width_median,0.001394457033292632,median (upper - lower bound) / mean over all timed measurements
 ci_width_max,0.0314738222536063,largest (upper - lower bound) / mean over all timed measurements
-agreement_primary_n,109,"agreement checks made before timing, primary run"
+agreement_primary_n,136,"agreement checks made before timing, primary run"
 agreement_primary_max,1.161e-11,"largest scaled difference in the agreement checks, primary run"
-agreement_replicate_n,109,"agreement checks made before timing, replicate run"
+agreement_replicate_n,136,"agreement checks made before timing, replicate run"
 agreement_replicate_max,1.161e-11,"largest scaled difference in the agreement checks, replicate run"

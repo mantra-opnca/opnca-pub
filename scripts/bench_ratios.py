@@ -30,10 +30,12 @@ def ratios(d):
         out[f"exposure eager/reference, T={t}"] = g("auc", "exposure_metrics_by_time", "tensor:eager", t) / ref
     for tag, gr, sz in (("N", "layout_by_profiles_t24", [8, 32, 128, 512, 2048]), ("T", "layout_by_time_n128", [12, 24, 48, 96])):
         for s in sz:
-            pm = g("layout_simd", gr, "profile_major:kernel_only", s)
-            out[f"layout blocked/profile-major, {tag}={s}"] = g("layout_simd", gr, "blocked_aosoa:kernel_only", s) / pm
-            out[f"layout blocked+conversion/profile-major, {tag}={s}"] = g("layout_simd", gr, "blocked_aosoa:with_conversion", s) / pm
-            out[f"layout time-major/profile-major, {tag}={s}"] = g("layout_simd", gr, "time_major:kernel_only", s) / pm
+            # every condition does the same work: the exposure kernel alone (opnca#64)
+            pm = g("layout_simd", gr, "profile_major:exposure_only", s)
+            out[f"layout blocked/profile-major, {tag}={s}"] = g("layout_simd", gr, "blocked_aosoa:exposure_only", s) / pm
+            out[f"layout blocked+conversion/profile-major, {tag}={s}"] = g("layout_simd", gr, "blocked_aosoa:exposure_with_conversion", s) / pm
+            out[f"layout time-major/profile-major, {tag}={s}"] = g("layout_simd", gr, "time_major:exposure_only", s) / pm
+            out[f"layout time-major+conversion/profile-major, {tag}={s}"] = g("layout_simd", gr, "time_major:exposure_with_conversion", s) / pm
     for t in [16, 64, 256, 1024]:
         a = g("associative", "segment_tree_point_update", "full_recompute", t)
         b = g("associative", "segment_tree_point_update", "segment_tree_update", t)

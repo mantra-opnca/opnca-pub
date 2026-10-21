@@ -120,7 +120,7 @@ fact("blocked_conv_range", f_range(blkc, 2), NA, "benchmark-ratios.csv: layout b
 fact("timemajor_range", f_range(tmj, 2), NA, "benchmark-ratios.csv: layout time-major/profile-major")
 fact("timemajor_rep_max", f_dec(max(tmj_rep), 2), max(tmj_rep), "benchmark-ratios.csv (replicate column)")
 claim(max(tmj_rep) > max(tmj), "the time-major ratio reached a higher value in the second run than in the first")
-claim(max(blk) < 1 && min(tmj) > 1, "blocked layout is faster and time-major layout slower than profile-major")
+claim(max(abs(blk - 1)) < 0.05 && min(tmj) > 1, "the blocked layout is within 5% of the profile-major time and the time-major layout slower, with the same work in every layout")
 
 # -- terminal-phase selection
 tsw <- function(g, cond, size) bmk(bench, "terminal_sweep", g, cond, size)
@@ -455,6 +455,9 @@ ratio_names_ <- pr$ratio[!grepl("us,|ns per|total ms", pr$ratio)]
 dev_native <- function(g, nms) { b <- sub("-native$", "", g); abs(sapply(nms, function(r) prat(r, g) / prat(r, b)) - 1) }
 med_native <- sapply(nat, function(g) median(dev_native(g, ratio_names_)))
 max_native_term <- sapply(nat, function(g) max(dev_native(g, terminal_names)))
+.blk_nat <- unlist(lapply(nat, function(g) c(prat("layout blocked/profile-major, N=2048", g), prat("layout blocked/profile-major, T=24", g))))
+fact("blocked_native_range", f_range(.blk_nat, 2), NA, "benchmark-platform-ratios.csv: blocked / profile-major with the code built for the processor, all processors")
+claim(all(abs(.blk_nat - 1) < 0.05), "the blocked layout is within 5% of the profile-major time with the code built for the processor too")
 fact("pl_native_med", f_pct_range(med_native, 0), NA, "benchmark-platform-ratios.csv: median |native / baseline - 1| over the ratios")
 fact("pl_native_term_max", f_pct(max(max_native_term), 0), max(max_native_term), "benchmark-platform-ratios.csv: largest |native / baseline - 1| over the terminal ratios")
 # repeatability
@@ -475,7 +478,7 @@ claim(length(unique(psum$value[startsWith(psum$name, "mem_staged_")])) == 1L, "t
 claim(all(sapply(allp, function(g) prat(paste0("terminal S_math, T=", tmax), g)) > 5), "S_math is above 5 at the longest length on every processor")
 claim(all(sapply(tT[tT >= tcross], function(t) all(c(se(t), cloud_se(t)) < 1))), "S_execution is below 1 from the crossing length on every processor")
 claim(max(c(se(tmin), cloud_se(tmin))) < 1.2 && min(c(se(tmin), cloud_se(tmin))) > 1, "S_execution at the shortest length is between 1 and 1.2 on every processor")
-claim(all(all_rat("layout blocked/profile-major, N=2048") < 0.6), "the blocked layout is below 0.6 of the profile-major time on every processor")
+claim(all(abs(all_rat("layout blocked/profile-major, N=2048") - 1) < 0.05), "the blocked layout is within 5% of the profile-major time on every processor")
 claim(all(all_rat("exposure eager/reference, N=2048") > 1.5), "the eager implementation is more than 1.5 times the reference on every processor")
 claim(max(abs(all_rat("exposure fused/reference, N=2048") - 1)) < 0.1, "the fused kernel is within 10% of the reference on every processor")
 claim(all(all_rat("segment tree factor, T=1024") > 10), "the segment tree is more than 10 times faster than rebuilding at the longest profile on every processor")

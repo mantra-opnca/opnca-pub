@@ -62,15 +62,15 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/02_generate_figures.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-10-21 02:14:06"
+    "latest_time": "2026-10-21 02:20:40"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/figures/exposure-kernel.png",
-    "creation_time": "2026-10-20 22:20:05",
+    "creation_time": "2026-10-21 12:54:51",
     "file_type": "png",
     "meta_type": "NA",
-    "hash": "e24ed6758c1fe5759f200555c7bd1f393c9da4454f4b04e35d5750251b2f22ad",
+    "hash": "c93baaa47630e7bddc4680a41d56741bbcf311daf97bb3d002a3d10b10b84246",
     "table1": false,
     "footnotes": {
       "equations": [],

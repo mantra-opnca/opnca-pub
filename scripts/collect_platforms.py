@@ -37,7 +37,7 @@ def role(tag: str) -> str:
 
 runs = {}
 for p in sorted(V.glob("raw-*")):
-    if (p / "machine.txt").exists():
+    if (p / "machine.txt").exists() and (p / "crit_terminal_sweep.txt").exists():     # a benchmark run, not e.g. raw-schedule
         runs[p.name.removeprefix("raw-")] = p
 
 info = [machine(p, t) for t, p in runs.items()]
