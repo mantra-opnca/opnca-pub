@@ -23,12 +23,12 @@ Subsections follow the work described in Materials and Methods. The earlier
 outline of this section (including the outlier-screening and cohort
 morphometry subsections, which Methods does not describe) is in git history.
 
-[COUNT FLAG] This section has 4 figures; with the two tables in Methods (the example
-profiles and the complexity table), that is 6 items against AAPS's "max 10 combined
-tables and figures" (a separate graphical abstract is planned). Tables that repeated the
-values of a figure (memory layout, terminal scaling) were removed; the generating code
-remains in scripts/01_generate_tables.R and the values in OUTPUTS/validation/. The
-segment-tree table was removed with the associative summaries (Supplemental 1 and 2).
+[COUNT FLAG] This section has 4 figures; with the one table in Methods (the example
+profiles), that is 5 items against AAPS's "max 10 combined tables and figures" (a separate
+graphical abstract is planned). Tables that repeated the values of a figure (memory layout,
+terminal scaling) and the complexity table (technical, and its one message is now a sentence
+in Methods) were removed; the generating code for the first two remains in
+scripts/01_generate_tables.R and the values in OUTPUTS/validation/. The segment-tree table was removed with the associative summaries (Supplemental 1 and 2).
 The bioequivalence work (worked trial, operating characteristics, simulation
 workflow) was removed from the manuscript; it is in git history.
 -->

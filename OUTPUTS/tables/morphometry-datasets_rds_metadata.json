@@ -80,12 +80,12 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01_generate_tables.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-10-21 01:50:55"
+    "latest_time": "2026-10-21 02:22:19"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/morphometry-datasets.rds",
-    "creation_time": "2026-10-20 22:22:07",
+    "creation_time": "2026-10-20 22:35:17",
     "file_type": "rds",
     "meta_type": "NA",
     "hash": "0a64d0043acd850d7a499180d87d169e75f380e11e201daed87ced365a9c55fc",

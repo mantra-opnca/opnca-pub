@@ -80,12 +80,12 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01_generate_tables.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-10-21 01:50:55"
+    "latest_time": "2026-10-21 02:22:19"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/memory-layout.rds",
-    "creation_time": "2026-10-20 22:22:07",
+    "creation_time": "2026-10-20 22:35:17",
     "file_type": "rds",
     "meta_type": "NA",
     "hash": "a70e00790d12fd75426797270cf1cb12a39791c6c6147faf610e6111a96af553",
@@ -93,7 +93,7 @@
     "footnotes": {
       "equations": [],
       "notes": [
-        "Mean time of the linear exposure kernel for profile-major [N,T], time-major [T,N] and blocked [N/8,T,8] layouts at T = 24, with and without the cost of converting from profile-major. Single thread, f64. Development-machine measurement; see OUTPUTS/validation/README.md."
+        "Mean time of the linear exposure kernel for profile-major [N,T], time-major [T,N] and blocked [N/8,T,8] layouts at T = 24, with and without the cost of converting from profile-major. Single thread, f64. First run on a virtual machine in Google Cloud; see Supplemental 2."
       ],
       "abbreviations": []
     }

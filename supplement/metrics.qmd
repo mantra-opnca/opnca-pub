@@ -33,7 +33,7 @@ style_ft <- function(ft, widths) {
 
 # Scope
 
-The main text derives the exposure integration, the bridging of segments, and the selection of the terminal slope. This supplement completes the account for the remaining metrics of a noncompartmental analysis (NCA). Every metric is computed from a few shared quantities: the usable mask, the segment values, the extrema, and the terminal statistics, so each is a reduction, a gather, a scan, or an elementwise transformation of them over a batch of profiles, and none requires a loop over profiles. The notation is that of the main text: $C$ and $A$ are the concentration and actual-time tensors of dimension $N \times T$, $U$ and $V$ the usable and segment masks, $\odot$ the elementwise product, $\mathbf{1}$ a column of ones, and the superscripts $-$ and $+$ the left and right views of a matrix (eg, $A^-$ and $A^+$). All metrics are listed with their expressions in Table S1.1, together with whether each is computed by opnca and whether it was compared with an external program (PKNCA or NonCompart), and the sections below explain those that need more information. The expressions are a specification of the framework: most are implemented, and the exceptions, the lag time and the concentration at time zero outside the dose-time segment of an intravenous bolus, are marked as such. The five participants of the main text are used for illustration, and their results are in Table S1.2.
+The main text derives the linear exposure integration and the selection of the terminal slope. This supplement adds the logarithmic segment, the bridging of segments, and the associative summaries, and completes the account for the remaining metrics of a noncompartmental analysis (NCA). Every metric is computed from a few shared quantities: the usable mask, the segment values, the extrema, and the terminal statistics, so each is a reduction, a gather, a scan, or an elementwise transformation of them over a batch of profiles, and none requires a loop over profiles. The notation is that of the main text: $C$ and $A$ are the concentration and actual-time tensors of dimension $N \times T$, $U$ and $V$ the usable and segment masks, $\odot$ the elementwise product, $\mathbf{1}$ a column of ones, and the superscripts $-$ and $+$ the left and right views of a matrix (eg, $A^-$ and $A^+$). All metrics are listed with their expressions in Table S1.1, together with whether each is computed by opnca and whether it was compared with an external program (PKNCA or NonCompart), and the sections below explain those that need more information. The expressions are a specification of the framework: most are named metrics of opnca, a few are computed but not offered as named metrics, and the lag time, which is not implemented, is marked as such. The five participants of the main text are used for illustration, and their results are in Table S1.2.
 
 Metrics that depend on analyst judgment (manually selected terminal windows, robust or iteratively weighted regression, adjudication of outliers) are not fixed expressions of the data, so are not covered. Likewise, estimates from censored-likelihood fits or multiple imputation are a different estimand from the observed-only NCA metrics below and would be reported separately from them.
 
@@ -42,7 +42,7 @@ Metrics that depend on analyst judgment (manually selected terminal windows, rob
 ```{r}
 #| label: summary-table
 #| results: asis
-cat("\n\n**Table S1.1.** Metrics of NCA, their tensor expressions, and the operations they use. Expressions are per profile; gather is defined below, the asterisk is the elementwise product, [...] 1 is a sum over the time axis, and a metric is undefined where a required mask is empty. In opnca: M, a named metric; L, a library function not offered as a named metric; S, specified here and not implemented. Compared: Y, with PKNCA or NonCompart (simulated profiles, fixtures, or Theoph); N, not compared with an external program (some are covered by tests within the suite, Supplemental 3).\n\n")
+cat("\n\n**Table S1.1.** Metrics of NCA, their tensor expressions, and the operations they use. Expressions are per profile; gather is defined below, the asterisk is the elementwise product, [...] 1 is a sum over the time axis, and a metric is undefined where a required mask is empty. In opnca: M, a named metric; L, computed by opnca but not offered as a named metric; S, specified here and not implemented. Compared: Y, with PKNCA or NonCompart (simulated profiles, fixtures, Theoph, or Indometh); N, not compared with an external program (some are covered by tests within the suite, Supplemental 3).\n\n")
 # Plain-text names to subscripted/superscripted runs: ~x~ is a subscript and ^x^ a superscript.
 sub_map <- c("AUMClast" = "AUMC~last~", "AUMCinf" = "AUMC~inf~", "AUClast" = "AUC~last~", "AUCinf" = "AUC~inf~",
              "AUCtau" = "AUC~τ~",
@@ -110,8 +110,8 @@ t1 <- data.frame(
                  "elementwise", "comparison, masked reduction", "elementwise", "gather, elementwise",
                  "elementwise, reduction", "elementwise"),
   `In opnca` = c("M", "M", "M", "L (C0, IV bolus only); S (Tlag)", "M", "M", "M (AUCtau); L (AUC[a,b])", "M", "M", "M", "M", "M", "M", "M", "M", "M",
-                 "M", "M", "M", "M", "M", "M", "M"),
-  Compared = c("Y", "N", "Y", "N", "Y", "Y", "N", "Y", "Y", "Y", "N", "Y", "N", "Y", "Y", "Y",
+                 "M", "M", "L", "M", "M", "M", "M"),
+  Compared = c("Y", "N", "Y", "N", "Y", "Y", "N", "Y", "Y", "Y (observed)", "N", "Y", "N", "Y", "Y", "Y",
                "Y (Vss, intravenous bolus)", "N", "N", "N", "N", "N", "N"),
   check.names = FALSE
 )

@@ -21,7 +21,7 @@ R = [
  ("Exposure", "exposure_properties", 1, "Linear-up/log-down AUC and AUMC are finite with rising or non-positive segments", PROP + " (200)", "finite"),
  ("Exposure", "analytical_exposure", 1, "Pure log-down rule on a rising and a falling segment: exact logarithmic AUC and AUMC for both, differing from the linear and linear-up/log-down rules; tensor and reference engine", CF + "; " + REF, "abs 1e-12"),
  ("Exposure", "exposure_properties", 1, "Pure log-down AUC and AUMC are finite with non-positive segments", PROP + " (200)", "finite"),
- ("Exposure", "exposure_vs_reference", 1, "All exposure and extrema metrics, both AUMC rules; fused and eager tensor paths; tensor and reference engine", PROP + " (200); " + REF, "fused vs eager: exact extrema, rel 1e-10; vs reference: abs 1e-9 extrema, abs 1e-6 AUC, rel 1e-5 AUMC"),
+ ("Exposure", "exposure_vs_reference", 1, "All exposure and extrema metrics, both AUMC rules; fused and eager tensor paths; tensor and reference engine", PROP + " (200); " + REF, "fused vs eager: exact extrema, 1e-10 with a relative floor of 1e-8; vs reference: abs 1e-9 extrema, abs 1e-6 AUC, 1e-5 with a relative floor of 1e-8 for AUMC"),
  ("Exposure", "exposure_vs_reference", 1, "Partial AUC by reuse, by naive recomputation, and by the reference engine", PROP + " (200); " + REF, "abs 1e-6"),
  ("Exposure", "exposure_vs_reference", 1, "Regression for a bridged gap with a very small concentration difference (issue 17)", REF, "abs 1e-8"),
  ("Exposure", "tensor_vs_reference", 1, "Cmax, Tmax and linear AUClast", PROP + " (200); " + REF, "abs 1e-9 (Cmax, Tmax), abs 1e-6 (AUC)"),

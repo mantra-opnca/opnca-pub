@@ -101,8 +101,7 @@ save_rds_with_metadata(
     "profiles with T = 12 to 1,536 samples. Single thread, f64.",
     "S_math = refit/rolling, S_execution = rolling/staged and",
     "S_combined = refit/staged, as defined in Methods (Cross-validation).",
-    "Development-machine (laptop) measurement; see",
-    "OUTPUTS/validation/README.md."
+    "First run on a virtual machine in Google Cloud; see Supplemental 2."
   )
 )
 
@@ -134,7 +133,7 @@ save_rds_with_metadata(
     "Mean time of the linear exposure kernel for profile-major [N,T],",
     "time-major [T,N] and blocked [N/8,T,8] layouts at T = 24, with and",
     "without the cost of converting from profile-major. Single thread,",
-    "f64. Development-machine measurement; see OUTPUTS/validation/README.md."
+    "f64. First run on a virtual machine in Google Cloud; see Supplemental 2."
   )
 )
 
@@ -174,75 +173,6 @@ save_rds_with_metadata(
     "real but uneven (see validation/ml/morphometry/README.md, main opnca",
     "repo, for the full coverage assessment)."
   )
-)
-
-# -----------------------------------------------------------------------
-# Table: algorithmic complexity comparison across NCA estimand families
-# Source: tables/complexity_table.qmd's existing 11-row table, transcribed
-# verbatim. Kept as its own flextable (long text cells, math notation) --
-# left-aligned, smaller font, autofit width.
-# -----------------------------------------------------------------------
-complexity <- data.frame(
-  Estimand = c(
-    "Simple Extrema (Cmax, Tmax, Cmin, Tmin, Clast, Tlast)",
-    "Linear AUC / AUMC (AUC_last, AUMC_last)",
-    "Logarithmic / Hybrid AUC",
-    "Partial-Interval Exposure (K queries)",
-    "Terminal Suffix Regression (lambda_z, t_1/2)",
-    "Extrapolated Metrics (AUC_inf, AUMC_inf, %AUC_extrap)",
-    "Clearance & Volume (CL, Vz, Vss, CL/F, Vz/F)",
-    "Steady-State Accumulation & Occasions",
-    "Urinary Excretion & Renal Clearance",
-    "Censored Terminal Fit (K candidates, I iterations)",
-    "Multiple Imputation (R draws, D shifts)",
-    "Interactive Point Correction"
-  ),
-  `Procedural Loop` = c(
-    "O(NT)", "O(NT)", "O(NT)", "O(NKT)", "O(NT^2)", "O(NT^2)", "O(N)",
-    "O(NT)", "O(NU)", "O(NT^2 I)", "O(NDRT)", "O(T)"
-  ),
-  `Matched Rolling Reference` = c(
-    "O(NT)", "O(NT)", "O(NT)", "O(NKT)", "O(NT)", "O(NT)", "O(N)",
-    "O(NT)", "O(NU)", "O(NTKI)", "O(NDRT)", "O(T)"
-  ),
-  `Tensor-Native Operator Graph` = c(
-    "O(NT) masked argmax/gather", "O(NT) fused exposure kernel",
-    "O(NT) phi1/phi2 2-cocycle", "O(NT + NK log T) reuse prefix scan",
-    "O(NT) staged reverse scan", "O(NT) single selected candidate",
-    "O(N) elementwise tensor ops", "O(NT) join + interval scan",
-    "O(NU) masked urine sum", "O(NTKI) tiled projected BFGS",
-    "O(NDRT) tiled Welford pooling", "O(T)"
-  ),
-  `Live Memory` = c(
-    "O(N)", "O(N)", "O(N)", "O(NK)", "O(N)", "O(N)", "O(N)", "O(N)",
-    "O(N)", "O(N K_tile T)", "O(N D R_tile T)", "O(T)"
-  ),
-  check.names = FALSE
-)
-
-complexity_ft <- flextable(complexity) |>
-  set_table_properties(layout = "autofit", width = 1) |>
-  align(align = "left", part = "all") |>
-  bold(bold = TRUE, part = "header") |>
-  bg(bg = "#D9D9D9", part = "header") |>
-  border(border = border_all, part = "all") |>
-  font(fontname = "Times New Roman", part = "all") |>
-  fontsize(size = 8, part = "all") |>
-  line_spacing(space = 1.0, part = "all") |>
-  padding(padding.bottom = 1, padding.top = 1, part = "all")
-
-save_rds_with_metadata(
-  object = complexity_ft,
-  file = file.path(tables_path, "complexity-comparison.rds"),
-  config_yaml = config_yaml,
-  meta_notes = paste(
-    "Traditional procedural profile-wise evaluation vs. TNO-NCA's",
-    "tensor-native operators across all",
-    "standard and model-assisted estimand families. This is a",
-    "theoretical/analytical complexity comparison, not a measured",
-    "result -- contrast with the empirical tables in Results."
-  ),
-  meta_abbrevs = c("NCA")
 )
 
 # -----------------------------------------------------------------------

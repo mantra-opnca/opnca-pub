@@ -76,12 +76,12 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01_generate_tables.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-10-21 01:50:55"
+    "latest_time": "2026-10-21 02:22:19"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/terminal-scaling.rds",
-    "creation_time": "2026-10-20 22:22:07",
+    "creation_time": "2026-10-20 22:35:17",
     "file_type": "rds",
     "meta_type": "NA",
     "hash": "6322e3356609871c7d646b3ba0f2ae4a2b85ff335e21e788d8595db261254649",
@@ -89,7 +89,7 @@
     "footnotes": {
       "equations": [],
       "notes": [
-        "Mean execution time of terminal suffix selection for 64 synthetic profiles with T = 12 to 1,536 samples. Single thread, f64. S_math = refit/rolling, S_execution = rolling/staged and S_combined = refit/staged, as defined in Methods (Cross-validation). Development-machine (laptop) measurement; see OUTPUTS/validation/README.md."
+        "Mean execution time of terminal suffix selection for 64 synthetic profiles with T = 12 to 1,536 samples. Single thread, f64. S_math = refit/rolling, S_execution = rolling/staged and S_combined = refit/staged, as defined in Methods (Cross-validation). First run on a virtual machine in Google Cloud; see Supplemental 2."
       ],
       "abbreviations": []
     }

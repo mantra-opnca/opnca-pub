@@ -44,7 +44,7 @@ rows += [
  ("supplement/specifications.qmd", r"\(at least 0\.2\)", "design of the timing"),
  # Supplemental 3: rules and design of the tests
  ("supplement/validation.qmd", r"factor of 2", "comparison rule"),
- ("supplement/validation.qmd", r"replaced by 10\^-9 times the larger of the two values if that is larger, so a stated tolerance of 10\^-12 on a value near 300 allows about 3 x 10\^-7", "comparison rule"),
+ ("supplement/validation.qmd", r"replaced by 10\^-9 \(backend\) or 10\^-8 \(exposure\) times the larger of the two values if that is larger, so a stated tolerance of 10\^-12 on a value near 300 allows about 3 x 10\^-7 in the backend tests", "comparison rule"),
  ("supplement/validation.qmd", r"steps uniform on 0\.01 to 5, concentrations uniform on 0 to 100", "design of the random tests"),
  ("supplement/validation.qmd", r"a dose of 100, and an extravascular route", "design of the random tests"),
  ("supplement/validation.qmd", r"comparing 26 scalar metrics", "the validate battery"),

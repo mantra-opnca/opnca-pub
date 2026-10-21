@@ -83,7 +83,7 @@ pick <- c("terminal S_math, T=12", "terminal S_execution, T=12", "terminal S_com
 stopifnot(all(pick %in% rt$ratio))
 o <- rt[match(pick, rt$ratio), ]
 o <- data.frame(Ratio = o$ratio, `First run` = sprintf("%.2f", o$primary), `Second run` = sprintf("%.2f", o$replicate), check.names = FALSE)
-cat("\n\n**Table S2.2.** Principal timing ratios in the first run (reported in the main text) and the second run of the same code on a new virtual machine of the same type. S is the time ratio of the main text; N is the number of profiles (24 samples each) and T the number of samples per profile (64 profiles for terminal selection, 128 for exposure, 64 for summaries).\n\n")
+cat("\n\n**Table S2.2.** Principal timing ratios in the first run and the second run of the same code on a new virtual machine of the same type. S is the time ratio of the main text; N is the number of profiles (24 samples each) and T the number of samples per profile (64 profiles for terminal selection, 128 for exposure, 64 for summaries).\n\n")
 flextable(o) |> style_ft(c(3.4, 1.2, 1.2)) |> width(j = 1:3, width = c(3.4, 1.2, 1.2))
 ```
 

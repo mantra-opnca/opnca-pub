@@ -1,0 +1,19 @@
+# opnca opnca 0.1.4; run 2026-10-21 from /Users/jprybylski/opnca:  opnca validate --fixtures validation/analytical
+ok    arbitrary_batch(n_profiles=1, n_time=6)
+ok    arbitrary_batch_with_route(n_profiles=1, n_time=6, route=Extravascular)
+ok    arbitrary_batch_with_route(n_profiles=1, n_time=6, route=IntravenousBolus)
+ok    arbitrary_batch_with_route(n_profiles=1, n_time=6, route=IntravenousInfusion)
+ok    arbitrary_batch(n_profiles=4, n_time=12)
+ok    arbitrary_batch_with_route(n_profiles=4, n_time=12, route=Extravascular)
+ok    arbitrary_batch_with_route(n_profiles=4, n_time=12, route=IntravenousBolus)
+ok    arbitrary_batch_with_route(n_profiles=4, n_time=12, route=IntravenousInfusion)
+ok    arbitrary_batch(n_profiles=16, n_time=24)
+ok    arbitrary_batch_with_route(n_profiles=16, n_time=24, route=Extravascular)
+ok    arbitrary_batch_with_route(n_profiles=16, n_time=24, route=IntravenousBolus)
+ok    arbitrary_batch_with_route(n_profiles=16, n_time=24, route=IntravenousInfusion)
+ok    Duplicate-Tmax tie rule (spec sec 14.2): two positions share the maximum concentration (t=1 and t=2 both at 20.0); the earliest-index tie-break means Tmax = 1.0, not 2.0. AUC-last = 15 + 20 + 12.5 = 47.5 exactly.
+ok    One-compartment IV bolus monoexponential decline (lambda_z=0.2, C0=80, dose=500): MRT_inf = 1/lambda_z exactly, so CL = dose*lambda_z/C0, Vz = Vss = dose/C0 (spec sec 6.4; opnca-validation/tests/analytical_dose.rs's own fixture, transcribed here as a standalone JSON fixture for `opnca validate --fixtures`).
+ok    IV bolus monoexponential (lambda_z=0.2, C0=10, dose=100) with NO sample at the dose time (first sample at 0.25 h): the default back-extrapolated C0 recovers the closed form AUC_inf = C0/lambda_z = 50, CL = 2, Vz = Vss = 10 (spec sec 5.7, issue #58). Compare iv_bolus_no_t0_unextrapolated.json.
+ok    Same profile as iv_bolus_no_t0.json with iv_bolus_c0 = none: integration starts at the first sample, AUC_inf = 50 exp(-0.05) (dose-time-to-first-sample area omitted), so CL = 100/AUC_inf and Vz = CL/lambda_z are biased high; the profile is flagged leading_area_missing. Documents the opt-out, not a recommended setting.
+ok    Hand-computed linear-trapezoidal AUC-last on a simple rise-then-decline profile (10,20,15,5 at t=0,1,2,3): AUC = 15 + 17.5 + 10 = 42.5 exactly.
+17/17 case(s) agree

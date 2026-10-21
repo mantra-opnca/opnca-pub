@@ -91,14 +91,14 @@ rules <- data.frame(
   ),
   Note = c(
     "Closed-form tests and most comparisons of the tensor-native and reference implementations.",
-    "Properties, dose metrics, likelihood, fixtures, and the built-in battery (tau = 10^-6).",
+    "Properties, terminal and dose metrics, and the built-in battery (tau = 10^-6); closed-form terminal tests (10^-8), likelihood tests (10^-12), and the PKNCA fixtures (10^-8 to 10^-10) use tighter values.",
     "Masks, indices, identifiability flags, and some extrema."
   )
 )
 flextable(rules) |> style_ft(c(1.0, 2.4, 3.4)) |> width(j = 1:3, width = c(1.0, 2.4, 3.4))
 ```
 
-The backend tests use a relative floor: a stated absolute tolerance is replaced by 10^-9 times the larger of the two values if that is larger, so a stated tolerance of 10^-12 on a value near 300 allows about 3 x 10^-7. This is noted where it applies in Table S3.3.
+The backend tests, and the comparison of the exposure calculations with the reference implementation, use a relative floor: a stated absolute tolerance is replaced by 10^-9 (backend) or 10^-8 (exposure) times the larger of the two values if that is larger, so a stated tolerance of 10^-12 on a value near 300 allows about 3 x 10^-7 in the backend tests. This is noted where it applies in Table S3.3. A label after a semicolon in Table S3.3 names a variant of the oracle, for example the engine or the memory layout compared.
 
 # Tests of the validation suite
 
@@ -131,20 +131,25 @@ flextable(by_area) |> style_ft(c(3, 0.8)) |> width(j = 1:2, width = c(3, 0.8)) |
 
 # Closed-form fixtures and the built-in battery
 
-The command `opnca validate` runs a battery of `r fct$battery_cases` randomly generated cases at a fixed seed (`r fct$battery_sizes`, each generated without a fixed route and with each of the `r fct$battery_routes` routes), comparing 26 scalar metrics of the tensor-native and the profile-wise implementation with the relative rule at $\tau = 10^{-6}$. It also runs three closed-form fixtures (Table S3.5), for which both implementations are compared with the expected values.
+The command `opnca validate` runs a battery of `r fct$battery_cases` randomly generated cases at a fixed seed (`r fct$battery_sizes`, each generated without a fixed route and with each of the `r fct$battery_routes` routes), comparing 26 scalar metrics of the tensor-native and the profile-wise implementation with the relative rule at $\tau = 10^{-6}$. With the option `--fixtures validation/analytical` it also runs five closed-form fixtures (Table S3.5), for which both implementations are compared with the expected values.
 
 ```{r}
 #| results: asis
 tab_title(5, "Closed-form fixtures (validation/analytical).")
 cf <- data.frame(
-  Fixture = c("Linear ramp", "Duplicated maximum", "Monoexponential, intravenous bolus"),
+  Fixture = c("Linear ramp", "Duplicated maximum", "Monoexponential, intravenous bolus",
+              "Intravenous bolus, no sample at the dose time", "Intravenous bolus, no sample at the dose time, no extrapolation"),
   Scenario = c("Linear integration; concentrations 10, 20, 15, 5 at 0 to 3 h.",
                "Linear integration; two samples tie at the maximum (1 h and 2 h), and the first is taken.",
-               "Log-down integration; lambda_z 0.2, C0 80, dose 500; concentrations rounded to 6 decimals."),
+               "Log-down integration; lambda_z 0.2, C0 80, dose 500; concentrations rounded to 6 decimals.",
+               "As the monoexponential fixture with lambda_z 0.2, C0 10, dose 100 and the first sample at 0.25 h; C0 back-extrapolated (the default policy).",
+               "The same profile with the back-extrapolation turned off, so that integration starts at the first sample and the profile is flagged."),
   Quantities = c("Cmax 20, Tmax 1, Clast 5, Tlast 3, AUClast 42.5",
                  "Cmax 20, Tmax 1.0, AUClast 47.5",
-                 "lambda_z 0.2, t1/2 3.4657, CL 1.25, Vz 6.25, Vss 6.25"),
-  Tolerance = c("1e-9", "1e-9", "1e-6")
+                 "lambda_z 0.2, t1/2 3.4657, CL 1.25, Vz 6.25, Vss 6.25",
+                 "AUCinf 50, CL 2, Vz 10, Vss 10",
+                 "AUCinf 50 exp(-0.05); CL and Vz biased high; leading area flagged missing"),
+  Tolerance = c("1e-9", "1e-9", "1e-6", "1e-6", "1e-6")
 )
 flextable(cf) |> style_ft(c(1.5, 2.6, 2.3, 0.7)) |> width(j = 1:4, width = c(1.5, 2.6, 2.3, 0.7))
 ```
@@ -290,7 +295,7 @@ The data sets are public, and the profiles have the irregular times and unequal 
 
 Agreement with the profile-wise reference implementation shows that two separately written implementations coincide, not that both are correct, and both were written by the same group. External agreement rests on PKNCA, which codifies conventions and does not define them, with NonCompart added only for the two public data sets: three fixtures, the simulated profiles, the example, Theoph, and Indometh. Partial intervals, steady-state metrics, and sparse composite designs have no comparison with PKNCA, and unequal actual times are covered only by the simulated profiles.
 
-Some comparisons are loose by design. The backend tests have the relative floor noted above. Optimizers of the censored likelihood are compared on the maximized log-likelihood and not on the parameters. The simulation tests of imputation and censoring check reproducibility and monotonic behavior, and have no numerical oracle for the estimators.
+Some comparisons are loose by design. The backend and exposure comparisons have the relative floors noted above. Optimizers of the censored likelihood are compared on the maximized log-likelihood and not on the parameters. The simulation tests of imputation and censoring check reproducibility and monotonic behavior, and have no numerical oracle for the estimators.
 
 # Reproduction
 
