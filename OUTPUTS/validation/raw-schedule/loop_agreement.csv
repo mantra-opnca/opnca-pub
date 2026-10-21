@@ -1,0 +1,9 @@
+"tool","dataset","metric","n","max_rel_diff"
+"PKNCA","Theoph","auclast",1000,4.76381593475997e-15
+"PKNCA","Theoph","cmax",1000,0
+"PKNCA","Simulated","auclast",1000,8.80312525508783e-15
+"PKNCA","Simulated","cmax",1000,4.56349380157338e-15
+"NonCompart","Theoph","auclast",1000,5.45167352839012e-15
+"NonCompart","Theoph","cmax",1000,0
+"NonCompart","Simulated","auclast",1000,4.78766461241619e-15
+"NonCompart","Simulated","cmax",1000,4.56349380157338e-15

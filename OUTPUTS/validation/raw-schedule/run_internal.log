@@ -1,0 +1,349 @@
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC contains: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.36.0 /usr/local/share/perl/5.36.0 /usr/lib/x86_64-linux-gnu/perl5/5.36 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.36 /usr/share/perl/5.36 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 7, <> line 901.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+info: downloading installer
+info: profile set to minimal
+info: default host tuple is x86_64-unknown-linux-gnu
+info: syncing channel updates for 1.98.0-x86_64-unknown-linux-gnu
+info: latest update on 2026-08-20 for version 1.98.0 (88d9e12ae 2026-08-18)
+info: downloading 3 components
+info: default toolchain set to 1.98.0-x86_64-unknown-linux-gnu
+* installing *source* package ‘opnca’ ...
+** using staged installation
+Using cargo 1.98.0 (797e8a9bc 2026-08-05)
+Using rustc 1.98.0 (88d9e12ae 2026-08-18)
+Writing `src/Makevars`.
+`tools/config.R` has finished.
+** libs
+gcc -I"/usr/share/R/include" -DNDEBUG      -fpic  -g -O2 -ffile-prefix-map=/build/r-base-wZDgjM/r-base-4.2.2.20221110=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2  -c entrypoint.c -o entrypoint.o
+if [ -d ./vendor ]; then \
+	echo "=== Using offline vendor directory ==="; \
+	mkdir -p /home/jprybylski/opnca-r/src/.cargo && \
+	cp rust/vendor-config.toml /home/jprybylski/opnca-r/src/.cargo/config.toml; \
+elif [ -f ./rust/vendor.tar.xz ]; then \
+	echo "=== Using offline vendor tarball ==="; \
+	tar xf rust/vendor.tar.xz && \
+	mkdir -p /home/jprybylski/opnca-r/src/.cargo && \
+	cp rust/vendor-config.toml /home/jprybylski/opnca-r/src/.cargo/config.toml; \
+fi
+export CARGO_HOME=/home/jprybylski/opnca-r/src/.cargo && \
+export PATH="/home/jprybylski/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/games:/home/jprybylski/.cargo/bin" && \
+RUSTFLAGS=" --print=native-static-libs" cargo build  --lib --release --manifest-path=./rust/Cargo.toml --target-dir ./rust/target 
+warning: failed to connect to jobserver from environment variable `MAKEFLAGS=" -j4 --jobserver-auth=3,4 -- OBJECTS=entrypoint.o SHLIB=opnca.so"`: cannot open file descriptor 3 from the jobserver environment variable value: Bad file descriptor (os error 9)
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded cpufeatures v0.2.17
+  Downloaded cfg-if v1.0.4
+  Downloaded crypto-common v0.1.7
+  Downloaded block-buffer v0.10.4
+  Downloaded bit-set v0.8.0
+  Downloaded autocfg v1.5.1
+  Downloaded bit-vec v0.8.0
+  Downloaded bitflags v2.13.1
+  Downloaded fnv v1.0.7
+  Downloaded rawpointer v0.2.1
+  Downloaded toml_write v0.1.2
+  Downloaded itoa v1.0.18
+  Downloaded unarray v0.1.4
+  Downloaded csv-core v0.1.13
+  Downloaded toml_datetime v0.6.11
+  Downloaded errno v0.3.14
+  Downloaded quick-error v1.2.3
+  Downloaded rand_xorshift v0.4.0
+  Downloaded version_check v0.9.5
+  Downloaded generic-array v0.14.7
+  Downloaded readonly v0.2.14
+  Downloaded lazy_static v1.5.0
+  Downloaded wait-timeout v0.2.1
+  Downloaded num-integer v0.1.47
+  Downloaded fastrand v2.5.0
+  Downloaded paste v1.0.15
+  Downloaded extendr-ffi v0.9.0
+  Downloaded num-complex v0.4.6
+  Downloaded rand_chacha v0.9.0
+  Downloaded equivalent v1.0.2
+  Downloaded serde_spanned v0.6.9
+  Downloaded zmij v1.0.23
+  Downloaded quote v1.0.47
+  Downloaded rand_core v0.9.5
+  Downloaded thiserror-impl v2.0.20
+  Downloaded sha2 v0.10.9
+  Downloaded extendr-macros v0.9.0
+  Downloaded rusty-fork v0.3.1
+  Downloaded digest v0.10.7
+  Downloaded thiserror v2.0.20
+  Downloaded once_cell v1.21.4
+  Downloaded tempfile v3.27.0
+  Downloaded toml v0.8.23
+  Downloaded serde_derive v1.0.229
+  Downloaded serde_core v1.0.229
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded ryu v1.0.23
+  Downloaded matrixmultiply v0.3.11
+  Downloaded num-traits v0.2.19
+  Downloaded getrandom v0.3.4
+  Downloaded unicode-ident v1.0.24
+  Downloaded unsafe-libyaml v0.2.11
+  Downloaded proc-macro2 v1.0.107
+  Downloaded getrandom v0.4.3
+  Downloaded serde_yaml v0.9.34+deprecated
+  Downloaded serde v1.0.229
+  Downloaded toml_edit v0.22.27
+  Downloaded rand v0.9.5
+  Downloaded indexmap v2.14.0
+  Downloaded memchr v2.8.3
+  Downloaded typenum v1.20.1
+  Downloaded hashbrown v0.17.1
+  Downloaded extendr-api v0.9.0
+  Downloaded serde_json v1.0.151
+  Downloaded winnow v0.7.15
+  Downloaded proptest v1.11.0
+  Downloaded ndarray v0.15.6
+  Downloaded ndarray v0.17.2
+  Downloaded syn v2.0.119
+  Downloaded syn v3.0.4
+  Downloaded zerocopy v0.8.56
+  Downloaded regex-syntax v0.8.11
+  Downloaded rustix v1.1.4
+  Downloaded csv v1.4.0
+  Downloaded libc v0.2.189
+  Downloaded linux-raw-sys v0.12.1
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling serde_core v1.0.229
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.229
+   Compiling libc v0.2.189
+   Compiling num-traits v0.2.19
+   Compiling matrixmultiply v0.3.11
+   Compiling syn v3.0.4
+   Compiling cfg-if v1.0.4
+   Compiling rawpointer v0.2.1
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling getrandom v0.3.4
+   Compiling typenum v1.20.1
+   Compiling serde_derive v1.0.229
+   Compiling thiserror v2.0.20
+   Compiling thiserror-impl v2.0.20
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.4
+   Compiling zerocopy v0.8.56
+   Compiling rand_core v0.9.5
+   Compiling once_cell v1.21.4
+   Compiling zmij v1.0.23
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling linux-raw-sys v0.12.1
+   Compiling bitflags v2.13.1
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling fastrand v2.5.0
+   Compiling hashbrown v0.17.1
+   Compiling ndarray v0.17.2
+   Compiling serde_json v1.0.151
+   Compiling equivalent v1.0.2
+   Compiling indexmap v2.14.0
+   Compiling tempfile v3.27.0
+   Compiling digest v0.10.7
+   Compiling wait-timeout v0.2.1
+   Compiling bit-vec v0.8.0
+   Compiling fnv v1.0.7
+   Compiling ppv-lite86 v0.2.21
+   Compiling quick-error v1.2.3
+   Compiling cpufeatures v0.2.17
+   Compiling rusty-fork v0.3.1
+   Compiling sha2 v0.10.9
+   Compiling rand_chacha v0.9.0
+   Compiling bit-set v0.8.0
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling rand_xorshift v0.4.0
+   Compiling rand v0.9.5
+   Compiling winnow v0.7.15
+   Compiling toml_write v0.1.2
+   Compiling ryu v1.0.23
+   Compiling unarray v0.1.4
+   Compiling regex-syntax v0.8.11
+   Compiling extendr-ffi v0.9.0
+   Compiling opnca-types v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-types)
+   Compiling csv-core v0.1.13
+   Compiling toml_edit v0.22.27
+   Compiling paste v1.0.15
+   Compiling unsafe-libyaml v0.2.11
+   Compiling opnca-policy v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-policy)
+   Compiling opnca-backend-api v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-backend-api)
+   Compiling opnca-likelihood v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-likelihood)
+   Compiling opnca-tensor-engine v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-tensor-engine)
+   Compiling opnca-reference-engine v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-reference-engine)
+   Compiling opnca-backend-ndarray v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-backend-ndarray)
+   Compiling opnca-metric-graph v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-metric-graph)
+   Compiling proptest v1.11.0
+   Compiling toml v0.8.23
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling csv v1.4.0
+   Compiling opnca-validation v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-validation)
+   Compiling syn v2.0.119
+   Compiling lazy_static v1.5.0
+   Compiling extendr-api v0.9.0
+   Compiling opnca-io v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-io)
+   Compiling extendr-macros v0.9.0
+   Compiling readonly v0.2.14
+   Compiling opnca-ml v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-ml)
+   Compiling ndarray v0.15.6
+   Compiling opnca v0.1.4 (/home/jprybylski/opnca-r/src/rust)
+note: link against the following native artifacts when linking against this static library. The order and any duplication can be significant on some platforms
+
+note: native-static-libs: -lR -lgcc_s -lutil -lrt -lpthread -lm -ldl -lc
+
+    Finished `release` profile [optimized] target(s) in 1m 15s
+export CARGO_HOME=/home/jprybylski/opnca-r/src/.cargo && \
+export PATH="/home/jprybylski/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/games:/home/jprybylski/.cargo/bin" && \
+cargo run  --bin document --manifest-path=./rust/Cargo.toml --target-dir ./rust/target 
+warning: failed to connect to jobserver from environment variable `MAKEFLAGS=" -j4 --jobserver-auth=3,4 -- OBJECTS=entrypoint.o SHLIB=opnca.so"`: cannot open file descriptor 3 from the jobserver environment variable value: Bad file descriptor (os error 9)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling autocfg v1.5.1
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling num-traits v0.2.19
+   Compiling matrixmultiply v0.3.11
+   Compiling libc v0.2.189
+   Compiling syn v3.0.4
+   Compiling cfg-if v1.0.4
+   Compiling rawpointer v0.2.1
+   Compiling num-complex v0.4.6
+   Compiling num-integer v0.1.47
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling getrandom v0.3.4
+   Compiling thiserror v2.0.20
+   Compiling typenum v1.20.1
+   Compiling rustix v1.1.4
+   Compiling getrandom v0.4.3
+   Compiling zerocopy v0.8.56
+   Compiling rand_core v0.9.5
+   Compiling itoa v1.0.18
+   Compiling linux-raw-sys v0.12.1
+   Compiling zmij v1.0.23
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.20
+   Compiling once_cell v1.21.4
+   Compiling bitflags v2.13.1
+   Compiling memchr v2.8.3
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling hashbrown v0.17.1
+   Compiling serde_json v1.0.151
+   Compiling equivalent v1.0.2
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling indexmap v2.14.0
+   Compiling digest v0.10.7
+   Compiling wait-timeout v0.2.1
+   Compiling fnv v1.0.7
+   Compiling cpufeatures v0.2.17
+   Compiling quick-error v1.2.3
+   Compiling bit-vec v0.8.0
+   Compiling ndarray v0.17.2
+   Compiling serde_spanned v0.6.9
+   Compiling bit-set v0.8.0
+   Compiling toml_datetime v0.6.11
+   Compiling rusty-fork v0.3.1
+   Compiling sha2 v0.10.9
+   Compiling rand_xorshift v0.4.0
+   Compiling rand v0.9.5
+   Compiling ppv-lite86 v0.2.21
+   Compiling toml_write v0.1.2
+   Compiling winnow v0.7.15
+   Compiling rand_chacha v0.9.0
+   Compiling ryu v1.0.23
+   Compiling extendr-ffi v0.9.0
+   Compiling regex-syntax v0.8.11
+   Compiling unarray v0.1.4
+   Compiling csv-core v0.1.13
+   Compiling paste v1.0.15
+   Compiling unsafe-libyaml v0.2.11
+   Compiling toml_edit v0.22.27
+   Compiling opnca-types v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-types)
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling proptest v1.11.0
+   Compiling opnca-policy v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-policy)
+   Compiling opnca-likelihood v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-likelihood)
+   Compiling opnca-backend-api v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-backend-api)
+   Compiling opnca-tensor-engine v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-tensor-engine)
+   Compiling opnca-reference-engine v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-reference-engine)
+   Compiling opnca-backend-ndarray v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-backend-ndarray)
+   Compiling opnca-metric-graph v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-metric-graph)
+   Compiling opnca-validation v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-validation)
+   Compiling toml v0.8.23
+   Compiling csv v1.4.0
+   Compiling syn v2.0.119
+   Compiling extendr-api v0.9.0
+   Compiling lazy_static v1.5.0
+   Compiling opnca-io v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-io)
+   Compiling readonly v0.2.14
+   Compiling ndarray v0.15.6
+   Compiling opnca-ml v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-ml)
+   Compiling extendr-macros v0.9.0
+   Compiling opnca v0.1.4 (/home/jprybylski/opnca-r/src/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 29.56s
+     Running `rust/target/debug/document`
+# Always clean up CARGOTMP
+rm -Rf /home/jprybylski/opnca-r/src/.cargo;
+gcc -shared -L/usr/lib/R/lib -Wl,-z,relro -o opnca.so entrypoint.o -L./rust/target/release -lopnca -L/usr/lib/R/lib -lR
+rm -Rf /home/jprybylski/opnca-r/src/.cargo /home/jprybylski/opnca-r/src/vendor ./rust/target
+installing to /home/jprybylski/Rlib/00LOCK-opnca-r/00new/opnca/libs
+** R
+** inst
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** installing vignettes
+** checking absolute paths in shared objects and dynamic libraries
+* DONE (opnca)
+package build seconds: 107
+Theoph tensor 0.084 s
+Theoph reference rolling 0.077 s
+Theoph reference refit 0.077 s
+Theoph    loop n=    50      0.02 s  (0.36 ms per profile)
+Theoph    loop n=   200      0.07 s  (0.35 ms per profile)
+Theoph    loop n=  1000      0.36 s  (0.36 ms per profile)
+Theoph    loop n=  6024      2.43 s  (0.40 ms per profile)
+Simulated tensor 0.748 s
+Simulated reference rolling 0.709 s
+Simulated reference refit 0.697 s
+Simulated loop n=    50      0.02 s  (0.34 ms per profile)
+Simulated loop n=   200      0.08 s  (0.39 ms per profile)
+Simulated loop n=  1000      0.37 s  (0.37 ms per profile)
+Simulated loop n= 50200     20.62 s  (0.41 ms per profile)
+     dataset         condition n_profiles measured seconds
+1     Theoph            tensor       6024     TRUE   0.084
+2     Theoph reference:rolling       6024     TRUE   0.077
+3     Theoph   reference:refit       6024     TRUE   0.077
+4     Theoph  per-profile loop         50     TRUE   0.018
+5     Theoph  per-profile loop        200     TRUE   0.071
+6     Theoph  per-profile loop       1000     TRUE   0.358
+7     Theoph  per-profile loop       6024     TRUE   2.432
+8  Simulated            tensor      50200     TRUE   0.748
+9  Simulated reference:rolling      50200     TRUE   0.709
+10 Simulated   reference:refit      50200     TRUE   0.697
+11 Simulated  per-profile loop         50     TRUE   0.017
+12 Simulated  per-profile loop        200     TRUE   0.077
+13 Simulated  per-profile loop       1000     TRUE   0.368
+14 Simulated  per-profile loop      50200     TRUE  20.616
+    dataset         condition n_results share_same_status max_rel_diff
+1    Theoph reference:rolling     30120                 1 8.310604e-16
+2    Theoph   reference:refit     30120                 1 2.087367e-15
+3 Simulated reference:rolling    251000                 1 4.271171e-15
+4 Simulated   reference:refit    251000                 1 4.271171e-15
+total seconds: 156

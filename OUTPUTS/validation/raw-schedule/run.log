@@ -36,91 +36,91 @@ RUSTFLAGS=" --print=native-static-libs" cargo build  --lib --release --manifest-
 warning: failed to connect to jobserver from environment variable `MAKEFLAGS=" -j4 --jobserver-auth=3,4 -- OBJECTS=entrypoint.o SHLIB=opnca.so"`: cannot open file descriptor 3 from the jobserver environment variable value: Bad file descriptor (os error 9)
     Updating crates.io index
  Downloading crates ...
-  Downloaded crypto-common v0.1.7
   Downloaded block-buffer v0.10.4
-  Downloaded cpufeatures v0.2.17
-  Downloaded bit-set v0.8.0
   Downloaded cfg-if v1.0.4
-  Downloaded rawpointer v0.2.1
-  Downloaded toml_datetime v0.6.11
+  Downloaded cpufeatures v0.2.17
   Downloaded autocfg v1.5.1
-  Downloaded bit-vec v0.8.0
+  Downloaded crypto-common v0.1.7
+  Downloaded bit-set v0.8.0
   Downloaded bitflags v2.13.1
-  Downloaded equivalent v1.0.2
-  Downloaded ppv-lite86 v0.2.21
+  Downloaded bit-vec v0.8.0
   Downloaded rand_xorshift v0.4.0
-  Downloaded wait-timeout v0.2.1
-  Downloaded unarray v0.1.4
-  Downloaded itoa v1.0.18
-  Downloaded readonly v0.2.14
-  Downloaded version_check v0.9.5
   Downloaded quick-error v1.2.3
-  Downloaded toml_write v0.1.2
+  Downloaded wait-timeout v0.2.1
   Downloaded errno v0.3.14
-  Downloaded num-integer v0.1.47
-  Downloaded paste v1.0.15
-  Downloaded rand_core v0.9.5
-  Downloaded tempfile v3.27.0
-  Downloaded serde_yaml v0.9.34+deprecated
+  Downloaded unarray v0.1.4
+  Downloaded toml_write v0.1.2
   Downloaded fnv v1.0.7
   Downloaded lazy_static v1.5.0
-  Downloaded serde_spanned v0.6.9
-  Downloaded extendr-macros v0.9.0
+  Downloaded equivalent v1.0.2
+  Downloaded rawpointer v0.2.1
+  Downloaded readonly v0.2.14
   Downloaded generic-array v0.14.7
-  Downloaded quote v1.0.47
-  Downloaded thiserror-impl v2.0.20
-  Downloaded sha2 v0.10.9
-  Downloaded zmij v1.0.23
-  Downloaded proc-macro2 v1.0.107
+  Downloaded serde_spanned v0.6.9
+  Downloaded version_check v0.9.5
   Downloaded digest v0.10.7
-  Downloaded matrixmultiply v0.3.11
-  Downloaded csv-core v0.1.13
-  Downloaded rusty-fork v0.3.1
   Downloaded extendr-ffi v0.9.0
-  Downloaded fastrand v2.5.0
-  Downloaded thiserror v2.0.20
-  Downloaded num-complex v0.4.6
+  Downloaded csv-core v0.1.13
+  Downloaded paste v1.0.15
+  Downloaded thiserror-impl v2.0.20
+  Downloaded toml_datetime v0.6.11
+  Downloaded quote v1.0.47
   Downloaded rand_chacha v0.9.0
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded fastrand v2.5.0
+  Downloaded sha2 v0.10.9
+  Downloaded thiserror v2.0.20
+  Downloaded zmij v1.0.23
+  Downloaded rand_core v0.9.5
+  Downloaded num-complex v0.4.6
+  Downloaded itoa v1.0.18
+  Downloaded rusty-fork v0.3.1
+  Downloaded extendr-macros v0.9.0
+  Downloaded num-integer v0.1.47
+  Downloaded tempfile v3.27.0
   Downloaded once_cell v1.21.4
-  Downloaded toml v0.8.23
-  Downloaded unsafe-libyaml v0.2.11
-  Downloaded getrandom v0.3.4
-  Downloaded unicode-ident v1.0.24
-  Downloaded ryu v1.0.23
-  Downloaded serde_core v1.0.229
-  Downloaded indexmap v2.14.0
   Downloaded getrandom v0.4.3
+  Downloaded toml v0.8.23
+  Downloaded proc-macro2 v1.0.107
+  Downloaded getrandom v0.3.4
   Downloaded num-traits v0.2.19
-  Downloaded serde_derive v1.0.229
+  Downloaded unicode-ident v1.0.24
+  Downloaded unsafe-libyaml v0.2.11
+  Downloaded serde_core v1.0.229
+  Downloaded serde_yaml v0.9.34+deprecated
+  Downloaded matrixmultiply v0.3.11
+  Downloaded ryu v1.0.23
   Downloaded toml_edit v0.22.27
+  Downloaded serde_derive v1.0.229
   Downloaded serde v1.0.229
-  Downloaded rand v0.9.5
-  Downloaded typenum v1.20.1
   Downloaded memchr v2.8.3
+  Downloaded indexmap v2.14.0
+  Downloaded typenum v1.20.1
   Downloaded extendr-api v0.9.0
-  Downloaded hashbrown v0.17.1
+  Downloaded rand v0.9.5
   Downloaded serde_json v1.0.151
+  Downloaded hashbrown v0.17.1
   Downloaded winnow v0.7.15
   Downloaded proptest v1.11.0
   Downloaded ndarray v0.17.2
   Downloaded zerocopy v0.8.56
   Downloaded ndarray v0.15.6
-  Downloaded syn v3.0.4
   Downloaded syn v2.0.119
+  Downloaded syn v3.0.4
   Downloaded regex-syntax v0.8.11
   Downloaded rustix v1.1.4
-  Downloaded libc v0.2.189
   Downloaded csv v1.4.0
+  Downloaded libc v0.2.189
   Downloaded linux-raw-sys v0.12.1
    Compiling proc-macro2 v1.0.107
    Compiling unicode-ident v1.0.24
    Compiling quote v1.0.47
-   Compiling autocfg v1.5.1
    Compiling serde_core v1.0.229
+   Compiling autocfg v1.5.1
    Compiling serde v1.0.229
+   Compiling libc v0.2.189
    Compiling num-traits v0.2.19
    Compiling matrixmultiply v0.3.11
-   Compiling libc v0.2.189
    Compiling syn v3.0.4
    Compiling cfg-if v1.0.4
    Compiling rawpointer v0.2.1
@@ -134,50 +134,49 @@ warning: failed to connect to jobserver from environment variable `MAKEFLAGS=" -
    Compiling serde_derive v1.0.229
    Compiling thiserror-impl v2.0.20
    Compiling rustix v1.1.4
-   Compiling zerocopy v0.8.56
    Compiling getrandom v0.4.3
+   Compiling zerocopy v0.8.56
    Compiling rand_core v0.9.5
-   Compiling itoa v1.0.18
+   Compiling bitflags v2.13.1
+   Compiling once_cell v1.21.4
+   Compiling linux-raw-sys v0.12.1
    Compiling zmij v1.0.23
    Compiling memchr v2.8.3
-   Compiling once_cell v1.21.4
-   Compiling bitflags v2.13.1
-   Compiling linux-raw-sys v0.12.1
+   Compiling itoa v1.0.18
    Compiling block-buffer v0.10.4
    Compiling crypto-common v0.1.7
+   Compiling fastrand v2.5.0
    Compiling hashbrown v0.17.1
    Compiling ndarray v0.17.2
-   Compiling equivalent v1.0.2
    Compiling serde_json v1.0.151
-   Compiling fastrand v2.5.0
-   Compiling tempfile v3.27.0
+   Compiling equivalent v1.0.2
    Compiling indexmap v2.14.0
+   Compiling tempfile v3.27.0
    Compiling digest v0.10.7
    Compiling wait-timeout v0.2.1
+   Compiling ppv-lite86 v0.2.21
+   Compiling quick-error v1.2.3
+   Compiling cpufeatures v0.2.17
    Compiling bit-vec v0.8.0
    Compiling fnv v1.0.7
-   Compiling ppv-lite86 v0.2.21
-   Compiling cpufeatures v0.2.17
-   Compiling quick-error v1.2.3
    Compiling rusty-fork v0.3.1
    Compiling bit-set v0.8.0
-   Compiling sha2 v0.10.9
    Compiling rand_chacha v0.9.0
-   Compiling serde_spanned v0.6.9
+   Compiling sha2 v0.10.9
    Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
    Compiling rand_xorshift v0.4.0
    Compiling rand v0.9.5
-   Compiling ryu v1.0.23
    Compiling extendr-ffi v0.9.0
+   Compiling ryu v1.0.23
+   Compiling winnow v0.7.15
    Compiling regex-syntax v0.8.11
    Compiling toml_write v0.1.2
-   Compiling winnow v0.7.15
    Compiling unarray v0.1.4
    Compiling csv-core v0.1.13
    Compiling opnca-types v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-types)
-   Compiling paste v1.0.15
    Compiling unsafe-libyaml v0.2.11
-   Compiling toml_edit v0.22.27
+   Compiling proptest v1.11.0
    Compiling opnca-policy v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-policy)
    Compiling opnca-likelihood v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-likelihood)
    Compiling opnca-backend-api v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-backend-api)
@@ -185,14 +184,15 @@ warning: failed to connect to jobserver from environment variable `MAKEFLAGS=" -
    Compiling opnca-reference-engine v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-reference-engine)
    Compiling opnca-backend-ndarray v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-backend-ndarray)
    Compiling opnca-metric-graph v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-metric-graph)
-   Compiling proptest v1.11.0
-   Compiling toml v0.8.23
-   Compiling serde_yaml v0.9.34+deprecated
+   Compiling toml_edit v0.22.27
+   Compiling paste v1.0.15
    Compiling opnca-validation v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-validation)
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling toml v0.8.23
    Compiling csv v1.4.0
    Compiling syn v2.0.119
-   Compiling extendr-api v0.9.0
    Compiling lazy_static v1.5.0
+   Compiling extendr-api v0.9.0
    Compiling opnca-io v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-io)
    Compiling readonly v0.2.14
    Compiling opnca-ml v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-ml)
@@ -203,14 +203,14 @@ note: link against the following native artifacts when linking against this stat
 
 note: native-static-libs: -lR -lgcc_s -lutil -lrt -lpthread -lm -ldl -lc
 
-    Finished `release` profile [optimized] target(s) in 1m 20s
+    Finished `release` profile [optimized] target(s) in 1m 14s
 export CARGO_HOME=/home/jprybylski/opnca-r/src/.cargo && \
 export PATH="/home/jprybylski/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/games:/home/jprybylski/.cargo/bin" && \
 cargo run  --bin document --manifest-path=./rust/Cargo.toml --target-dir ./rust/target 
 warning: failed to connect to jobserver from environment variable `MAKEFLAGS=" -j4 --jobserver-auth=3,4 -- OBJECTS=entrypoint.o SHLIB=opnca.so"`: cannot open file descriptor 3 from the jobserver environment variable value: Bad file descriptor (os error 9)
    Compiling proc-macro2 v1.0.107
-   Compiling quote v1.0.47
    Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.47
    Compiling autocfg v1.5.1
    Compiling serde_core v1.0.229
    Compiling serde v1.0.229
@@ -220,8 +220,8 @@ warning: failed to connect to jobserver from environment variable `MAKEFLAGS=" -
    Compiling syn v3.0.4
    Compiling rawpointer v0.2.1
    Compiling cfg-if v1.0.4
-   Compiling num-complex v0.4.6
    Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
    Compiling version_check v0.9.5
    Compiling generic-array v0.14.7
    Compiling getrandom v0.3.4
@@ -231,71 +231,71 @@ warning: failed to connect to jobserver from environment variable `MAKEFLAGS=" -
    Compiling getrandom v0.4.3
    Compiling zerocopy v0.8.56
    Compiling rand_core v0.9.5
-   Compiling once_cell v1.21.4
+   Compiling bitflags v2.13.1
+   Compiling memchr v2.8.3
    Compiling zmij v1.0.23
    Compiling serde_derive v1.0.229
    Compiling thiserror-impl v2.0.20
-   Compiling memchr v2.8.3
    Compiling itoa v1.0.18
-   Compiling bitflags v2.13.1
    Compiling linux-raw-sys v0.12.1
-   Compiling crypto-common v0.1.7
+   Compiling once_cell v1.21.4
    Compiling block-buffer v0.10.4
-   Compiling hashbrown v0.17.1
-   Compiling fastrand v2.5.0
+   Compiling crypto-common v0.1.7
    Compiling serde_json v1.0.151
    Compiling equivalent v1.0.2
+   Compiling hashbrown v0.17.1
+   Compiling fastrand v2.5.0
    Compiling indexmap v2.14.0
    Compiling tempfile v3.27.0
    Compiling digest v0.10.7
    Compiling wait-timeout v0.2.1
+   Compiling bit-vec v0.8.0
    Compiling ndarray v0.17.2
    Compiling cpufeatures v0.2.17
-   Compiling quick-error v1.2.3
    Compiling fnv v1.0.7
-   Compiling bit-vec v0.8.0
+   Compiling quick-error v1.2.3
+   Compiling sha2 v0.10.9
    Compiling rusty-fork v0.3.1
    Compiling bit-set v0.8.0
-   Compiling sha2 v0.10.9
    Compiling toml_datetime v0.6.11
    Compiling serde_spanned v0.6.9
+   Compiling rand_xorshift v0.4.0
    Compiling rand v0.9.5
    Compiling ppv-lite86 v0.2.21
    Compiling rand_chacha v0.9.0
-   Compiling rand_xorshift v0.4.0
    Compiling ryu v1.0.23
-   Compiling toml_write v0.1.2
    Compiling unarray v0.1.4
-   Compiling extendr-ffi v0.9.0
-   Compiling regex-syntax v0.8.11
    Compiling winnow v0.7.15
+   Compiling regex-syntax v0.8.11
+   Compiling toml_write v0.1.2
+   Compiling extendr-ffi v0.9.0
    Compiling csv-core v0.1.13
    Compiling paste v1.0.15
    Compiling unsafe-libyaml v0.2.11
-   Compiling serde_yaml v0.9.34+deprecated
+   Compiling proptest v1.11.0
    Compiling opnca-types v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-types)
    Compiling toml_edit v0.22.27
-   Compiling proptest v1.11.0
-   Compiling csv v1.4.0
+   Compiling serde_yaml v0.9.34+deprecated
    Compiling opnca-policy v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-policy)
-   Compiling opnca-likelihood v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-likelihood)
    Compiling opnca-backend-api v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-backend-api)
+   Compiling opnca-likelihood v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-likelihood)
    Compiling opnca-tensor-engine v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-tensor-engine)
    Compiling opnca-reference-engine v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-reference-engine)
    Compiling opnca-backend-ndarray v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-backend-ndarray)
-   Compiling opnca-metric-graph v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-metric-graph)
    Compiling toml v0.8.23
-   Compiling syn v2.0.119
+   Compiling opnca-metric-graph v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-metric-graph)
+   Compiling csv v1.4.0
    Compiling opnca-validation v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-validation)
-   Compiling lazy_static v1.5.0
+   Compiling syn v2.0.119
    Compiling extendr-api v0.9.0
+   Compiling lazy_static v1.5.0
    Compiling readonly v0.2.14
    Compiling ndarray v0.15.6
    Compiling opnca-io v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-io)
    Compiling opnca-ml v0.1.4 (/home/jprybylski/opnca-r/src/rust/crates/opnca-ml)
    Compiling extendr-macros v0.9.0
    Compiling opnca v0.1.4 (/home/jprybylski/opnca-r/src/rust)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 32.41s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 29.44s
      Running `rust/target/debug/document`
 # Always clean up CARGOTMP
 rm -Rf /home/jprybylski/opnca-r/src/.cargo;
@@ -311,13 +311,163 @@ installing to /home/jprybylski/Rlib/00LOCK-opnca-r/00new/opnca/libs
 ** installing vignettes
 ** checking absolute paths in shared objects and dynamic libraries
 * DONE (opnca)
-package build seconds: 116
+package build seconds: 106
+trying URL 'https://cloud.r-project.org/src/contrib/PKNCA_0.12.1.tar.gz'
+Content type 'application/x-gzip' length 1011983 bytes (988 KB)
+==================================================
+downloaded 988 KB
+
+trying URL 'https://cloud.r-project.org/src/contrib/NonCompart_0.8.4.tar.gz'
+Content type 'application/x-gzip' length 231729 bytes (226 KB)
+==================================================
+downloaded 226 KB
+
+begin installing package ‘NonCompart’
+begin installing package ‘PKNCA’
+* installing *source* package ‘NonCompart’ ...
+** package ‘NonCompart’ successfully unpacked and MD5 sums checked
+** using staged installation
+** R
+** inst
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (NonCompart)
+* installing *source* package ‘PKNCA’ ...
+** package ‘PKNCA’ successfully unpacked and MD5 sums checked
+** using staged installation
+** R
+** inst
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+*** copying figures
+** building package indices
+** installing vignettes
+** testing if installed package can be loaded from temporary location
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (PKNCA)
+
+The downloaded source packages are in
+	‘/tmp/RtmpT67onZ/downloaded_packages’
 Theoph : 502 schedules, 6024 profiles, 39588 rows
 Simulated : 502 schedules, 50200 profiles, 329900 rows
     dataset n_profiles seconds_median
-1    Theoph       6024          0.325
-2 Simulated      50200         17.528
+1    Theoph       6024          0.081
+2 Simulated      50200          0.733
            
             insufficient_data    ok
   Simulated             12195 38005
   Theoph                 1510  4514
+R work seconds so far: 134
+available: PKNCA TRUE; NonCompart TRUE 
+No dose information provided, calculations requiring dose will return NA.
+No dose information provided, calculations requiring dose will return NA.
+No dose information provided, calculations requiring dose will return NA.
+PKNCA      Theoph    n=    50      0.62 s  (12.3 ms per profile)
+No dose information provided, calculations requiring dose will return NA.
+No dose information provided, calculations requiring dose will return NA.
+No dose information provided, calculations requiring dose will return NA.
+PKNCA      Theoph    n=   200      2.39 s  (12.0 ms per profile)
+No dose information provided, calculations requiring dose will return NA.
+ ■■■■■■■■■■■                       34% |  ETA:  8s
+ ■■■■■■■■■■■■■■■■■■                58% |  ETA:  5s
+ ■■■■■■■■■■■■■■■■■■■■■■■■■■        83% |  ETA:  2s
+No dose information provided, calculations requiring dose will return NA.
+ ■■■■■■■■■■                        31% |  ETA:  8s
+ ■■■■■■■■■■■■■■■■■■                57% |  ETA:  5s
+ ■■■■■■■■■■■■■■■■■■■■■■■■■■        82% |  ETA:  2s
+No dose information provided, calculations requiring dose will return NA.
+ ■■■■■■■■■■                        30% |  ETA:  8s
+ ■■■■■■■■■■■■■■■■■■                55% |  ETA:  5s
+ ■■■■■■■■■■■■■■■■■■■■■■■■■         81% |  ETA:  2s
+PKNCA      Theoph    n=  1000     12.04 s  (12.0 ms per profile)
+No dose information provided, calculations requiring dose will return NA.
+ ■■                                 5% |  ETA:  1m
+ ■■■■                               9% |  ETA:  1m
+ ■■■■■                             13% |  ETA:  1m
+ ■■■■■■                            17% |  ETA:  1m
+ ■■■■■■■                           21% |  ETA:  1m
+ ■■■■■■■■                          25% |  ETA:  1m
+ ■■■■■■■■■■                        29% |  ETA:  1m
+ ■■■■■■■■■■■                       33% |  ETA: 48s
+ ■■■■■■■■■■■■                      37% |  ETA: 46s
+ ■■■■■■■■■■■■■■                    42% |  ETA: 42s
+ ■■■■■■■■■■■■■■■                   46% |  ETA: 38s
+ ■■■■■■■■■■■■■■■■                  51% |  ETA: 35s
+ ■■■■■■■■■■■■■■■■■■                55% |  ETA: 32s
+ ■■■■■■■■■■■■■■■■■■■               60% |  ETA: 28s
+ ■■■■■■■■■■■■■■■■■■■■              64% |  ETA: 25s
+ ■■■■■■■■■■■■■■■■■■■■■■            69% |  ETA: 22s
+ ■■■■■■■■■■■■■■■■■■■■■■■           73% |  ETA: 19s
+ ■■■■■■■■■■■■■■■■■■■■■■■■          78% |  ETA: 16s
+ ■■■■■■■■■■■■■■■■■■■■■■■■■■        82% |  ETA: 12s
+ ■■■■■■■■■■■■■■■■■■■■■■■■■■■       87% |  ETA:  9s
+ ■■■■■■■■■■■■■■■■■■■■■■■■■■■■      91% |  ETA:  6s
+ ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■    96% |  ETA:  3s
+ ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  100% |  ETA:  0s
+PKNCA      Theoph    n=  6024     70.72 s  (11.7 ms per profile)
+No dose information provided, calculations requiring dose will return NA.
+No dose information provided, calculations requiring dose will return NA.
+No dose information provided, calculations requiring dose will return NA.
+PKNCA      Simulated n=    50      0.58 s  (11.5 ms per profile)
+No dose information provided, calculations requiring dose will return NA.
+No dose information provided, calculations requiring dose will return NA.
+No dose information provided, calculations requiring dose will return NA.
+PKNCA      Simulated n=   200      2.25 s  (11.3 ms per profile)
+No dose information provided, calculations requiring dose will return NA.
+ ■■■■■■■■■■                        31% |  ETA:  8s
+ ■■■■■■■■■■■■■■■■■■                58% |  ETA:  5s
+ ■■■■■■■■■■■■■■■■■■■■■■■■■■■       85% |  ETA:  2s
+No dose information provided, calculations requiring dose will return NA.
+ ■■■■■■■■■■■■                      36% |  ETA:  7s
+ ■■■■■■■■■■■■■■■■■■■■              63% |  ETA:  4s
+ ■■■■■■■■■■■■■■■■■■■■■■■■■■■■      90% |  ETA:  1s
+No dose information provided, calculations requiring dose will return NA.
+ ■■■■■                             14% |  ETA:  9s
+ ■■■■■■■■■■■■■                     41% |  ETA:  7s
+ ■■■■■■■■■■■■■■■■■■■■■             68% |  ETA:  4s
+ ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■     95% |  ETA:  1s
+PKNCA      Simulated n=  1000     11.25 s  (11.2 ms per profile)
+PKNCA Simulated full set extrapolated: 565 s
+NonCompart Theoph    n=    50      0.15 s  (3.0 ms per profile)
+NonCompart Theoph    n=   200      0.62 s  (3.1 ms per profile)
+NonCompart Theoph    n=  1000      3.19 s  (3.2 ms per profile)
+NonCompart Theoph    n=  6024     24.32 s  (4.0 ms per profile)
+NonCompart Simulated n=    50      0.15 s  (2.9 ms per profile)
+NonCompart Simulated n=   200      0.62 s  (3.1 ms per profile)
+NonCompart Simulated n=  1000      3.19 s  (3.2 ms per profile)
+NonCompart Simulated n= 50200    705.69 s  (14.1 ms per profile)
+There were 50 or more warnings (use warnings() to see the first 50)
+         tool   dataset n_profiles measured seconds
+1       PKNCA    Theoph         50     TRUE   0.616
+2       PKNCA    Theoph        200     TRUE   2.393
+3       PKNCA    Theoph       1000     TRUE  12.043
+4       PKNCA    Theoph       6024     TRUE  70.717
+5       PKNCA Simulated         50     TRUE   0.576
+6       PKNCA Simulated        200     TRUE   2.254
+7       PKNCA Simulated       1000     TRUE  11.250
+8       PKNCA Simulated      50200    FALSE 564.750
+9  NonCompart    Theoph         50     TRUE   0.149
+10 NonCompart    Theoph        200     TRUE   0.617
+11 NonCompart    Theoph       1000     TRUE   3.187
+12 NonCompart    Theoph       6024     TRUE  24.323
+13 NonCompart Simulated         50     TRUE   0.147
+14 NonCompart Simulated        200     TRUE   0.619
+15 NonCompart Simulated       1000     TRUE   3.191
+16 NonCompart Simulated      50200     TRUE 705.690
+        tool   dataset  metric    n max_rel_diff
+1      PKNCA    Theoph auclast 1000 4.763816e-15
+2      PKNCA    Theoph    cmax 1000 0.000000e+00
+3      PKNCA Simulated auclast 1000 8.803125e-15
+4      PKNCA Simulated    cmax 1000 4.563494e-15
+5 NonCompart    Theoph auclast 1000 5.451674e-15
+6 NonCompart    Theoph    cmax 1000 0.000000e+00
+7 NonCompart Simulated auclast 1000 4.787665e-15
+8 NonCompart Simulated    cmax 1000 4.563494e-15
+total seconds: 1067
