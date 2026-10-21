@@ -1,0 +1,123 @@
+   Compiling opnca-benches v0.1.4 (/home/jprybylski/opnca/benches)
+    Finished `bench` profile [optimized] target(s) in 1.84s
+     Running sampling_design.rs (target/release/deps/sampling_design-5ce255e6f86f9cea)
+Gnuplot not found, using plotters backend
+Benchmarking sampling_design_by_n_samples/analytical_gradient/3
+Benchmarking sampling_design_by_n_samples/analytical_gradient/3: Warming up for 1.0000 s
+Benchmarking sampling_design_by_n_samples/analytical_gradient/3: Collecting 20 samples in estimated 3.0374 s (15k iterations)
+Benchmarking sampling_design_by_n_samples/analytical_gradient/3: Analyzing
+sampling_design_by_n_samples/analytical_gradient/3
+                        time:   [206.37 µs 206.45 µs 206.52 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking sampling_design_by_n_samples/finite_difference/3
+Benchmarking sampling_design_by_n_samples/finite_difference/3: Warming up for 1.0000 s
+Benchmarking sampling_design_by_n_samples/finite_difference/3: Collecting 20 samples in estimated 3.0813 s (3570 iterations)
+Benchmarking sampling_design_by_n_samples/finite_difference/3: Analyzing
+sampling_design_by_n_samples/finite_difference/3
+                        time:   [860.18 µs 860.90 µs 861.88 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low severe
+Benchmarking sampling_design_by_n_samples/analytical_gradient/5
+Benchmarking sampling_design_by_n_samples/analytical_gradient/5: Warming up for 1.0000 s
+Benchmarking sampling_design_by_n_samples/analytical_gradient/5: Collecting 20 samples in estimated 3.0785 s (7560 iterations)
+Benchmarking sampling_design_by_n_samples/analytical_gradient/5: Analyzing
+sampling_design_by_n_samples/analytical_gradient/5
+                        time:   [415.74 µs 417.08 µs 418.88 µs]
+Found 4 outliers among 20 measurements (20.00%)
+  1 (5.00%) low severe
+  1 (5.00%) high mild
+  2 (10.00%) high severe
+Benchmarking sampling_design_by_n_samples/finite_difference/5
+Benchmarking sampling_design_by_n_samples/finite_difference/5: Warming up for 1.0000 s
+Benchmarking sampling_design_by_n_samples/finite_difference/5: Collecting 20 samples in estimated 3.0152 s (1050 iterations)
+Benchmarking sampling_design_by_n_samples/finite_difference/5: Analyzing
+sampling_design_by_n_samples/finite_difference/5
+                        time:   [2.8799 ms 2.8817 ms 2.8840 ms]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low severe
+Benchmarking sampling_design_by_n_samples/analytical_gradient/8
+Benchmarking sampling_design_by_n_samples/analytical_gradient/8: Warming up for 1.0000 s
+Benchmarking sampling_design_by_n_samples/analytical_gradient/8: Collecting 20 samples in estimated 3.0600 s (9030 iterations)
+Benchmarking sampling_design_by_n_samples/analytical_gradient/8: Analyzing
+sampling_design_by_n_samples/analytical_gradient/8
+                        time:   [337.65 µs 337.83 µs 338.04 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low severe
+Benchmarking sampling_design_by_n_samples/finite_difference/8
+Benchmarking sampling_design_by_n_samples/finite_difference/8: Warming up for 1.0000 s
+Benchmarking sampling_design_by_n_samples/finite_difference/8: Collecting 20 samples in estimated 3.1492 s (630 iterations)
+Benchmarking sampling_design_by_n_samples/finite_difference/8: Analyzing
+sampling_design_by_n_samples/finite_difference/8
+                        time:   [4.9955 ms 4.9982 ms 5.0017 ms]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low mild
+Benchmarking sampling_design_by_n_samples/analytical_gradient/12
+Benchmarking sampling_design_by_n_samples/analytical_gradient/12: Warming up for 1.0000 s
+Benchmarking sampling_design_by_n_samples/analytical_gradient/12: Collecting 20 samples in estimated 3.1015 s (6300 iterations)
+Benchmarking sampling_design_by_n_samples/analytical_gradient/12: Analyzing
+sampling_design_by_n_samples/analytical_gradient/12
+                        time:   [491.15 µs 491.34 µs 491.52 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low severe
+  1 (5.00%) low mild
+Benchmarking sampling_design_by_n_samples/finite_difference/12
+Benchmarking sampling_design_by_n_samples/finite_difference/12: Warming up for 1.0000 s
+Benchmarking sampling_design_by_n_samples/finite_difference/12: Collecting 20 samples in estimated 4.2207 s (420 iterations)
+Benchmarking sampling_design_by_n_samples/finite_difference/12: Analyzing
+sampling_design_by_n_samples/finite_difference/12
+                        time:   [10.040 ms 10.047 ms 10.054 ms]
+Found 4 outliers among 20 measurements (20.00%)
+  1 (5.00%) low severe
+  1 (5.00%) low mild
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/1
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/1: Warming up for 1.0000 s
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/1: Collecting 20 samples in estimated 3.0209 s (20k iterations)
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/1: Analyzing
+sampling_design_by_scenario_count/analytical_gradient/1
+                        time:   [149.60 µs 149.72 µs 149.85 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low mild
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/3
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/3: Warming up for 1.0000 s
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/3: Collecting 20 samples in estimated 3.0163 s (8190 iterations)
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/3: Analyzing
+sampling_design_by_scenario_count/analytical_gradient/3
+                        time:   [368.33 µs 370.13 µs 372.06 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high mild
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/5
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/5: Warming up for 1.0000 s
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/5: Collecting 20 samples in estimated 3.1191 s (5460 iterations)
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/5: Analyzing
+sampling_design_by_scenario_count/analytical_gradient/5
+                        time:   [570.02 µs 570.45 µs 570.96 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low severe
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/10
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/10: Warming up for 1.0000 s
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/10: Collecting 20 samples in estimated 3.0863 s (2730 iterations)
+Benchmarking sampling_design_by_scenario_count/analytical_gradient/10: Analyzing
+sampling_design_by_scenario_count/analytical_gradient/10
+                        time:   [1.1285 ms 1.1295 ms 1.1305 ms]
+
+Benchmarking sampling_design_by_weight_preset/analytical_gradient/auc_only
+Benchmarking sampling_design_by_weight_preset/analytical_gradient/auc_only: Warming up for 1.0000 s
+Benchmarking sampling_design_by_weight_preset/analytical_gradient/auc_only: Collecting 20 samples in estimated 3.0124 s (24k iterations)
+Benchmarking sampling_design_by_weight_preset/analytical_gradient/auc_only: Analyzing
+sampling_design_by_weight_preset/analytical_gradient/auc_only
+                        time:   [123.45 µs 123.53 µs 123.61 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low severe
+Benchmarking sampling_design_by_weight_preset/analytical_gradient/auc_cmax_terminal
+Benchmarking sampling_design_by_weight_preset/analytical_gradient/auc_cmax_terminal: Warming up for 1.0000 s
+Benchmarking sampling_design_by_weight_preset/analytical_gradient/auc_cmax_terminal: Collecting 20 samples in estimated 3.0041 s (12k iterations)
+Benchmarking sampling_design_by_weight_preset/analytical_gradient/auc_cmax_terminal: Analyzing
+sampling_design_by_weight_preset/analytical_gradient/auc_cmax_terminal
+                        time:   [259.59 µs 259.79 µs 260.05 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low mild
+

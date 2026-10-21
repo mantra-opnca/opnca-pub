@@ -1,0 +1,180 @@
+   Compiling opnca-benches v0.1.4 (/home/jprybylski/opnca/benches)
+    Finished `bench` profile [optimized] target(s) in 2.04s
+     Running information_geometry.rs (target/release/deps/information_geometry-86033831296e12be)
+Gnuplot not found, using plotters backend
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/8
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/8: Warming up for 1.0000 s
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/8: Collecting 20 samples in estimated 3.0000 s (11M iterations)
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/8: Analyzing
+metric_inversion_scaling/dense_solve_elimination_ok3/8
+                        time:   [272.58 ns 272.82 ns 273.03 ns]
+Benchmarking metric_inversion_scaling/thomas_linear_ok/8
+Benchmarking metric_inversion_scaling/thomas_linear_ok/8: Warming up for 1.0000 s
+Benchmarking metric_inversion_scaling/thomas_linear_ok/8: Collecting 20 samples in estimated 3.0000 s (13M iterations)
+Benchmarking metric_inversion_scaling/thomas_linear_ok/8: Analyzing
+metric_inversion_scaling/thomas_linear_ok/8
+                        time:   [236.05 ns 236.32 ns 236.67 ns]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/8
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/8: Warming up for 1.0000 s
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/8: Collecting 20 samples in estimated 3.0001 s (4.6M iterations)
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/8: Analyzing
+metric_inversion_scaling/dense_inverse_ok3/8
+                        time:   [648.54 ns 653.37 ns 657.94 ns]
+Found 4 outliers among 20 measurements (20.00%)
+  4 (20.00%) high severe
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/16
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/16: Warming up for 1.0000 s
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/16: Collecting 20 samples in estimated 3.0003 s (2.1M iterations)
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/16: Analyzing
+metric_inversion_scaling/dense_solve_elimination_ok3/16
+                        time:   [1.4209 µs 1.4214 µs 1.4218 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high mild
+Benchmarking metric_inversion_scaling/thomas_linear_ok/16
+Benchmarking metric_inversion_scaling/thomas_linear_ok/16: Warming up for 1.0000 s
+Benchmarking metric_inversion_scaling/thomas_linear_ok/16: Collecting 20 samples in estimated 3.0001 s (7.4M iterations)
+Benchmarking metric_inversion_scaling/thomas_linear_ok/16: Analyzing
+metric_inversion_scaling/thomas_linear_ok/16
+                        time:   [395.51 ns 395.71 ns 395.97 ns]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low severe
+  1 (5.00%) high severe
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/16
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/16: Warming up for 1.0000 s
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/16: Collecting 20 samples in estimated 3.0005 s (651k iterations)
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/16: Analyzing
+metric_inversion_scaling/dense_inverse_ok3/16
+                        time:   [4.5888 µs 4.6012 µs 4.6106 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low mild
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/32
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/32: Warming up for 1.0000 s
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/32: Collecting 20 samples in estimated 3.0014 s (334k iterations)
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/32: Analyzing
+metric_inversion_scaling/dense_solve_elimination_ok3/32
+                        time:   [8.9927 µs 8.9972 µs 9.0026 µs]
+Benchmarking metric_inversion_scaling/thomas_linear_ok/32
+Benchmarking metric_inversion_scaling/thomas_linear_ok/32: Warming up for 1.0000 s
+Benchmarking metric_inversion_scaling/thomas_linear_ok/32: Collecting 20 samples in estimated 3.0000 s (4.4M iterations)
+Benchmarking metric_inversion_scaling/thomas_linear_ok/32: Analyzing
+metric_inversion_scaling/thomas_linear_ok/32
+                        time:   [686.57 ns 686.83 ns 687.16 ns]
+Found 3 outliers among 20 measurements (15.00%)
+  1 (5.00%) low severe
+  1 (5.00%) low mild
+  1 (5.00%) high mild
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/32
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/32: Warming up for 1.0000 s
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/32: Collecting 20 samples in estimated 3.0011 s (89k iterations)
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/32: Analyzing
+metric_inversion_scaling/dense_inverse_ok3/32
+                        time:   [33.718 µs 33.776 µs 33.836 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low mild
+  1 (5.00%) high mild
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/64
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/64: Warming up for 1.0000 s
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/64: Collecting 20 samples in estimated 3.0077 s (45k iterations)
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/64: Analyzing
+metric_inversion_scaling/dense_solve_elimination_ok3/64
+                        time:   [66.527 µs 66.608 µs 66.718 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low mild
+  1 (5.00%) high severe
+Benchmarking metric_inversion_scaling/thomas_linear_ok/64
+Benchmarking metric_inversion_scaling/thomas_linear_ok/64: Warming up for 1.0000 s
+Benchmarking metric_inversion_scaling/thomas_linear_ok/64: Collecting 20 samples in estimated 3.0001 s (2.4M iterations)
+Benchmarking metric_inversion_scaling/thomas_linear_ok/64: Analyzing
+metric_inversion_scaling/thomas_linear_ok/64
+                        time:   [1.2228 µs 1.2236 µs 1.2250 µs]
+Found 3 outliers among 20 measurements (15.00%)
+  1 (5.00%) high mild
+  2 (10.00%) high severe
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/64
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/64: Warming up for 1.0000 s
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/64: Collecting 20 samples in estimated 3.0282 s (12k iterations)
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/64: Analyzing
+metric_inversion_scaling/dense_inverse_ok3/64
+                        time:   [257.09 µs 257.52 µs 258.00 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high mild
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/128
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/128: Warming up for 1.0000 s
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/128: Collecting 20 samples in estimated 3.0617 s (6090 iterations)
+Benchmarking metric_inversion_scaling/dense_solve_elimination_ok3/128: Analyzing
+metric_inversion_scaling/dense_solve_elimination_ok3/128
+                        time:   [502.26 µs 503.25 µs 504.61 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+Benchmarking metric_inversion_scaling/thomas_linear_ok/128
+Benchmarking metric_inversion_scaling/thomas_linear_ok/128: Warming up for 1.0000 s
+Benchmarking metric_inversion_scaling/thomas_linear_ok/128: Collecting 20 samples in estimated 3.0000 s (1.3M iterations)
+Benchmarking metric_inversion_scaling/thomas_linear_ok/128: Analyzing
+metric_inversion_scaling/thomas_linear_ok/128
+                        time:   [2.3023 µs 2.3036 µs 2.3050 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/128
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/128: Warming up for 1.0000 s
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/128: Collecting 20 samples in estimated 3.3331 s (1680 iterations)
+Benchmarking metric_inversion_scaling/dense_inverse_ok3/128: Analyzing
+metric_inversion_scaling/dense_inverse_ok3/128
+                        time:   [1.9884 ms 1.9916 ms 1.9943 ms]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) low mild
+
+Benchmarking simplex_design_optimization/riemannian_simplex_descent
+Benchmarking simplex_design_optimization/riemannian_simplex_descent: Warming up for 1.0000 s
+Benchmarking simplex_design_optimization/riemannian_simplex_descent: Collecting 20 samples in estimated 3.0056 s (100k iterations)
+Benchmarking simplex_design_optimization/riemannian_simplex_descent: Analyzing
+simplex_design_optimization/riemannian_simplex_descent
+                        time:   [29.225 µs 29.264 µs 29.306 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking simplex_design_optimization/diffeomorphic_log_gap_adam
+Benchmarking simplex_design_optimization/diffeomorphic_log_gap_adam: Warming up for 1.0000 s
+Benchmarking simplex_design_optimization/diffeomorphic_log_gap_adam: Collecting 20 samples in estimated 3.0043 s (96k iterations)
+Benchmarking simplex_design_optimization/diffeomorphic_log_gap_adam: Analyzing
+simplex_design_optimization/diffeomorphic_log_gap_adam
+                        time:   [31.145 µs 31.174 µs 31.201 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low mild
+Benchmarking simplex_design_optimization/euclidean_adam_clipped
+Benchmarking simplex_design_optimization/euclidean_adam_clipped: Warming up for 1.0000 s
+Benchmarking simplex_design_optimization/euclidean_adam_clipped: Collecting 20 samples in estimated 3.0023 s (139k iterations)
+Benchmarking simplex_design_optimization/euclidean_adam_clipped: Analyzing
+simplex_design_optimization/euclidean_adam_clipped
+                        time:   [21.514 µs 21.559 µs 21.608 µs]
+Found 4 outliers among 20 measurements (20.00%)
+  2 (10.00%) low mild
+  2 (10.00%) high mild
+
+Benchmarking alpha_exposure_evaluations/linear_alpha_1
+Benchmarking alpha_exposure_evaluations/linear_alpha_1: Warming up for 1.0000 s
+Benchmarking alpha_exposure_evaluations/linear_alpha_1: Collecting 20 samples in estimated 3.0001 s (389k iterations)
+Benchmarking alpha_exposure_evaluations/linear_alpha_1: Analyzing
+alpha_exposure_evaluations/linear_alpha_1
+                        time:   [7.6645 µs 7.6655 µs 7.6667 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking alpha_exposure_evaluations/fisher_rao_alpha_0
+Benchmarking alpha_exposure_evaluations/fisher_rao_alpha_0: Warming up for 1.0000 s
+Benchmarking alpha_exposure_evaluations/fisher_rao_alpha_0: Collecting 20 samples in estimated 3.0006 s (302k iterations)
+Benchmarking alpha_exposure_evaluations/fisher_rao_alpha_0: Analyzing
+alpha_exposure_evaluations/fisher_rao_alpha_0
+                        time:   [9.9375 µs 9.9390 µs 9.9408 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high mild
+Benchmarking alpha_exposure_evaluations/log_alpha_neg_1
+Benchmarking alpha_exposure_evaluations/log_alpha_neg_1: Warming up for 1.0000 s
+Benchmarking alpha_exposure_evaluations/log_alpha_neg_1: Collecting 20 samples in estimated 3.0036 s (156k iterations)
+Benchmarking alpha_exposure_evaluations/log_alpha_neg_1: Analyzing
+alpha_exposure_evaluations/log_alpha_neg_1
+                        time:   [19.209 µs 19.217 µs 19.228 µs]
+Found 3 outliers among 20 measurements (15.00%)
+  1 (5.00%) high mild
+  2 (10.00%) high severe
+

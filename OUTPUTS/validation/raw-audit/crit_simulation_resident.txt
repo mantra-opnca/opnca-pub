@@ -1,0 +1,308 @@
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded bit-set v0.8.0
+  Downloaded block-buffer v0.10.4
+  Downloaded cast v0.3.0
+  Downloaded cfg-if v1.0.4
+  Downloaded plotters-backend v0.3.7
+  Downloaded autocfg v1.5.1
+  Downloaded bit-vec v0.8.0
+  Downloaded anes v0.1.6
+  Downloaded anstyle v1.0.14
+  Downloaded version_check v0.9.5
+  Downloaded wait-timeout v0.2.1
+  Downloaded bitflags v2.13.1
+  Downloaded digest v0.10.7
+  Downloaded num-complex v0.4.6
+  Downloaded is-terminal v0.4.17
+  Downloaded toml_write v0.1.2
+  Downloaded fnv v1.0.7
+  Downloaded clap_lex v1.1.0
+  Downloaded serde_spanned v0.6.9
+  Downloaded cpufeatures v0.2.17
+  Downloaded unarray v0.1.4
+  Downloaded errno v0.3.14
+  Downloaded same-file v1.0.6
+  Downloaded crypto-common v0.1.7
+  Downloaded plotters-svg v0.3.7
+  Downloaded rand_xorshift v0.4.0
+  Downloaded rawpointer v0.2.1
+  Downloaded equivalent v1.0.2
+  Downloaded toml_datetime v0.6.11
+  Downloaded quick-error v1.2.3
+  Downloaded ciborium-io v0.2.2
+  Downloaded generic-array v0.14.7
+  Downloaded itoa v1.0.18
+  Downloaded zmij v1.0.23
+  Downloaded rand_chacha v0.9.0
+  Downloaded sha2 v0.10.9
+  Downloaded thiserror v2.0.20
+  Downloaded ciborium-ll v0.2.2
+  Downloaded num-integer v0.1.47
+  Downloaded quote v1.0.47
+  Downloaded csv-core v0.1.13
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded tinytemplate v1.2.1
+  Downloaded rayon-core v1.13.0
+  Downloaded rusty-fork v0.3.1
+  Downloaded crossbeam-deque v0.8.7
+  Downloaded either v1.18.0
+  Downloaded walkdir v2.5.0
+  Downloaded oorandom v11.1.5
+  Downloaded toml v0.8.23
+  Downloaded rand_core v0.9.5
+  Downloaded crossbeam-utils v0.8.22
+  Downloaded criterion-plot v0.5.0
+  Downloaded once_cell v1.21.4
+  Downloaded unsafe-libyaml v0.2.11
+  Downloaded ciborium v0.2.2
+  Downloaded tempfile v3.27.0
+  Downloaded half v2.7.1
+  Downloaded unicode-ident v1.0.24
+  Downloaded fastrand v2.5.0
+  Downloaded thiserror-impl v2.0.20
+  Downloaded serde_core v1.0.229
+  Downloaded serde_yaml v0.9.34+deprecated
+  Downloaded getrandom v0.4.3
+  Downloaded getrandom v0.3.4
+  Downloaded matrixmultiply v0.3.11
+  Downloaded ryu v1.0.23
+  Downloaded clap v4.6.6
+  Downloaded num-traits v0.2.19
+  Downloaded crossbeam-epoch v0.9.20
+  Downloaded serde_derive v1.0.229
+  Downloaded toml_edit v0.22.27
+  Downloaded proc-macro2 v1.0.107
+  Downloaded serde v1.0.229
+  Downloaded criterion v0.5.1
+  Downloaded zerocopy-derive v0.8.56
+  Downloaded rand v0.9.5
+  Downloaded indexmap v2.14.1
+  Downloaded typenum v1.20.1
+  Downloaded itertools v0.10.5
+  Downloaded memchr v2.8.3
+  Downloaded aho-corasick v1.1.5
+  Downloaded serde_json v1.0.151
+  Downloaded hashbrown v0.17.1
+  Downloaded plotters v0.3.7
+  Downloaded regex v1.13.1
+  Downloaded clap_builder v4.6.6
+  Downloaded winnow v0.7.15
+  Downloaded rayon v1.12.0
+  Downloaded proptest v1.11.0
+  Downloaded ndarray v0.17.2
+  Downloaded zerocopy v0.8.56
+  Downloaded syn v2.0.119
+  Downloaded syn v3.0.4
+  Downloaded regex-syntax v0.8.11
+  Downloaded rustix v1.1.4
+  Downloaded regex-automata v0.4.18
+  Downloaded libc v0.2.189
+  Downloaded csv v1.4.0
+  Downloaded linux-raw-sys v0.12.1
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling serde_core v1.0.229
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.229
+   Compiling cfg-if v1.0.4
+   Compiling num-traits v0.2.19
+   Compiling libc v0.2.189
+   Compiling syn v3.0.4
+   Compiling matrixmultiply v0.3.11
+   Compiling rawpointer v0.2.1
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling syn v2.0.119
+   Compiling zerocopy v0.8.56
+   Compiling version_check v0.9.5
+   Compiling serde_derive v1.0.229
+   Compiling generic-array v0.14.7
+   Compiling getrandom v0.3.4
+   Compiling typenum v1.20.1
+   Compiling memchr v2.8.3
+   Compiling zmij v1.0.23
+   Compiling thiserror v2.0.20
+   Compiling itoa v1.0.18
+   Compiling thiserror-impl v2.0.20
+   Compiling rustix v1.1.4
+   Compiling serde_json v1.0.151
+   Compiling getrandom v0.4.3
+   Compiling zerocopy-derive v0.8.56
+   Compiling rand_core v0.9.5
+   Compiling ndarray v0.17.2
+   Compiling regex-syntax v0.8.11
+   Compiling once_cell v1.21.4
+   Compiling linux-raw-sys v0.12.1
+   Compiling crossbeam-utils v0.8.22
+   Compiling bitflags v2.13.1
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling equivalent v1.0.2
+   Compiling hashbrown v0.17.1
+   Compiling opnca-types v0.1.4 (/home/jprybylski/opnca/crates/opnca-types)
+   Compiling crossbeam-epoch v0.9.20
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling opnca-policy v0.1.4 (/home/jprybylski/opnca/crates/opnca-policy)
+   Compiling opnca-likelihood v0.1.4 (/home/jprybylski/opnca/crates/opnca-likelihood)
+   Compiling opnca-backend-api v0.1.4 (/home/jprybylski/opnca/crates/opnca-backend-api)
+   Compiling indexmap v2.14.1
+   Compiling digest v0.10.7
+   Compiling ppv-lite86 v0.2.21
+   Compiling wait-timeout v0.2.1
+   Compiling cpufeatures v0.2.17
+   Compiling bit-vec v0.8.0
+   Compiling crossbeam-deque v0.8.7
+   Compiling fnv v1.0.7
+   Compiling quick-error v1.2.3
+   Compiling sha2 v0.10.9
+   Compiling bit-set v0.8.0
+   Compiling rusty-fork v0.3.1
+   Compiling rand_chacha v0.9.0
+   Compiling opnca-reference-engine v0.1.4 (/home/jprybylski/opnca/crates/opnca-reference-engine)
+   Compiling opnca-tensor-engine v0.1.4 (/home/jprybylski/opnca/crates/opnca-tensor-engine)
+   Compiling rand_xorshift v0.4.0
+   Compiling rand v0.9.5
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling either v1.18.0
+   Compiling unarray v0.1.4
+   Compiling winnow v0.7.15
+   Compiling ryu v1.0.23
+   Compiling toml_write v0.1.2
+   Compiling rayon-core v1.13.0
+   Compiling proptest v1.11.0
+   Compiling toml_edit v0.22.27
+   Compiling opnca-metric-graph v0.1.4 (/home/jprybylski/opnca/crates/opnca-metric-graph)
+   Compiling opnca-backend-ndarray v0.1.4 (/home/jprybylski/opnca/crates/opnca-backend-ndarray)
+   Compiling half v2.7.1
+   Compiling csv-core v0.1.13
+   Compiling anstyle v1.0.14
+   Compiling ciborium-io v0.2.2
+   Compiling unsafe-libyaml v0.2.11
+   Compiling plotters-backend v0.3.7
+   Compiling clap_lex v1.1.0
+   Compiling clap_builder v4.6.6
+   Compiling plotters-svg v0.3.7
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling ciborium-ll v0.2.2
+   Compiling csv v1.4.0
+   Compiling opnca-validation v0.1.4 (/home/jprybylski/opnca/crates/opnca-validation)
+   Compiling toml v0.8.23
+   Compiling itertools v0.10.5
+   Compiling regex-automata v0.4.18
+   Compiling same-file v1.0.6
+   Compiling cast v0.3.0
+   Compiling criterion-plot v0.5.0
+   Compiling walkdir v2.5.0
+   Compiling regex v1.13.1
+   Compiling opnca-io v0.1.4 (/home/jprybylski/opnca/crates/opnca-io)
+   Compiling rayon v1.12.0
+   Compiling clap v4.6.6
+   Compiling ciborium v0.2.2
+   Compiling plotters v0.3.7
+   Compiling tinytemplate v1.2.1
+   Compiling is-terminal v0.4.17
+   Compiling anes v0.1.6
+   Compiling oorandom v11.1.5
+   Compiling criterion v0.5.1
+   Compiling opnca-ml v0.1.4 (/home/jprybylski/opnca/crates/opnca-ml)
+   Compiling opnca-benches v0.1.4 (/home/jprybylski/opnca/benches)
+    Finished `bench` profile [optimized] target(s) in 1m 07s
+     Running simulation_resident.rs (target/release/deps/simulation_resident-2f51dd7a3252e753)
+Gnuplot not found, using plotters backend
+Benchmarking simulation_scale_pipelines/inline_scalar_loops/960
+Benchmarking simulation_scale_pipelines/inline_scalar_loops/960: Warming up for 1.0000 s
+Benchmarking simulation_scale_pipelines/inline_scalar_loops/960: Collecting 20 samples in estimated 3.1016 s (5880 iterations)
+Benchmarking simulation_scale_pipelines/inline_scalar_loops/960: Analyzing
+simulation_scale_pipelines/inline_scalar_loops/960
+                        time:   [526.03 µs 526.27 µs 526.49 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low mild
+  1 (5.00%) high mild
+Benchmarking simulation_scale_pipelines/whole_batch_engine_call_per_design/960
+Benchmarking simulation_scale_pipelines/whole_batch_engine_call_per_design/960: Warming up for 1.0000 s
+Benchmarking simulation_scale_pipelines/whole_batch_engine_call_per_design/960: Collecting 20 samples in estimated 3.0602 s (3150 iterations)
+Benchmarking simulation_scale_pipelines/whole_batch_engine_call_per_design/960: Analyzing
+simulation_scale_pipelines/whole_batch_engine_call_per_design/960
+                        time:   [963.53 µs 964.95 µs 967.50 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high severe
+Benchmarking simulation_scale_pipelines/per_profile_batchinput_construction/960
+Benchmarking simulation_scale_pipelines/per_profile_batchinput_construction/960: Warming up for 1.0000 s
+Benchmarking simulation_scale_pipelines/per_profile_batchinput_construction/960: Collecting 20 samples in estimated 3.0260 s (1260 iterations)
+Benchmarking simulation_scale_pipelines/per_profile_batchinput_construction/960: Analyzing
+simulation_scale_pipelines/per_profile_batchinput_construction/960
+                        time:   [2.3835 ms 2.3848 ms 2.3865 ms]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) low mild
+  1 (5.00%) high severe
+Benchmarking simulation_scale_pipelines/inline_scalar_loops/4800
+Benchmarking simulation_scale_pipelines/inline_scalar_loops/4800: Warming up for 1.0000 s
+Benchmarking simulation_scale_pipelines/inline_scalar_loops/4800: Collecting 20 samples in estimated 3.5170 s (1260 iterations)
+Benchmarking simulation_scale_pipelines/inline_scalar_loops/4800: Analyzing
+simulation_scale_pipelines/inline_scalar_loops/4800
+                        time:   [2.7907 ms 2.7921 ms 2.7942 ms]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+Benchmarking simulation_scale_pipelines/whole_batch_engine_call_per_design/4800
+Benchmarking simulation_scale_pipelines/whole_batch_engine_call_per_design/4800: Warming up for 1.0000 s
+Benchmarking simulation_scale_pipelines/whole_batch_engine_call_per_design/4800: Collecting 20 samples in estimated 3.1096 s (630 iterations)
+Benchmarking simulation_scale_pipelines/whole_batch_engine_call_per_design/4800: Analyzing
+simulation_scale_pipelines/whole_batch_engine_call_per_design/4800
+                        time:   [4.9319 ms 4.9337 ms 4.9353 ms]
+Benchmarking simulation_scale_pipelines/per_profile_batchinput_construction/4800
+Benchmarking simulation_scale_pipelines/per_profile_batchinput_construction/4800: Warming up for 1.0000 s
+Benchmarking simulation_scale_pipelines/per_profile_batchinput_construction/4800: Collecting 20 samples in estimated 5.0954 s (420 iterations)
+Benchmarking simulation_scale_pipelines/per_profile_batchinput_construction/4800: Analyzing
+simulation_scale_pipelines/per_profile_batchinput_construction/4800
+                        time:   [12.064 ms 12.068 ms 12.073 ms]
+Found 3 outliers among 20 measurements (15.00%)
+  1 (5.00%) low severe
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking simulation_scale_pipelines/inline_scalar_loops/19200
+Benchmarking simulation_scale_pipelines/inline_scalar_loops/19200: Warming up for 1.0000 s
+Benchmarking simulation_scale_pipelines/inline_scalar_loops/19200: Collecting 20 samples in estimated 4.7731 s (420 iterations)
+Benchmarking simulation_scale_pipelines/inline_scalar_loops/19200: Analyzing
+simulation_scale_pipelines/inline_scalar_loops/19200
+                        time:   [11.267 ms 11.272 ms 11.279 ms]
+Benchmarking simulation_scale_pipelines/whole_batch_engine_call_per_design/19200
+Benchmarking simulation_scale_pipelines/whole_batch_engine_call_per_design/19200: Warming up for 1.0000 s
+
+Warning: Unable to complete 20 samples in 3.0s. You may wish to increase target time to 4.4s, enable flat sampling, or reduce sample count to 10.
+Benchmarking simulation_scale_pipelines/whole_batch_engine_call_per_design/19200: Collecting 20 samples in estimated 4.4125 s (210 iterations)
+Benchmarking simulation_scale_pipelines/whole_batch_engine_call_per_design/19200: Analyzing
+simulation_scale_pipelines/whole_batch_engine_call_per_design/19200
+                        time:   [20.980 ms 21.014 ms 21.075 ms]
+Found 4 outliers among 20 measurements (20.00%)
+  2 (10.00%) high mild
+  2 (10.00%) high severe
+Benchmarking simulation_scale_pipelines/per_profile_batchinput_construction/19200
+Benchmarking simulation_scale_pipelines/per_profile_batchinput_construction/19200: Warming up for 1.0000 s
+Benchmarking simulation_scale_pipelines/per_profile_batchinput_construction/19200: Collecting 20 samples in estimated 3.8842 s (80 iterations)
+Benchmarking simulation_scale_pipelines/per_profile_batchinput_construction/19200: Analyzing
+simulation_scale_pipelines/per_profile_batchinput_construction/19200
+                        time:   [48.280 ms 48.314 ms 48.352 ms]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+
+Benchmarking differentiable_design_optimization/analytical_gradient_adam
+Benchmarking differentiable_design_optimization/analytical_gradient_adam: Warming up for 1.0000 s
+Benchmarking differentiable_design_optimization/analytical_gradient_adam: Collecting 20 samples in estimated 3.0022 s (167k iterations)
+Benchmarking differentiable_design_optimization/analytical_gradient_adam: Analyzing
+differentiable_design_optimization/analytical_gradient_adam
+                        time:   [17.964 µs 17.981 µs 17.999 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low severe
+Benchmarking differentiable_design_optimization/finite_difference_adam
+Benchmarking differentiable_design_optimization/finite_difference_adam: Warming up for 1.0000 s
+Benchmarking differentiable_design_optimization/finite_difference_adam: Collecting 20 samples in estimated 3.0105 s (26k iterations)
+Benchmarking differentiable_design_optimization/finite_difference_adam: Analyzing
+differentiable_design_optimization/finite_difference_adam
+                        time:   [119.51 µs 119.63 µs 119.76 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low mild
+

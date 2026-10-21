@@ -1,0 +1,238 @@
+   Compiling opnca-benches v0.1.4 (/home/jprybylski/opnca/benches)
+    Finished `bench` profile [optimized] target(s) in 2.85s
+     Running statistical_tensor.rs (target/release/deps/statistical_tensor-3b2314d5919840b8)
+Gnuplot not found, using plotters backend
+Benchmarking crossover_bioequivalence/tensor_projection/24
+Benchmarking crossover_bioequivalence/tensor_projection/24: Warming up for 1.0000 s
+Benchmarking crossover_bioequivalence/tensor_projection/24: Collecting 20 samples in estimated 3.0012 s (125k iterations)
+Benchmarking crossover_bioequivalence/tensor_projection/24: Analyzing
+crossover_bioequivalence/tensor_projection/24
+                        time:   [24.050 µs 24.060 µs 24.071 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking crossover_bioequivalence/reference_profile_loop/24
+Benchmarking crossover_bioequivalence/reference_profile_loop/24: Warming up for 1.0000 s
+Benchmarking crossover_bioequivalence/reference_profile_loop/24: Collecting 20 samples in estimated 3.0046 s (137k iterations)
+Benchmarking crossover_bioequivalence/reference_profile_loop/24: Analyzing
+crossover_bioequivalence/reference_profile_loop/24
+                        time:   [22.028 µs 22.034 µs 22.043 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking crossover_bioequivalence/tensor_projection/96
+Benchmarking crossover_bioequivalence/tensor_projection/96: Warming up for 1.0000 s
+Benchmarking crossover_bioequivalence/tensor_projection/96: Collecting 20 samples in estimated 3.0095 s (31k iterations)
+Benchmarking crossover_bioequivalence/tensor_projection/96: Analyzing
+crossover_bioequivalence/tensor_projection/96
+                        time:   [95.965 µs 96.012 µs 96.064 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking crossover_bioequivalence/reference_profile_loop/96
+Benchmarking crossover_bioequivalence/reference_profile_loop/96: Warming up for 1.0000 s
+Benchmarking crossover_bioequivalence/reference_profile_loop/96: Collecting 20 samples in estimated 3.0022 s (35k iterations)
+Benchmarking crossover_bioequivalence/reference_profile_loop/96: Analyzing
+crossover_bioequivalence/reference_profile_loop/96
+                        time:   [84.462 µs 84.647 µs 84.869 µs]
+Found 4 outliers among 20 measurements (20.00%)
+  2 (10.00%) high mild
+  2 (10.00%) high severe
+Benchmarking crossover_bioequivalence/tensor_projection/384
+Benchmarking crossover_bioequivalence/tensor_projection/384: Warming up for 1.0000 s
+Benchmarking crossover_bioequivalence/tensor_projection/384: Collecting 20 samples in estimated 3.0844 s (6300 iterations)
+Benchmarking crossover_bioequivalence/tensor_projection/384: Analyzing
+crossover_bioequivalence/tensor_projection/384
+                        time:   [490.08 µs 490.21 µs 490.33 µs]
+Benchmarking crossover_bioequivalence/reference_profile_loop/384
+Benchmarking crossover_bioequivalence/reference_profile_loop/384: Warming up for 1.0000 s
+Benchmarking crossover_bioequivalence/reference_profile_loop/384: Collecting 20 samples in estimated 3.0359 s (9240 iterations)
+Benchmarking crossover_bioequivalence/reference_profile_loop/384: Analyzing
+crossover_bioequivalence/reference_profile_loop/384
+                        time:   [328.23 µs 328.76 µs 329.49 µs]
+Found 3 outliers among 20 measurements (15.00%)
+  3 (15.00%) high mild
+Benchmarking crossover_bioequivalence/tensor_projection/1024
+Benchmarking crossover_bioequivalence/tensor_projection/1024: Warming up for 1.0000 s
+Benchmarking crossover_bioequivalence/tensor_projection/1024: Collecting 20 samples in estimated 3.2968 s (1680 iterations)
+Benchmarking crossover_bioequivalence/tensor_projection/1024: Analyzing
+crossover_bioequivalence/tensor_projection/1024
+                        time:   [1.9563 ms 1.9584 ms 1.9604 ms]
+Found 3 outliers among 20 measurements (15.00%)
+  2 (10.00%) high mild
+  1 (5.00%) high severe
+Benchmarking crossover_bioequivalence/reference_profile_loop/1024
+Benchmarking crossover_bioequivalence/reference_profile_loop/1024: Warming up for 1.0000 s
+Benchmarking crossover_bioequivalence/reference_profile_loop/1024: Collecting 20 samples in estimated 3.1210 s (3570 iterations)
+Benchmarking crossover_bioequivalence/reference_profile_loop/1024: Analyzing
+crossover_bioequivalence/reference_profile_loop/1024
+                        time:   [873.20 µs 873.70 µs 874.40 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+
+Benchmarking wild_bootstrap_resampling/bootstrap_1k_reps/24
+Benchmarking wild_bootstrap_resampling/bootstrap_1k_reps/24: Warming up for 1.0000 s
+Benchmarking wild_bootstrap_resampling/bootstrap_1k_reps/24: Collecting 20 samples in estimated 3.0202 s (12k iterations)
+Benchmarking wild_bootstrap_resampling/bootstrap_1k_reps/24: Analyzing
+wild_bootstrap_resampling/bootstrap_1k_reps/24
+                        time:   [261.13 µs 261.36 µs 261.63 µs]
+Benchmarking wild_bootstrap_resampling/bootstrap_10k_reps/24
+Benchmarking wild_bootstrap_resampling/bootstrap_10k_reps/24: Warming up for 1.0000 s
+Benchmarking wild_bootstrap_resampling/bootstrap_10k_reps/24: Collecting 20 samples in estimated 3.3926 s (1470 iterations)
+Benchmarking wild_bootstrap_resampling/bootstrap_10k_reps/24: Analyzing
+wild_bootstrap_resampling/bootstrap_10k_reps/24
+                        time:   [2.3010 ms 2.3023 ms 2.3037 ms]
+Benchmarking wild_bootstrap_resampling/bootstrap_1k_reps/96
+Benchmarking wild_bootstrap_resampling/bootstrap_1k_reps/96: Warming up for 1.0000 s
+Benchmarking wild_bootstrap_resampling/bootstrap_1k_reps/96: Collecting 20 samples in estimated 3.0254 s (3360 iterations)
+Benchmarking wild_bootstrap_resampling/bootstrap_1k_reps/96: Analyzing
+wild_bootstrap_resampling/bootstrap_1k_reps/96
+                        time:   [900.11 µs 902.48 µs 905.31 µs]
+Found 3 outliers among 20 measurements (15.00%)
+  1 (5.00%) high mild
+  2 (10.00%) high severe
+Benchmarking wild_bootstrap_resampling/bootstrap_10k_reps/96
+Benchmarking wild_bootstrap_resampling/bootstrap_10k_reps/96: Warming up for 1.0000 s
+Benchmarking wild_bootstrap_resampling/bootstrap_10k_reps/96: Collecting 20 samples in estimated 3.0457 s (420 iterations)
+Benchmarking wild_bootstrap_resampling/bootstrap_10k_reps/96: Analyzing
+wild_bootstrap_resampling/bootstrap_10k_reps/96
+                        time:   [7.2300 ms 7.2393 ms 7.2515 ms]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking wild_bootstrap_resampling/bootstrap_1k_reps/384
+Benchmarking wild_bootstrap_resampling/bootstrap_1k_reps/384: Warming up for 1.0000 s
+Benchmarking wild_bootstrap_resampling/bootstrap_1k_reps/384: Collecting 20 samples in estimated 3.0312 s (840 iterations)
+Benchmarking wild_bootstrap_resampling/bootstrap_1k_reps/384: Analyzing
+wild_bootstrap_resampling/bootstrap_1k_reps/384
+                        time:   [3.6085 ms 3.6100 ms 3.6116 ms]
+Benchmarking wild_bootstrap_resampling/bootstrap_10k_reps/384
+Benchmarking wild_bootstrap_resampling/bootstrap_10k_reps/384: Warming up for 1.0000 s
+
+Warning: Unable to complete 20 samples in 3.0s. You may wish to increase target time to 5.7s, enable flat sampling, or reduce sample count to 10.
+Benchmarking wild_bootstrap_resampling/bootstrap_10k_reps/384: Collecting 20 samples in estimated 5.7131 s (210 iterations)
+Benchmarking wild_bootstrap_resampling/bootstrap_10k_reps/384: Analyzing
+wild_bootstrap_resampling/bootstrap_10k_reps/384
+                        time:   [27.213 ms 27.222 ms 27.229 ms]
+
+Benchmarking observation_outlier_screening/tensor_point_screening/48
+Benchmarking observation_outlier_screening/tensor_point_screening/48: Warming up for 1.0000 s
+Benchmarking observation_outlier_screening/tensor_point_screening/48: Collecting 20 samples in estimated 3.0075 s (78k iterations)
+Benchmarking observation_outlier_screening/tensor_point_screening/48: Analyzing
+observation_outlier_screening/tensor_point_screening/48
+                        time:   [38.639 µs 38.674 µs 38.705 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low severe
+Benchmarking observation_outlier_screening/reference_point_screening/48
+Benchmarking observation_outlier_screening/reference_point_screening/48: Warming up for 1.0000 s
+Benchmarking observation_outlier_screening/reference_point_screening/48: Collecting 20 samples in estimated 3.0041 s (72k iterations)
+Benchmarking observation_outlier_screening/reference_point_screening/48: Analyzing
+observation_outlier_screening/reference_point_screening/48
+                        time:   [43.758 µs 43.789 µs 43.829 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high mild
+Benchmarking observation_outlier_screening/tensor_point_screening/192
+Benchmarking observation_outlier_screening/tensor_point_screening/192: Warming up for 1.0000 s
+Benchmarking observation_outlier_screening/tensor_point_screening/192: Collecting 20 samples in estimated 3.0225 s (27k iterations)
+Benchmarking observation_outlier_screening/tensor_point_screening/192: Analyzing
+observation_outlier_screening/tensor_point_screening/192
+                        time:   [111.03 µs 111.23 µs 111.52 µs]
+Found 3 outliers among 20 measurements (15.00%)
+  2 (10.00%) high mild
+  1 (5.00%) high severe
+Benchmarking observation_outlier_screening/reference_point_screening/192
+Benchmarking observation_outlier_screening/reference_point_screening/192: Warming up for 1.0000 s
+Benchmarking observation_outlier_screening/reference_point_screening/192: Collecting 20 samples in estimated 3.0097 s (22k iterations)
+Benchmarking observation_outlier_screening/reference_point_screening/192: Analyzing
+observation_outlier_screening/reference_point_screening/192
+                        time:   [139.25 µs 139.38 µs 139.56 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  1 (5.00%) high mild
+  1 (5.00%) high severe
+Benchmarking observation_outlier_screening/tensor_point_screening/768
+Benchmarking observation_outlier_screening/tensor_point_screening/768: Warming up for 1.0000 s
+Benchmarking observation_outlier_screening/tensor_point_screening/768: Collecting 20 samples in estimated 3.0761 s (7350 iterations)
+Benchmarking observation_outlier_screening/tensor_point_screening/768: Analyzing
+observation_outlier_screening/tensor_point_screening/768
+                        time:   [423.12 µs 423.20 µs 423.29 µs]
+Benchmarking observation_outlier_screening/reference_point_screening/768
+Benchmarking observation_outlier_screening/reference_point_screening/768: Warming up for 1.0000 s
+Benchmarking observation_outlier_screening/reference_point_screening/768: Collecting 20 samples in estimated 3.0222 s (5670 iterations)
+Benchmarking observation_outlier_screening/reference_point_screening/768: Analyzing
+observation_outlier_screening/reference_point_screening/768
+                        time:   [529.62 µs 530.00 µs 530.57 µs]
+Benchmarking observation_outlier_screening/tensor_point_screening/2048
+Benchmarking observation_outlier_screening/tensor_point_screening/2048: Warming up for 1.0000 s
+Benchmarking observation_outlier_screening/tensor_point_screening/2048: Collecting 20 samples in estimated 3.0230 s (2730 iterations)
+Benchmarking observation_outlier_screening/tensor_point_screening/2048: Analyzing
+observation_outlier_screening/tensor_point_screening/2048
+                        time:   [1.1228 ms 1.1230 ms 1.1232 ms]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+Benchmarking observation_outlier_screening/reference_point_screening/2048
+Benchmarking observation_outlier_screening/reference_point_screening/2048: Warming up for 1.0000 s
+Benchmarking observation_outlier_screening/reference_point_screening/2048: Collecting 20 samples in estimated 3.2170 s (2310 iterations)
+Benchmarking observation_outlier_screening/reference_point_screening/2048: Analyzing
+observation_outlier_screening/reference_point_screening/2048
+                        time:   [1.3913 ms 1.3921 ms 1.3934 ms]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/48
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/48: Warming up for 1.0000 s
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/48: Collecting 20 samples in estimated 3.0084 s (61k iterations)
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/48: Analyzing
+trajectory_mahalanobis_distance/tensor_mahalanobis/48
+                        time:   [49.007 µs 49.063 µs 49.116 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/48
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/48: Warming up for 1.0000 s
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/48: Collecting 20 samples in estimated 3.0852 s (6930 iterations)
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/48: Analyzing
+trajectory_mahalanobis_distance/reference_mahalanobis/48
+                        time:   [445.98 µs 446.29 µs 446.57 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) low mild
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/192
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/192: Warming up for 1.0000 s
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/192: Collecting 20 samples in estimated 3.0132 s (17k iterations)
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/192: Analyzing
+trajectory_mahalanobis_distance/tensor_mahalanobis/192
+                        time:   [178.60 µs 178.97 µs 179.59 µs]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/192
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/192: Warming up for 1.0000 s
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/192: Collecting 20 samples in estimated 3.3273 s (1050 iterations)
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/192: Analyzing
+trajectory_mahalanobis_distance/reference_mahalanobis/192
+                        time:   [3.1605 ms 3.1629 ms 3.1656 ms]
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/768
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/768: Warming up for 1.0000 s
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/768: Collecting 20 samples in estimated 3.0047 s (4200 iterations)
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/768: Analyzing
+trajectory_mahalanobis_distance/tensor_mahalanobis/768
+                        time:   [713.74 µs 716.24 µs 718.64 µs]
+Found 2 outliers among 20 measurements (10.00%)
+  2 (10.00%) high severe
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/768
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/768: Warming up for 1.0000 s
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/768: Collecting 20 samples in estimated 3.4303 s (100 iterations)
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/768: Analyzing
+trajectory_mahalanobis_distance/reference_mahalanobis/768
+                        time:   [34.067 ms 34.111 ms 34.156 ms]
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/2048
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/2048: Warming up for 1.0000 s
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/2048: Collecting 20 samples in estimated 3.2722 s (1260 iterations)
+Benchmarking trajectory_mahalanobis_distance/tensor_mahalanobis/2048: Analyzing
+trajectory_mahalanobis_distance/tensor_mahalanobis/2048
+                        time:   [2.5946 ms 2.5965 ms 2.5988 ms]
+Found 1 outliers among 20 measurements (5.00%)
+  1 (5.00%) high severe
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/2048
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/2048: Warming up for 1.0000 s
+
+Warning: Unable to complete 20 samples in 3.0s. You may wish to increase target time to 4.4s, or reduce sample count to 10.
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/2048: Collecting 20 samples in estimated 4.3686 s (20 iterations)
+Benchmarking trajectory_mahalanobis_distance/reference_mahalanobis/2048: Analyzing
+trajectory_mahalanobis_distance/reference_mahalanobis/2048
+                        time:   [216.91 ms 217.15 ms 217.41 ms]
+
