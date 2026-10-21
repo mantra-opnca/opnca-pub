@@ -63,8 +63,8 @@ echo "cli build seconds: \$((\$(date +%s) - start))"
 cd ~/publication/scripts/ml_data_form
 uv venv .venv --python 3.12
 uv pip install --python .venv/bin/python torch --index-url https://download.pytorch.org/whl/cpu
-uv pip install --python .venv/bin/python numpy scipy pandas pytest hatchling
-uv pip install --python .venv/bin/python --no-build-isolation -e .
+uv pip install --python .venv/bin/python numpy scipy pandas pytest
+export PYTHONPATH=\$PWD/src
 export OPNCA_BIN=\$HOME/opnca/target/release/opnca
 {
   echo "machine_type: $MACHINE"; echo "zone: $ZONE"; echo "date: \$(date -u +%FT%TZ)"
@@ -89,7 +89,7 @@ echo "running; polling every 30 s for at most 55 minutes (log: ~/run.log on the 
 done_flag=0
 for i in $(seq 1 110); do
   if gcloud compute ssh "$VM" --zone="$ZONE" --quiet --command='test -e ~/DONE' >/dev/null 2>&1; then done_flag=1; break; fi
-  gcloud compute ssh "$VM" --zone="$ZONE" --quiet --command='pgrep -f remote.sh >/dev/null' >/dev/null 2>&1 \
+  gcloud compute ssh "$VM" --zone="$ZONE" --quiet --command='pgrep -f '[r]emote.sh' >/dev/null' >/dev/null 2>&1 \
     || { echo "remote.sh is no longer running and no DONE marker"; break; }
   sleep 30
 done
