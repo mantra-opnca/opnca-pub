@@ -132,3 +132,11 @@ accurate. A positive result is reported with its conditions (which kernel, which
 - 2026-10-21, before E2 was run: the E2 kernel was changed from a closed-form prediction and Jacobian to the RK4 integration with
   finite-difference Jacobian that the existing code performs (the closed form is arm D); arm B was defined as a specialised scalar
   kernel so that specialisation is not credited to the layout.
+- 2026-10-21, E3 (after a first development run of its cost arm; correctness was run in the same pass): batched autograd was 1.3 times
+  (S = 1,000) and 2.4 times (S = 10,000) faster per iteration than the library's per-subject loop
+  (`evaluate_composite_design_loss_and_gradient`). That loop also computes the parameter sensitivities and allocates per subject, which
+  the loss does not need, so a lean scalar Rust loop that computes only the loss and its gradient with respect to the times (arm
+  `design-lean`, same results to 1e-15) was added and is the baseline for the formulation; the library loop is reported as it
+  stands. The effort comparison counts the functions named in `e3_gradients.py`; the hand-derived terminal function also covers
+  AUC_inf and t1/2, so the line counts are not like for like and are reported with that note.
+

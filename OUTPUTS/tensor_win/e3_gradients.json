@@ -1,0 +1,94 @@
+{
+ "correctness": {
+  "n_profiles": 2000,
+  "values_autograd_vs_rust": {
+   "auc": 2.1725485148933388e-13,
+   "lambda_z": 5.10345574473956e-16
+  },
+  "autograd_vs_rust": {
+   "auc_dc": 2.017454111584409e-09,
+   "auc_dt": 2.149737379715423e-12,
+   "lz_dc": 5.782239689982768e-16,
+   "lz_dt": 1.4634833579993739e-15
+  },
+  "autograd_vs_central_difference": {
+   "auc_dc": 4.3681671222959834e-05,
+   "auc_dt": 5.723858116873766e-09,
+   "lz_dc": 9.443276668597627e-05,
+   "lz_dt": 3.8797505541416094e-10
+  },
+  "rust_vs_central_difference": {
+   "auc_dc": 4.368167122196798e-05,
+   "auc_dt": 5.723858116873766e-09,
+   "lz_dc": 9.443276668616831e-05,
+   "lz_dt": 3.8797519291112833e-10
+  },
+  "near_ties_autograd_vs_rust": {
+   "0.0": {
+    "auc_dc": 1.9444173780560543e-11,
+    "auc_dt": 1.2716206531758256e-13,
+    "autograd_has_nan": false
+   },
+   "1e-13": {
+    "auc_dc": 53396217143.93989,
+    "auc_dt": 0.001291843459349955,
+    "autograd_has_nan": false
+   },
+   "1e-09": {
+    "auc_dc": 368.1621352824575,
+    "auc_dt": 1.3921680157185194e-07,
+    "autograd_has_nan": false
+   },
+   "1e-06": {
+    "auc_dc": 0.00033306635840112825,
+    "auc_dt": 1.0685238709133966e-10,
+    "autograd_has_nan": false
+   }
+  }
+ },
+ "effort": {
+  "autograd_lines": {
+   "hybrid_auc": 7,
+   "lambda_z": 6,
+   "design_loss_with_one_compartment_model": 13
+  },
+  "hand_derived_lines": {
+   "hybrid_auc": 75,
+   "lambda_z_and_auc_inf_terminal_sensitivity": 115,
+   "design_loss_and_gradient": 112
+  },
+  "note": "non-blank non-comment lines of the functions concerned; the hand-derived terminal function also covers AUC_inf and t1/2, and the hand-derived design code does not include one_compartment_sensitivities (the model and its parameter derivatives)"
+ },
+ "cost_per_iteration": {
+  "1000": {
+   "K": 8,
+   "subjects": 1000,
+   "agreement": {
+    "loss_rel": 5.951146434593025e-16,
+    "grad_rel": 5.846796992886436e-16,
+    "lean_loss_rel": 1.1902292869186048e-16,
+    "lean_grad_rel": 2.5376723059402934e-19
+   },
+   "rust_library_per_subject_loop_s": 0.00026210299999999997,
+   "rust_lean_scalar_loop_s": 4.6088875000000003e-05,
+   "torch_batched_autograd_cpu_1thread_s": 0.00019316395504574756,
+   "rust_calls": 2000,
+   "torch_calls": 200
+  },
+  "10000": {
+   "K": 8,
+   "subjects": 10000,
+   "agreement": {
+    "loss_rel": 5.946998226468223e-16,
+    "grad_rel": 3.628640711398673e-15,
+    "lean_loss_rel": 1.1893996452936447e-16,
+    "lean_grad_rel": 2.531138889089476e-19
+   },
+   "rust_library_per_subject_loop_s": 0.002577892705,
+   "rust_lean_scalar_loop_s": 0.00047089562500000003,
+   "torch_batched_autograd_cpu_1thread_s": 0.0011056083349831169,
+   "rust_calls": 200,
+   "torch_calls": 200
+  }
+ }
+}
