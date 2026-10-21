@@ -477,58 +477,64 @@ save_fig(
 )
 
 # -----------------------------------------------------------------------
-# Figure: Theoph with samples removed (scripts/sampling_schedules.R). The first and
-# last sample of each subject are kept, and all subsets of at least 2 of the interior
-# samples are analyzed. (a) difference of AUClast and Cmax from the full profile;
-# (b) share of the profiles with an estimable lambda_z.
+# Figure: samples removed (scripts/sampling_schedules.R). The first and last sample of
+# each subject are kept, and all subsets of at least 2 of the interior samples are
+# analyzed. Top row Theoph, bottom row simulated subjects; left: difference of AUClast
+# and Cmax from the full profile; right: share of profiles with an estimable lambda_z.
 # -----------------------------------------------------------------------
-ss <- read.csv(file.path("OUTPUTS", "tables", "sampling-schedules-data.csv"), stringsAsFactors = FALSE)
-ss_n_interior <- max(ss$n_samples) - 2
-err_k <- do.call(rbind, lapply(c("auclast", "cmax"), function(m) {
-  x <- ss[ss$metric == m, ]
-  do.call(rbind, lapply(split(x, x$k_lost), function(y) data.frame(
-    k = y$k_lost[1], metric = c(auclast = "AUClast", cmax = "Cmax")[[m]],
-    median = 100 * median(abs(y$rel_err)), p95 = 100 * quantile(abs(y$rel_err), 0.95, names = FALSE))))
-}))
-err_long <- rbind(
-  data.frame(err_k[, c("k", "metric")], stat = "median", pct = err_k$median),
-  data.frame(err_k[, c("k", "metric")], stat = "95th percentile", pct = err_k$p95))
-err_long$series <- factor(paste(err_long$metric, err_long$stat, sep = ", "),
-                          levels = c("AUClast, median", "AUClast, 95th percentile", "Cmax, median", "Cmax, 95th percentile"))
+ss_all <- read.csv(file.path("OUTPUTS", "tables", "sampling-schedules-data.csv"), stringsAsFactors = FALSE)
+ss_n_interior <- max(ss_all$n_samples) - 2
+ser_levels <- c("AUClast, median", "AUClast, 95th percentile", "Cmax, median", "Cmax, 95th percentile")
 s_cols <- c("AUClast, median" = pal[["blue"]], "AUClast, 95th percentile" = pal[["blue"]],
             "Cmax, median" = pal[["vermillion"]], "Cmax, 95th percentile" = pal[["vermillion"]])
 s_lt <- c("AUClast, median" = "solid", "AUClast, 95th percentile" = "dashed",
           "Cmax, median" = "solid", "Cmax, 95th percentile" = "dashed")
-sa <- ggplot(err_long, aes(k, pct, colour = series, linetype = series)) +
-  geom_hline(yintercept = 10, colour = pal[["ink"]], linewidth = 0.4) +
-  geom_line(linewidth = 0.7) + geom_point(size = 1.4) +
-  scale_colour_manual(values = s_cols) + scale_linetype_manual(values = s_lt) +
-  scale_x_continuous(breaks = 0:max(ss$k_lost)) +
-  labs(x = "Interior samples lost", y = "Absolute difference from full profile (%)", tag = "a") +
-  guides(colour = guide_legend(nrow = 2)) + theme_ms()
-
-lz <- ss[ss$metric == "lambda_z", ]
-lz_all <- aggregate(I(status == "ok") ~ k_lost, lz, mean); names(lz_all)[2] <- "share"
-lz_sub <- aggregate(I(status == "ok") ~ k_lost + subject, lz, mean); names(lz_sub)[3] <- "share"
-lz_sub$series <- "Single subject"; lz_all$series <- "All subjects"
-sb <- ggplot() +
-  geom_line(data = lz_sub, aes(k_lost, 100 * share, group = subject, colour = series), linewidth = 0.35) +
-  geom_line(data = lz_all, aes(k_lost, 100 * share, colour = series), linewidth = 0.9) +
-  geom_point(data = lz_all, aes(k_lost, 100 * share, colour = series), size = 1.4) +
-  scale_colour_manual(values = c("All subjects" = pal[["green"]], "Single subject" = pal[["faint"]])) +
-  scale_x_continuous(breaks = 0:max(ss$k_lost)) +
-  labs(x = "Interior samples lost", y = "Profiles with an estimable lambda_z (%)", tag = "b") +
-  theme_ms()
-g_sampling <- sa + sb
+err_long <- function(x) do.call(rbind, lapply(c("auclast", "cmax"), function(m) {
+  y <- x[x$metric == m, ]
+  do.call(rbind, lapply(split(y, y$k_lost), function(z) {
+    nm <- c(auclast = "AUClast", cmax = "Cmax")[[m]]
+    data.frame(k = z$k_lost[1], series = paste(nm, c("median", "95th percentile"), sep = ", "),
+               pct = 100 * c(median(abs(z$rel_err)), quantile(abs(z$rel_err), 0.95, names = FALSE)))
+  }))
+}))
+panel_err <- function(x, title, tag) {
+  e <- err_long(x); e$series <- factor(e$series, levels = ser_levels)
+  ggplot(e, aes(k, pct, colour = series, linetype = series)) +
+    geom_hline(yintercept = 10, colour = pal[["ink"]], linewidth = 0.4) +
+    geom_line(linewidth = 0.7) + geom_point(size = 1.4) +
+    scale_colour_manual(values = s_cols) + scale_linetype_manual(values = s_lt) +
+    scale_x_continuous(breaks = 0:max(x$k_lost)) + coord_cartesian(ylim = c(0, 65)) +
+    labs(title = title, x = "Interior samples lost", y = "Absolute difference (%)", tag = tag) +
+    guides(colour = guide_legend(nrow = 2)) + theme_ms()
+}
+panel_lz <- function(x, title, tag) {
+  l <- x[x$metric == "lambda_z", ]
+  all_ <- aggregate(I(status == "ok") ~ k_lost, l, mean); names(all_)[2] <- "share"; all_$series <- "All subjects"
+  sub_ <- aggregate(I(status == "ok") ~ k_lost + subject, l, mean); names(sub_)[3] <- "share"; sub_$series <- "Single subject"
+  ggplot() +
+    geom_line(data = sub_, aes(k_lost, 100 * share, group = subject, colour = series), linewidth = 0.3, alpha = 0.6) +
+    geom_line(data = all_, aes(k_lost, 100 * share, colour = series), linewidth = 0.9) +
+    geom_point(data = all_, aes(k_lost, 100 * share, colour = series), size = 1.4) +
+    scale_colour_manual(values = c("All subjects" = pal[["green"]], "Single subject" = pal[["faint"]])) +
+    scale_x_continuous(breaks = 0:max(x$k_lost)) +
+    labs(title = title, x = "Interior samples lost", y = "Profiles with lambda_z (%)", tag = tag) + theme_ms()
+}
+th_d <- ss_all[ss_all$dataset == "Theoph", ]; sm_d <- ss_all[ss_all$dataset == "Simulated", ]
+t_th <- sprintf("Theoph (%d subjects)", length(unique(th_d$subject)))
+t_sm <- sprintf("Simulated (%d subjects)", length(unique(sm_d$subject)))
+g_sampling <- (panel_err(th_d, t_th, "a") + panel_lz(th_d, t_th, "b")) /
+              (panel_err(sm_d, t_sm, "c") + panel_lz(sm_d, t_sm, "d"))
 
 save_fig(
-  "sampling-schedules.png", g_sampling, height = 3.6,
+  "sampling-schedules.png", g_sampling, height = 6.4,
   notes = paste(
-    "Theoph (12 subjects, 11 samples each) with samples removed. The first and last sample of each subject were kept,",
-    sprintf("and every subset of at least 2 of the %d interior samples was analyzed (%s profiles of %d to %d samples);", ss_n_interior,
-            format(length(unique(paste(ss$subject, ss$schedule))), big.mark = ","), min(ss$n_samples), max(ss$n_samples)),
-    "each result is compared with the same subject's result for the full profile. (a) Median and 95th percentile of the absolute relative difference",
-    "of AUClast and Cmax by the number of interior samples lost; the line marks 10%. (b) Share of the profiles in which lambda_z could be estimated."
+    "Samples removed from the Theoph subjects (a, b) and from simulated subjects with the same sampling structure (c, d).",
+    sprintf("The first and last sample of each subject were kept, and every subset of at least 2 of the %d interior samples was analyzed", ss_n_interior),
+    sprintf("(%s and %s profiles of %d to %d samples); each result is compared with the same subject's result for the full profile.",
+            format(length(unique(paste(th_d$subject, th_d$schedule))), big.mark = ","),
+            format(length(unique(paste(sm_d$subject, sm_d$schedule))), big.mark = ","), min(ss_all$n_samples), max(ss_all$n_samples)),
+    "(a, c) Median and 95th percentile of the absolute relative difference of AUClast and Cmax by the number of interior samples lost; the line marks 10%.",
+    "(b, d) Share of the profiles in which lambda_z could be estimated."
   ),
   abbrevs = c("AUC")
 )

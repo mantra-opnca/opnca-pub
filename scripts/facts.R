@@ -454,8 +454,10 @@ claim(max(agree_all) <= 1e-9, "every agreement check of every run is within 1e-9
 # ---------------------------------------------------------------- sampling schedules
 # Theoph with samples removed (scripts/sampling_schedules.R): the first and last sample of each
 # subject are kept, and every subset of at least 2 of the interior samples is analyzed.
-ssd <- rd(T_, "sampling-schedules-data.csv")
-ssr <- rd(file.path(V, "raw-schedule"), "runtime.csv")
+ssd_all <- rd(T_, "sampling-schedules-data.csv")
+ssr_all <- rd(file.path(V, "raw-schedule"), "runtime.csv")
+ssd <- ssd_all[ssd_all$dataset == "Theoph", ]
+ssr <- ssr_all[ssr_all$dataset == "Theoph", ]
 src_ss <- "sampling-schedules-data.csv"
 ss_n_subj <- length(unique(ssd$subject)); ss_n_full <- max(ssd$n_samples); ss_n_min <- min(ssd$n_samples)
 ss_k_max <- max(ssd$k_lost)
@@ -490,6 +492,23 @@ fact("ss_lz_err_med_k3", f_pct(median(abs(lz$rel_err)), 1), median(abs(lz$rel_er
 claim(all(diff(sapply(ks, function(k) ss_err("auclast", k))) >= 0), "the median AUClast difference does not fall with the number of lost samples")
 claim(all(diff(ok_k) <= 0), "the share of profiles with lambda_z does not rise with the number of lost samples")
 claim(ss_err("auclast", 0) == 0, "the full profile reproduces itself")
+
+# the simulated subjects (same schedules, same comparison)
+sim_d <- ssd_all[ssd_all$dataset == "Simulated", ]; sim_r <- ssr_all[ssr_all$dataset == "Simulated", ]
+sim_n_subj <- length(unique(sim_d$subject))
+fact("ss_sim_n_subj", f_int(sim_n_subj), sim_n_subj, src_ss)
+fact("ss_sim_n_prof", f_int(sim_r$n_profiles), sim_r$n_profiles, "raw-schedule/runtime.csv")
+fact("ss_sim_runtime", f_sig(sim_r$seconds_median, 2), sim_r$seconds_median, "raw-schedule/runtime.csv: median of the repeated calls, seconds")
+sim_err <- function(k) { x <- sim_d[sim_d$metric == "auclast" & sim_d$k_lost == k, ]; unname(quantile(abs(x$rel_err), 0.5)) }
+sim_ok <- function(k) { x <- sim_d[sim_d$metric == "lambda_z" & sim_d$k_lost == k, ]; mean(x$status == "ok") }
+fact("ss_sim_auc_med_k3", f_pct(sim_err(3), 1), sim_err(3), src_ss)
+fact("ss_sim_auc_med_kmax", f_pct(sim_err(ss_k_max), 1), sim_err(ss_k_max), src_ss)
+fact("ss_sim_lz_ok_below90", f_pct(sim_ok(ss_k_90), 0), sim_ok(ss_k_90), src_ss)
+fact("ss_sim_lz_ok_kmax", f_pct(sim_ok(ss_k_max), 0), sim_ok(ss_k_max), src_ss)
+claim(sim_r$n_profiles == sim_n_subj * sim_r$n_schedules, "the simulated profiles are the subjects times the schedules")
+claim(all(diff(sapply(ks, sim_err)) >= 0), "the median AUClast difference of the simulated subjects does not fall with the number of lost samples")
+claim(all(diff(sapply(ks, sim_ok)) <= 0), "the share of simulated profiles with lambda_z does not rise with the number of lost samples")
+claim(sim_ok(ss_k_90) < 0.9 && all(sapply(0:2, sim_ok) > 0.98), "the simulated subjects lose lambda_z at about the same number of lost samples as Theoph")
 
 # ---------------------------------------------------------------- audit trail
 facts_table <- data.frame(name = names(fct), text = unlist(fct), source = unlist(fx_src), stringsAsFactors = FALSE)

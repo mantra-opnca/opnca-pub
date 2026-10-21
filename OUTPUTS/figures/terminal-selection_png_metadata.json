@@ -62,12 +62,12 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/02_generate_figures.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-10-20 12:59:16"
+    "latest_time": "2026-10-21 01:50:55"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/figures/terminal-selection.png",
-    "creation_time": "2026-10-20 21:50:40",
+    "creation_time": "2026-10-20 22:13:32",
     "file_type": "png",
     "meta_type": "NA",
     "hash": "96b5f6524d1470119f12c798160b715c55e5c491922eb0e5d36108ff78affa57",
