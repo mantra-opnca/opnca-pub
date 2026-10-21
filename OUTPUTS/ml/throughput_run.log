@@ -1,0 +1,312 @@
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC contains: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.36.0 /usr/local/share/perl/5.36.0 /usr/lib/x86_64-linux-gnu/perl5/5.36 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.36 /usr/share/perl/5.36 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 7, <> line 86.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+info: downloading installer
+info: profile set to minimal
+info: default host tuple is x86_64-unknown-linux-gnu
+info: syncing channel updates for 1.98.0-x86_64-unknown-linux-gnu
+info: latest update on 2026-08-20 for version 1.98.0 (88d9e12ae 2026-08-18)
+info: downloading 3 components
+info: default toolchain set to 1.98.0-x86_64-unknown-linux-gnu
+downloading uv 0.13.4 x86_64-unknown-linux-gnu
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded anstyle-query v1.1.5
+  Downloaded block-buffer v0.10.4
+  Downloaded anstyle-parse v1.0.0
+  Downloaded rand_xorshift v0.4.0
+  Downloaded crypto-common v0.1.7
+  Downloaded anstyle v1.0.14
+  Downloaded bit-vec v0.8.0
+  Downloaded anstream v1.0.0
+  Downloaded autocfg v1.5.1
+  Downloaded bitflags v2.13.1
+  Downloaded sha2 v0.10.9
+  Downloaded digest v0.10.7
+  Downloaded strsim v0.11.1
+  Downloaded toml_datetime v0.6.11
+  Downloaded rand_core v0.9.5
+  Downloaded unicode-ident v1.0.24
+  Downloaded toml_write v0.1.2
+  Downloaded utf8parse v0.2.2
+  Downloaded equivalent v1.0.2
+  Downloaded rusty-fork v0.3.1
+  Downloaded thiserror v2.0.20
+  Downloaded cpufeatures v0.2.17
+  Downloaded generic-array v0.14.7
+  Downloaded rawpointer v0.2.1
+  Downloaded bit-set v0.8.0
+  Downloaded heck v0.5.0
+  Downloaded clap_lex v1.1.0
+  Downloaded wait-timeout v0.2.1
+  Downloaded clap v4.6.6
+  Downloaded colorchoice v1.0.5
+  Downloaded is_terminal_polyfill v1.70.2
+  Downloaded unarray v0.1.4
+  Downloaded cfg-if v1.0.4
+  Downloaded version_check v0.9.5
+  Downloaded itoa v1.0.18
+  Downloaded errno v0.3.14
+  Downloaded fnv v1.0.7
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded quote v1.0.47
+  Downloaded fastrand v2.5.0
+  Downloaded thiserror-impl v2.0.20
+  Downloaded clap_derive v4.6.4
+  Downloaded ryu v1.0.23
+  Downloaded serde_derive v1.0.229
+  Downloaded serde_spanned v0.6.9
+  Downloaded num-complex v0.4.6
+  Downloaded quick-error v1.2.3
+  Downloaded num-integer v0.1.47
+  Downloaded rand_chacha v0.9.0
+  Downloaded csv-core v0.1.13
+  Downloaded proc-macro2 v1.0.107
+  Downloaded once_cell v1.21.4
+  Downloaded serde_core v1.0.229
+  Downloaded zmij v1.0.23
+  Downloaded tempfile v3.27.0
+  Downloaded matrixmultiply v0.3.11
+  Downloaded num-traits v0.2.19
+  Downloaded toml v0.8.23
+  Downloaded unsafe-libyaml v0.2.11
+  Downloaded getrandom v0.4.3
+  Downloaded toml_edit v0.22.27
+  Downloaded getrandom v0.3.4
+  Downloaded serde_yaml v0.9.34+deprecated
+  Downloaded typenum v1.20.1
+  Downloaded serde v1.0.229
+  Downloaded serde_json v1.0.151
+  Downloaded memchr v2.8.3
+  Downloaded indexmap v2.14.1
+  Downloaded rand v0.9.5
+  Downloaded clap_builder v4.6.6
+  Downloaded hashbrown v0.17.1
+  Downloaded ndarray v0.17.2
+  Downloaded winnow v0.7.15
+  Downloaded proptest v1.11.0
+  Downloaded zerocopy v0.8.56
+  Downloaded syn v3.0.4
+  Downloaded regex-syntax v0.8.11
+  Downloaded rustix v1.1.4
+  Downloaded libc v0.2.189
+  Downloaded csv v1.4.0
+  Downloaded linux-raw-sys v0.12.1
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling serde_core v1.0.229
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.229
+   Compiling libc v0.2.189
+   Compiling num-traits v0.2.19
+   Compiling matrixmultiply v0.3.11
+   Compiling cfg-if v1.0.4
+   Compiling syn v3.0.4
+   Compiling rawpointer v0.2.1
+   Compiling num-complex v0.4.6
+   Compiling num-integer v0.1.47
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling getrandom v0.3.4
+   Compiling thiserror v2.0.20
+   Compiling typenum v1.20.1
+   Compiling zerocopy v0.8.56
+   Compiling rustix v1.1.4
+   Compiling getrandom v0.4.3
+   Compiling rand_core v0.9.5
+   Compiling zmij v1.0.23
+   Compiling bitflags v2.13.1
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.20
+   Compiling linux-raw-sys v0.12.1
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling equivalent v1.0.2
+   Compiling serde_json v1.0.151
+   Compiling once_cell v1.21.4
+   Compiling hashbrown v0.17.1
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling ndarray v0.17.2
+   Compiling indexmap v2.14.1
+   Compiling digest v0.10.7
+   Compiling wait-timeout v0.2.1
+   Compiling quick-error v1.2.3
+   Compiling fnv v1.0.7
+   Compiling bit-vec v0.8.0
+   Compiling cpufeatures v0.2.17
+   Compiling ppv-lite86 v0.2.21
+   Compiling sha2 v0.10.9
+   Compiling bit-set v0.8.0
+   Compiling rusty-fork v0.3.1
+   Compiling rand_chacha v0.9.0
+   Compiling serde_spanned v0.6.9
+   Compiling toml_datetime v0.6.11
+   Compiling rand_xorshift v0.4.0
+   Compiling rand v0.9.5
+   Compiling utf8parse v0.2.2
+   Compiling ryu v1.0.23
+   Compiling winnow v0.7.15
+   Compiling regex-syntax v0.8.11
+   Compiling toml_write v0.1.2
+   Compiling opnca-types v0.1.4 (/home/jprybylski/opnca/crates/opnca-types)
+   Compiling unarray v0.1.4
+   Compiling proptest v1.11.0
+   Compiling toml_edit v0.22.27
+   Compiling opnca-policy v0.1.4 (/home/jprybylski/opnca/crates/opnca-policy)
+   Compiling opnca-backend-api v0.1.4 (/home/jprybylski/opnca/crates/opnca-backend-api)
+   Compiling opnca-likelihood v0.1.4 (/home/jprybylski/opnca/crates/opnca-likelihood)
+   Compiling opnca-reference-engine v0.1.4 (/home/jprybylski/opnca/crates/opnca-reference-engine)
+   Compiling opnca-tensor-engine v0.1.4 (/home/jprybylski/opnca/crates/opnca-tensor-engine)
+   Compiling opnca-metric-graph v0.1.4 (/home/jprybylski/opnca/crates/opnca-metric-graph)
+   Compiling opnca-backend-ndarray v0.1.4 (/home/jprybylski/opnca/crates/opnca-backend-ndarray)
+   Compiling anstyle-parse v1.0.0
+   Compiling csv-core v0.1.13
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstyle v1.0.14
+   Compiling unsafe-libyaml v0.2.11
+   Compiling colorchoice v1.0.5
+   Compiling anstyle-query v1.1.5
+   Compiling anstream v1.0.0
+   Compiling csv v1.4.0
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling opnca-validation v0.1.4 (/home/jprybylski/opnca/crates/opnca-validation)
+   Compiling toml v0.8.23
+   Compiling strsim v0.11.1
+   Compiling heck v0.5.0
+   Compiling clap_lex v1.1.0
+   Compiling clap_builder v4.6.6
+   Compiling clap_derive v4.6.4
+   Compiling opnca-io v0.1.4 (/home/jprybylski/opnca/crates/opnca-io)
+   Compiling clap v4.6.6
+   Compiling opnca-ml v0.1.4 (/home/jprybylski/opnca/crates/opnca-ml)
+   Compiling opnca-cli v0.1.4 (/home/jprybylski/opnca/crates/opnca-cli)
+    Finished `release` profile [optimized] target(s) in 1m 18s
+cli build seconds: 79
+Downloading cpython-3.12.15-linux-x86_64-gnu (download) (32.7MiB)
+ Downloaded cpython-3.12.15-linux-x86_64-gnu (download)
+Using CPython 3.12.15
+Creating virtual environment at: .venv
+Activate with: source .venv/bin/activate
+Resolved 10 packages in 343ms
+Downloading sympy (6.0MiB)
+Downloading setuptools (1.2MiB)
+Downloading networkx (2.0MiB)
+Downloading torch (187.2MiB)
+ Downloaded setuptools
+ Downloaded networkx
+ Downloaded sympy
+ Downloaded torch
+Prepared 10 packages in 1.93s
+Installed 10 packages in 114ms
+ + filelock==3.32.3
+ + fsspec==2026.7.0
+ + jinja2==3.1.6
+ + markupsafe==3.0.3
+ + mpmath==1.3.0
+ + networkx==3.6.1
+ + setuptools==78.1.0
+ + sympy==1.14.0
+ + torch==2.14.1+cpu
+ + typing-extensions==4.16.0
+Resolved 10 packages in 292ms
+Downloading pygments (1.2MiB)
+Downloading pandas (10.3MiB)
+Downloading numpy (16.0MiB)
+Downloading scipy (33.7MiB)
+ Downloaded pygments
+ Downloaded pandas
+ Downloaded numpy
+ Downloaded scipy
+Prepared 10 packages in 435ms
+Installed 10 packages in 20ms
+ + iniconfig==2.3.1
+ + numpy==2.5.4
+ + packaging==26.3
+ + pandas==3.0.6
+ + pluggy==1.7.0
+ + pygments==2.21.0
+ + pytest==9.1.1
+ + python-dateutil==2.9.0.post0
+ + scipy==1.18.1
+ + six==1.17.0
+.............                                                            [100%]
+13 passed in 12.90s
+P1   B=   32 build    0.193 ms  step    1.442 ms  e2e    1.751 ms  infer      61438/s
+P1   B=  256 build    1.449 ms  step    2.627 ms  e2e    4.440 ms  infer     100724/s
+P1   B= 2048 build   11.345 ms  step   11.978 ms  e2e   26.582 ms  infer     120297/s
+T1b  B=   32 build    0.010 ms  step    1.600 ms  e2e    1.635 ms  infer      87000/s
+T1b  B=  256 build    0.022 ms  step    3.930 ms  e2e    3.979 ms  infer     153457/s
+T1b  B= 2048 build    0.091 ms  step   29.015 ms  e2e   29.459 ms  infer     175395/s
+T1   B=   32 build    0.010 ms  step    0.788 ms  e2e    0.813 ms  infer     274496/s
+T1   B=  256 build    0.022 ms  step    1.115 ms  e2e    1.176 ms  infer    1029713/s
+T1   B= 2048 build    0.091 ms  step    3.904 ms  e2e    4.023 ms  infer    1264264/s
+T2   B=   32 build    0.029 ms  step    1.128 ms  e2e    1.178 ms  infer     143602/s
+T2   B=  256 build    0.055 ms  step    1.696 ms  e2e    1.808 ms  infer     526976/s
+T2   B= 2048 build    0.241 ms  step    5.991 ms  e2e    6.271 ms  infer     711617/s
+T2b  B=   32 build    0.030 ms  step    2.305 ms  e2e    2.387 ms  infer      46151/s
+T2b  B=  256 build    0.054 ms  step    6.345 ms  e2e    6.492 ms  infer      83141/s
+T2b  B= 2048 build    0.240 ms  step   51.523 ms  e2e   54.607 ms  infer      96109/s
+P2   B=   32 build    0.418 ms  step    1.960 ms  e2e    2.545 ms  infer      36185/s
+P2   B=  256 build    3.006 ms  step    3.953 ms  e2e    7.186 ms  infer      52260/s
+P2   B= 2048 build   23.486 ms  step   19.619 ms  e2e   43.905 ms  infer      62533/s
+P1p  B=   32 build    0.007 ms  step    1.446 ms  e2e    1.474 ms  infer     128168/s
+P1p  B=  256 build    0.014 ms  step    2.577 ms  e2e    2.592 ms  infer     306706/s
+P1p  B= 2048 build    0.057 ms  step   11.825 ms  e2e   11.865 ms  infer     383509/s
+P2p  B=   32 build    0.022 ms  step    1.950 ms  e2e    2.061 ms  infer      72752/s
+P2p  B=  256 build    0.037 ms  step    3.928 ms  e2e    4.027 ms  infer     177419/s
+P2p  B= 2048 build    0.145 ms  step   19.570 ms  e2e   19.717 ms  infer     223445/s
+P1 79 0.1628 12.86
+T1b 93 0.1397 13.0
+T1 44 0.024 1.06
+T2 119 0.0336 3.99
+T2b 71 0.1391 9.87
+P2 137 0.2696 38.55
+P1p 79 0.1349 10.65
+P2p 137 0.2245 32.11
+{'opnca_tensors_s': 0.028472206000003553, 'records_from_csv_s': 0.6003822979999995, 'profiles': 3000} {'tensor_batch_builder': 8, 'record_batch_builder': 16, 'profilewise_join_builder': 4}
+total seconds: 757
