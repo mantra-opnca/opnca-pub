@@ -44,12 +44,15 @@ def loc(fn) -> int:
     return sum(1 for l in inspect.getsource(fn).splitlines() if l.strip() and not l.strip().startswith(("#", '"""')))
 
 
-split = build_split(1500, 0.5, 4, "train", work, master="bench"); tr = T.Tensors(split); st = T.standardize(split)
+from mldf.prepadded import PrePadded
+
+ALL_ARMS = list(M.ARMS)
+split = build_split(1500, 0.5, 4, "train", work, master="bench"); tr = PrePadded(split); st = T.standardize(split)
 y = T._scaled(tr, st)
 subject_of = {(j // 2, j % 2): j for j in range(tr.n)}
 rng = np.random.default_rng(0)
 res = {"arms": {}, "prep": {}, "loc": {}}
-for arm in M.ARMS:
+for arm in ALL_ARMS:
     h = M.width_for(arm, 20000)
     model = M.ARMS[arm](h); opt = torch.optim.Adam(model.parameters(), lr=1e-3)
     res["arms"][arm] = {}
@@ -95,15 +98,15 @@ from mldf import sim as _sim
 best_file = Path(os.environ.get("BEST_JSON", "../../OUTPUTS/ml/scenario_r0.5_k4.json"))
 if best_file.exists():
     best = json.loads(best_file.read_text())["best"]
-    va = build_split(500, 0.5, 4, "val", work, master=0); tva = T.Tensors(va)
+    va = build_split(500, 0.5, 4, "val", work, master=0); tva = PrePadded(va)
     res["train"] = {}
-    for arm in M.ARMS:
-        b = best[arm]; runs = []
-        for rep in range(3):
-            trs = build_split(1500, 0.5, 4, "train", work, master=f"rep{rep}"); ttr2 = T.Tensors(trs); st2 = T.standardize(trs)
+    for arm in ALL_ARMS:
+        b = best[arm.rstrip('p') if arm in ('P1p', 'P2p') else arm]; runs = []
+        for rep in range(5):
+            trs = build_split(1500, 0.5, 4, "train", work, master=f"rep{rep}"); ttr2 = PrePadded(trs); st2 = T.standardize(trs)
             t0 = time.perf_counter()
-            _, info = T.train_arm(arm, b["width"], ttr2, tva, st2, lr=b["lr"], wd=b["wd"], order_seed=rep, init_seed=100 + rep)
-            runs.append({"epochs": info["epochs"], "seconds": time.perf_counter() - t0})
+            mdl, info = T.train_arm(arm, b["width"], ttr2, tva, st2, lr=b["lr"], wd=b["wd"], order_seed=rep, init_seed=100 + rep)
+            runs.append({"epochs": info["epochs"], "seconds": time.perf_counter() - t0, "val_loss": info["val_loss"]})
         res["train"][arm] = {"runs": runs, "sec_per_epoch": statistics.median(r["seconds"] / r["epochs"] for r in runs),
                              "epochs": statistics.median(r["epochs"] for r in runs), "seconds": statistics.median(r["seconds"] for r in runs)}
         print(arm, res["train"][arm]["epochs"], round(res["train"][arm]["sec_per_epoch"], 4), round(res["train"][arm]["seconds"], 2), flush=True)
