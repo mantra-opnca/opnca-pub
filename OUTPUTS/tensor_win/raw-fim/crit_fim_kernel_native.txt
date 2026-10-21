@@ -1,0 +1,415 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.229
+   Compiling cfg-if v1.0.4
+   Compiling num-traits v0.2.19
+   Compiling libc v0.2.189
+   Compiling syn v3.0.4
+   Compiling matrixmultiply v0.3.11
+   Compiling rawpointer v0.2.1
+   Compiling num-complex v0.4.6
+   Compiling num-integer v0.1.47
+   Compiling syn v2.0.119
+   Compiling zerocopy v0.8.56
+   Compiling version_check v0.9.5
+   Compiling serde_derive v1.0.229
+   Compiling generic-array v0.14.7
+   Compiling getrandom v0.3.4
+   Compiling thiserror v2.0.20
+   Compiling zmij v1.0.23
+   Compiling itoa v1.0.18
+   Compiling typenum v1.20.1
+   Compiling memchr v2.8.3
+   Compiling thiserror-impl v2.0.20
+   Compiling serde_json v1.0.151
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.4
+   Compiling rand_core v0.9.5
+   Compiling zerocopy-derive v0.8.56
+   Compiling linux-raw-sys v0.12.1
+   Compiling ndarray v0.17.2
+   Compiling crossbeam-utils v0.8.22
+   Compiling regex-syntax v0.8.11
+   Compiling once_cell v1.21.4
+   Compiling bitflags v2.13.1
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling hashbrown v0.17.1
+   Compiling opnca-types v0.1.4 (/home/jprybylski/opnca/crates/opnca-types)
+   Compiling fastrand v2.5.0
+   Compiling crossbeam-epoch v0.9.20
+   Compiling equivalent v1.0.2
+   Compiling indexmap v2.14.1
+   Compiling tempfile v3.27.0
+   Compiling opnca-policy v0.1.4 (/home/jprybylski/opnca/crates/opnca-policy)
+   Compiling opnca-backend-api v0.1.4 (/home/jprybylski/opnca/crates/opnca-backend-api)
+   Compiling opnca-likelihood v0.1.4 (/home/jprybylski/opnca/crates/opnca-likelihood)
+   Compiling digest v0.10.7
+   Compiling ppv-lite86 v0.2.21
+   Compiling wait-timeout v0.2.1
+   Compiling bit-vec v0.8.0
+   Compiling cpufeatures v0.2.17
+   Compiling quick-error v1.2.3
+   Compiling crossbeam-deque v0.8.7
+   Compiling fnv v1.0.7
+   Compiling rusty-fork v0.3.1
+   Compiling bit-set v0.8.0
+   Compiling sha2 v0.10.9
+   Compiling rand_chacha v0.9.0
+   Compiling opnca-reference-engine v0.1.4 (/home/jprybylski/opnca/crates/opnca-reference-engine)
+   Compiling opnca-tensor-engine v0.1.4 (/home/jprybylski/opnca/crates/opnca-tensor-engine)
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling rand_xorshift v0.4.0
+   Compiling rand v0.9.5
+   Compiling toml_write v0.1.2
+   Compiling winnow v0.7.15
+   Compiling unarray v0.1.4
+   Compiling ryu v1.0.23
+   Compiling either v1.18.0
+   Compiling rayon-core v1.13.0
+   Compiling proptest v1.11.0
+   Compiling toml_edit v0.22.27
+   Compiling opnca-metric-graph v0.1.4 (/home/jprybylski/opnca/crates/opnca-metric-graph)
+   Compiling opnca-backend-ndarray v0.1.4 (/home/jprybylski/opnca/crates/opnca-backend-ndarray)
+   Compiling half v2.7.1
+   Compiling csv-core v0.1.13
+   Compiling unsafe-libyaml v0.2.11
+   Compiling ciborium-io v0.2.2
+   Compiling anstyle v1.0.14
+   Compiling clap_lex v1.1.0
+   Compiling plotters-backend v0.3.7
+   Compiling plotters-svg v0.3.7
+   Compiling clap_builder v4.6.6
+   Compiling ciborium-ll v0.2.2
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling csv v1.4.0
+   Compiling opnca-validation v0.1.4 (/home/jprybylski/opnca/crates/opnca-validation)
+   Compiling toml v0.8.23
+   Compiling itertools v0.10.5
+   Compiling regex-automata v0.4.18
+   Compiling same-file v1.0.6
+   Compiling cast v0.3.0
+   Compiling criterion-plot v0.5.0
+   Compiling walkdir v2.5.0
+   Compiling regex v1.13.1
+   Compiling opnca-io v0.1.4 (/home/jprybylski/opnca/crates/opnca-io)
+   Compiling rayon v1.12.0
+   Compiling clap v4.6.6
+   Compiling ciborium v0.2.2
+   Compiling plotters v0.3.7
+   Compiling tinytemplate v1.2.1
+   Compiling is-terminal v0.4.17
+   Compiling anes v0.1.6
+   Compiling oorandom v11.1.5
+   Compiling criterion v0.5.1
+   Compiling opnca-ml v0.1.4 (/home/jprybylski/opnca/crates/opnca-ml)
+   Compiling opnca-benches v0.1.4 (/home/jprybylski/opnca/benches)
+    Finished `bench` profile [optimized] target(s) in 1m 08s
+     Running fim_kernel.rs (target/release/deps/fim_kernel-42a52226d6811c75)
+Gnuplot not found, using plotters backend
+Benchmarking fim_kernel/one_compartment/a_model/64
+Benchmarking fim_kernel/one_compartment/a_model/64: Warming up for 1.0000 s
+Benchmarking fim_kernel/one_compartment/a_model/64: Collecting 10 samples in estimated 9.6363 s (110 iterations)
+Benchmarking fim_kernel/one_compartment/a_model/64: Analyzing
+fim_kernel/one_compartment/a_model/64
+                        time:   [87.336 ms 87.345 ms 87.360 ms]
+                        change: [+21.872% +21.998% +22.099%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 2 outliers among 10 measurements (20.00%)
+  2 (20.00%) high mild
+Benchmarking fim_kernel/one_compartment/b_scalar/64
+Benchmarking fim_kernel/one_compartment/b_scalar/64: Warming up for 1.0000 s
+Benchmarking fim_kernel/one_compartment/b_scalar/64: Collecting 10 samples in estimated 5.9318 s (110 iterations)
+Benchmarking fim_kernel/one_compartment/b_scalar/64: Analyzing
+fim_kernel/one_compartment/b_scalar/64
+                        time:   [53.873 ms 53.886 ms 53.909 ms]
+                        change: [+12.949% +12.988% +13.029%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/one_compartment/b2_perturbations/64
+Benchmarking fim_kernel/one_compartment/b2_perturbations/64: Warming up for 1.0000 s
+Benchmarking fim_kernel/one_compartment/b2_perturbations/64: Collecting 10 samples in estimated 5.4688 s (440 iterations)
+Benchmarking fim_kernel/one_compartment/b2_perturbations/64: Analyzing
+fim_kernel/one_compartment/b2_perturbations/64
+                        time:   [12.606 ms 12.611 ms 12.615 ms]
+                        change: [+4.7805% +4.8414% +4.8970%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking fim_kernel/one_compartment/d_closed_form/64
+Benchmarking fim_kernel/one_compartment/d_closed_form/64: Warming up for 1.0000 s
+Benchmarking fim_kernel/one_compartment/d_closed_form/64: Collecting 10 samples in estimated 5.0031 s (30k iterations)
+Benchmarking fim_kernel/one_compartment/d_closed_form/64: Analyzing
+fim_kernel/one_compartment/d_closed_form/64
+                        time:   [171.92 µs 171.97 µs 172.05 µs]
+                        change: [+17.120% +17.205% +17.287%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 2 outliers among 10 measurements (20.00%)
+  1 (10.00%) low mild
+  1 (10.00%) high severe
+Benchmarking fim_kernel/one_compartment/c4_profiles/64
+Benchmarking fim_kernel/one_compartment/c4_profiles/64: Warming up for 1.0000 s
+Benchmarking fim_kernel/one_compartment/c4_profiles/64: Collecting 10 samples in estimated 5.0260 s (275 iterations)
+Benchmarking fim_kernel/one_compartment/c4_profiles/64: Analyzing
+fim_kernel/one_compartment/c4_profiles/64
+                        time:   [18.272 ms 18.272 ms 18.274 ms]
+                        change: [+32.966% +33.003% +33.055%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 3 outliers among 10 measurements (30.00%)
+  1 (10.00%) low severe
+  1 (10.00%) high mild
+  1 (10.00%) high severe
+Benchmarking fim_kernel/one_compartment/c8_profiles/64
+Benchmarking fim_kernel/one_compartment/c8_profiles/64: Warming up for 1.0000 s
+Benchmarking fim_kernel/one_compartment/c8_profiles/64: Collecting 10 samples in estimated 5.3862 s (495 iterations)
+Benchmarking fim_kernel/one_compartment/c8_profiles/64: Analyzing
+fim_kernel/one_compartment/c8_profiles/64
+                        time:   [10.882 ms 10.885 ms 10.887 ms]
+                        change: [+2.0040% +2.4747% +2.9106%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/one_compartment/a_model/1024
+Benchmarking fim_kernel/one_compartment/a_model/1024: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 14.0s.
+Benchmarking fim_kernel/one_compartment/a_model/1024: Collecting 10 samples in estimated 14.020 s (10 iterations)
+Benchmarking fim_kernel/one_compartment/a_model/1024: Analyzing
+fim_kernel/one_compartment/a_model/1024
+                        time:   [1.3979 s 1.3982 s 1.3987 s]
+                        change: [+22.105% +22.140% +22.179%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 2 outliers among 10 measurements (20.00%)
+  2 (20.00%) high severe
+Benchmarking fim_kernel/one_compartment/b_scalar/1024
+Benchmarking fim_kernel/one_compartment/b_scalar/1024: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 8.6s.
+Benchmarking fim_kernel/one_compartment/b_scalar/1024: Collecting 10 samples in estimated 8.6278 s (10 iterations)
+Benchmarking fim_kernel/one_compartment/b_scalar/1024: Analyzing
+fim_kernel/one_compartment/b_scalar/1024
+                        time:   [862.02 ms 862.19 ms 862.37 ms]
+                        change: [+12.919% +12.943% +12.968%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/one_compartment/b2_perturbations/1024
+Benchmarking fim_kernel/one_compartment/b2_perturbations/1024: Warming up for 1.0000 s
+Benchmarking fim_kernel/one_compartment/b2_perturbations/1024: Collecting 10 samples in estimated 5.9673 s (30 iterations)
+Benchmarking fim_kernel/one_compartment/b2_perturbations/1024: Analyzing
+fim_kernel/one_compartment/b2_perturbations/1024
+                        time:   [201.71 ms 201.73 ms 201.75 ms]
+                        change: [+3.8586% +4.3077% +4.7316%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking fim_kernel/one_compartment/d_closed_form/1024
+Benchmarking fim_kernel/one_compartment/d_closed_form/1024: Warming up for 1.0000 s
+Benchmarking fim_kernel/one_compartment/d_closed_form/1024: Collecting 10 samples in estimated 5.1283 s (1925 iterations)
+Benchmarking fim_kernel/one_compartment/d_closed_form/1024: Analyzing
+fim_kernel/one_compartment/d_closed_form/1024
+                        time:   [2.7107 ms 2.7122 ms 2.7140 ms]
+                        change: [+16.647% +16.755% +16.861%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/one_compartment/c4_profiles/1024
+Benchmarking fim_kernel/one_compartment/c4_profiles/1024: Warming up for 1.0000 s
+Benchmarking fim_kernel/one_compartment/c4_profiles/1024: Collecting 10 samples in estimated 5.8466 s (20 iterations)
+Benchmarking fim_kernel/one_compartment/c4_profiles/1024: Analyzing
+fim_kernel/one_compartment/c4_profiles/1024
+                        time:   [292.37 ms 292.47 ms 292.58 ms]
+                        change: [+32.989% +33.054% +33.119%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/one_compartment/c8_profiles/1024
+Benchmarking fim_kernel/one_compartment/c8_profiles/1024: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 9.6s or enable flat sampling.
+Benchmarking fim_kernel/one_compartment/c8_profiles/1024: Collecting 10 samples in estimated 9.5769 s (55 iterations)
+Benchmarking fim_kernel/one_compartment/c8_profiles/1024: Analyzing
+fim_kernel/one_compartment/c8_profiles/1024
+                        time:   [174.10 ms 174.12 ms 174.14 ms]
+                        change: [+3.1361% +3.1556% +3.1748%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/one_compartment/b_scalar/4096
+Benchmarking fim_kernel/one_compartment/b_scalar/4096: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 34.5s.
+Benchmarking fim_kernel/one_compartment/b_scalar/4096: Collecting 10 samples in estimated 34.500 s (10 iterations)
+Benchmarking fim_kernel/one_compartment/b_scalar/4096: Analyzing
+fim_kernel/one_compartment/b_scalar/4096
+                        time:   [3.4492 s 3.4497 s 3.4503 s]
+                        change: [+12.939% +12.970% +12.996%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/one_compartment/b2_perturbations/4096
+Benchmarking fim_kernel/one_compartment/b2_perturbations/4096: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 8.0s.
+Benchmarking fim_kernel/one_compartment/b2_perturbations/4096: Collecting 10 samples in estimated 7.9539 s (10 iterations)
+Benchmarking fim_kernel/one_compartment/b2_perturbations/4096: Analyzing
+fim_kernel/one_compartment/b2_perturbations/4096
+                        time:   [806.77 ms 806.89 ms 807.00 ms]
+                        change: [+3.2406% +3.6772% +4.1447%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/one_compartment/d_closed_form/4096
+Benchmarking fim_kernel/one_compartment/d_closed_form/4096: Warming up for 1.0000 s
+Benchmarking fim_kernel/one_compartment/d_closed_form/4096: Collecting 10 samples in estimated 5.2546 s (495 iterations)
+Benchmarking fim_kernel/one_compartment/d_closed_form/4096: Analyzing
+fim_kernel/one_compartment/d_closed_form/4096
+                        time:   [10.814 ms 10.823 ms 10.829 ms]
+                        change: [+11.773% +11.892% +12.002%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/one_compartment/c4_profiles/4096
+Benchmarking fim_kernel/one_compartment/c4_profiles/4096: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 11.7s.
+Benchmarking fim_kernel/one_compartment/c4_profiles/4096: Collecting 10 samples in estimated 11.695 s (10 iterations)
+Benchmarking fim_kernel/one_compartment/c4_profiles/4096: Analyzing
+fim_kernel/one_compartment/c4_profiles/4096
+                        time:   [1.1695 s 1.1696 s 1.1698 s]
+                        change: [+33.027% +33.052% +33.081%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/one_compartment/c8_profiles/4096
+Benchmarking fim_kernel/one_compartment/c8_profiles/4096: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 7.0s.
+Benchmarking fim_kernel/one_compartment/c8_profiles/4096: Collecting 10 samples in estimated 6.9677 s (10 iterations)
+Benchmarking fim_kernel/one_compartment/c8_profiles/4096: Analyzing
+fim_kernel/one_compartment/c8_profiles/4096
+                        time:   [696.31 ms 696.35 ms 696.39 ms]
+                        change: [+2.7431% +3.0169% +3.2170%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+
+Benchmarking fim_kernel/two_compartment/a_model/64
+Benchmarking fim_kernel/two_compartment/a_model/64: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 7.9s or enable flat sampling.
+Benchmarking fim_kernel/two_compartment/a_model/64: Collecting 10 samples in estimated 7.8994 s (55 iterations)
+Benchmarking fim_kernel/two_compartment/a_model/64: Analyzing
+fim_kernel/two_compartment/a_model/64
+                        time:   [144.27 ms 144.34 ms 144.41 ms]
+                        change: [+19.852% +19.968% +20.088%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 2 outliers among 10 measurements (20.00%)
+  1 (10.00%) high mild
+  1 (10.00%) high severe
+Benchmarking fim_kernel/two_compartment/b_scalar/64
+Benchmarking fim_kernel/two_compartment/b_scalar/64: Warming up for 1.0000 s
+Benchmarking fim_kernel/two_compartment/b_scalar/64: Collecting 10 samples in estimated 9.3700 s (110 iterations)
+Benchmarking fim_kernel/two_compartment/b_scalar/64: Analyzing
+fim_kernel/two_compartment/b_scalar/64
+                        time:   [85.168 ms 85.191 ms 85.207 ms]
+                        change: [+6.3412% +6.3752% +6.4098%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/two_compartment/b2_perturbations/64
+Benchmarking fim_kernel/two_compartment/b2_perturbations/64: Warming up for 1.0000 s
+Benchmarking fim_kernel/two_compartment/b2_perturbations/64: Collecting 10 samples in estimated 5.2730 s (440 iterations)
+Benchmarking fim_kernel/two_compartment/b2_perturbations/64: Analyzing
+fim_kernel/two_compartment/b2_perturbations/64
+                        time:   [11.979 ms 11.980 ms 11.981 ms]
+                        change: [-54.510% -54.478% -54.451%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking fim_kernel/two_compartment/c4_profiles/64
+Benchmarking fim_kernel/two_compartment/c4_profiles/64: Warming up for 1.0000 s
+Benchmarking fim_kernel/two_compartment/c4_profiles/64: Collecting 10 samples in estimated 6.5749 s (220 iterations)
+Benchmarking fim_kernel/two_compartment/c4_profiles/64: Analyzing
+fim_kernel/two_compartment/c4_profiles/64
+                        time:   [29.885 ms 29.886 ms 29.889 ms]
+                        change: [+25.748% +25.814% +25.858%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking fim_kernel/two_compartment/c8_profiles/64
+Benchmarking fim_kernel/two_compartment/c8_profiles/64: Warming up for 1.0000 s
+Benchmarking fim_kernel/two_compartment/c8_profiles/64: Collecting 10 samples in estimated 5.9012 s (330 iterations)
+Benchmarking fim_kernel/two_compartment/c8_profiles/64: Analyzing
+fim_kernel/two_compartment/c8_profiles/64
+                        time:   [17.877 ms 17.888 ms 17.894 ms]
+                        change: [-2.4445% -2.0294% -1.5951%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Benchmarking fim_kernel/two_compartment/a_model/1024
+Benchmarking fim_kernel/two_compartment/a_model/1024: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 23.0s.
+Benchmarking fim_kernel/two_compartment/a_model/1024: Collecting 10 samples in estimated 22.987 s (10 iterations)
+Benchmarking fim_kernel/two_compartment/a_model/1024: Analyzing
+fim_kernel/two_compartment/a_model/1024
+                        time:   [2.3090 s 2.3092 s 2.3094 s]
+                        change: [+20.309% +20.354% +20.385%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/two_compartment/b_scalar/1024
+Benchmarking fim_kernel/two_compartment/b_scalar/1024: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 13.6s.
+Benchmarking fim_kernel/two_compartment/b_scalar/1024: Collecting 10 samples in estimated 13.643 s (10 iterations)
+Benchmarking fim_kernel/two_compartment/b_scalar/1024: Analyzing
+fim_kernel/two_compartment/b_scalar/1024
+                        time:   [1.3632 s 1.3637 s 1.3643 s]
+                        change: [+6.3346% +6.4001% +6.4585%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/two_compartment/b2_perturbations/1024
+Benchmarking fim_kernel/two_compartment/b2_perturbations/1024: Warming up for 1.0000 s
+Benchmarking fim_kernel/two_compartment/b2_perturbations/1024: Collecting 10 samples in estimated 5.7509 s (30 iterations)
+Benchmarking fim_kernel/two_compartment/b2_perturbations/1024: Analyzing
+fim_kernel/two_compartment/b2_perturbations/1024
+                        time:   [191.66 ms 191.68 ms 191.71 ms]
+                        change: [-54.495% -54.461% -54.432%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking fim_kernel/two_compartment/c4_profiles/1024
+Benchmarking fim_kernel/two_compartment/c4_profiles/1024: Warming up for 1.0000 s
+Benchmarking fim_kernel/two_compartment/c4_profiles/1024: Collecting 10 samples in estimated 9.5624 s (20 iterations)
+Benchmarking fim_kernel/two_compartment/c4_profiles/1024: Analyzing
+fim_kernel/two_compartment/c4_profiles/1024
+                        time:   [478.13 ms 478.19 ms 478.27 ms]
+                        change: [+25.854% +25.883% +25.906%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/two_compartment/c8_profiles/1024
+Benchmarking fim_kernel/two_compartment/c8_profiles/1024: Warming up for 1.0000 s
+Benchmarking fim_kernel/two_compartment/c8_profiles/1024: Collecting 10 samples in estimated 5.7222 s (20 iterations)
+Benchmarking fim_kernel/two_compartment/c8_profiles/1024: Analyzing
+fim_kernel/two_compartment/c8_profiles/1024
+                        time:   [286.01 ms 286.12 ms 286.24 ms]
+                        change: [-1.6559% -1.2943% -0.9781%] (p = 0.00 < 0.05)
+                        Change within noise threshold.
+Benchmarking fim_kernel/two_compartment/b_scalar/4096
+Benchmarking fim_kernel/two_compartment/b_scalar/4096: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 54.5s.
+Benchmarking fim_kernel/two_compartment/b_scalar/4096: Collecting 10 samples in estimated 54.491 s (10 iterations)
+Benchmarking fim_kernel/two_compartment/b_scalar/4096: Analyzing
+fim_kernel/two_compartment/b_scalar/4096
+                        time:   [5.4499 s 5.4518 s 5.4535 s]
+                        change: [+6.3135% +6.3546% +6.3900%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/two_compartment/b2_perturbations/4096
+Benchmarking fim_kernel/two_compartment/b2_perturbations/4096: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 7.7s.
+Benchmarking fim_kernel/two_compartment/b2_perturbations/4096: Collecting 10 samples in estimated 7.6673 s (10 iterations)
+Benchmarking fim_kernel/two_compartment/b2_perturbations/4096: Analyzing
+fim_kernel/two_compartment/b2_perturbations/4096
+                        time:   [766.64 ms 766.89 ms 767.20 ms]
+                        change: [-54.596% -54.501% -54.428%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+Benchmarking fim_kernel/two_compartment/c4_profiles/4096
+Benchmarking fim_kernel/two_compartment/c4_profiles/4096: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 19.1s.
+Benchmarking fim_kernel/two_compartment/c4_profiles/4096: Collecting 10 samples in estimated 19.127 s (10 iterations)
+Benchmarking fim_kernel/two_compartment/c4_profiles/4096: Analyzing
+fim_kernel/two_compartment/c4_profiles/4096
+                        time:   [1.9128 s 1.9130 s 1.9133 s]
+                        change: [+25.861% +25.885% +25.907%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Benchmarking fim_kernel/two_compartment/c8_profiles/4096
+Benchmarking fim_kernel/two_compartment/c8_profiles/4096: Warming up for 1.0000 s
+
+Warning: Unable to complete 10 samples in 5.0s. You may wish to increase target time to 11.4s.
+Benchmarking fim_kernel/two_compartment/c8_profiles/4096: Collecting 10 samples in estimated 11.444 s (10 iterations)
+Benchmarking fim_kernel/two_compartment/c8_profiles/4096: Analyzing
+fim_kernel/two_compartment/c8_profiles/4096
+                        time:   [1.1438 s 1.1441 s 1.1444 s]
+                        change: [-1.8167% -1.4557% -1.1361%] (p = 0.00 < 0.05)
+                        Performance has improved.
+
