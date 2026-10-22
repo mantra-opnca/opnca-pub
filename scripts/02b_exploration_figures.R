@@ -64,7 +64,7 @@ save_fig(
   notes = paste(
     "Cycle by which each claim of the exploration was handled, read along the arrows from 1 to 6; the revised claim or stopped branch is the starting point of the next hypothesis.",
     "Each step left an artifact (specification, test, protocol, raw measurements, or change of wording), and the examples are those of this project.",
-    "The criteria were operational choices of this project and are not proposed as general standards."
+    "The criteria were operational choices of this project."
   ),
   abbrevs = c("NCA", "BLQ")
 )

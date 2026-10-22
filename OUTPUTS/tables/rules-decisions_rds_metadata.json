@@ -77,24 +77,24 @@
   },
   "source_meta": {
     "type": "script",
-    "creation_author": "FILE NOT TRACKED BY GIT",
-    "latest_author": "FILE NOT TRACKED BY GIT",
+    "creation_author": "John Prybylski <jprybylski@gmail.com>",
+    "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01c_exploration_tables.R",
-    "creation_time": "FILE NOT TRACKED BY GIT",
-    "latest_time": "2026-10-21 23:22:12"
+    "creation_time": "2026-10-22 03:22:47",
+    "latest_time": "2026-10-22 03:22:47"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/rules-decisions.rds",
-    "creation_time": "2026-10-21 23:22:12",
+    "creation_time": "2026-10-22 08:02:27",
     "file_type": "rds",
     "meta_type": "NA",
-    "hash": "8d2a07d2ed4cbe9bbe608b40f0909309329d6063281aa44e7758b2fbcb8e1dd1",
+    "hash": "9586f8a567d5f25abbdfcaa6ae00e00cdb4942add4ca83687b409a90a337c889",
     "table1": false,
     "footnotes": {
       "equations": [],
       "notes": [
-        "Rules that governed the agent-assisted work, with the operational criterion of each, when it was established, the evidence it produced, and the decision it supported. The kind and date of each entry are read from the commit record. Constitutive rules were written in the specification and project guide before the comparison they govern. Pre-run declarations were committed before the run. Controls added after a first look are marked and were logged as deviations. Thresholds were set by the author after earlier comparisons had found no benefit and are decision rules of this project, not preregistered or general standards."
+        "Rules that governed the agent-assisted work, with the operational criterion of each, when it was established, the evidence it produced, and the decision it supported. The kind and date of each entry are read from the commit record. Constitutive rules were written in the specification and project guide before the comparison they govern. Pre-run declarations were committed before the run. Controls added after a first look are marked and were logged as deviations. Thresholds were set by the author after earlier comparisons had found no benefit and are local decision rules; none was preregistered."
       ],
       "abbreviations": []
     }

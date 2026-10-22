@@ -77,19 +77,19 @@
   },
   "source_meta": {
     "type": "script",
-    "creation_author": "FILE NOT TRACKED BY GIT",
-    "latest_author": "FILE NOT TRACKED BY GIT",
+    "creation_author": "John Prybylski <jprybylski@gmail.com>",
+    "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01c_exploration_tables.R",
-    "creation_time": "FILE NOT TRACKED BY GIT",
-    "latest_time": "2026-10-21 23:22:12"
+    "creation_time": "2026-10-22 03:22:47",
+    "latest_time": "2026-10-22 03:22:47"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/claims-audit.rds",
-    "creation_time": "2026-10-21 23:22:12",
+    "creation_time": "2026-10-22 08:02:26",
     "file_type": "rds",
     "meta_type": "NA",
-    "hash": "b9b5bd5694437e77dec115dca8063ce60df394b774a2ea92d088c1249953c142",
+    "hash": "8e174b4c6a78b91b07c1628e40679a4fbdac65995c6fa22d80b7d1d003c0305c",
     "table1": false,
     "footnotes": {
       "equations": [],

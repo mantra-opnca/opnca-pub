@@ -77,24 +77,24 @@
   },
   "source_meta": {
     "type": "script",
-    "creation_author": "FILE NOT TRACKED BY GIT",
-    "latest_author": "FILE NOT TRACKED BY GIT",
+    "creation_author": "John Prybylski <jprybylski@gmail.com>",
+    "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01c_exploration_tables.R",
-    "creation_time": "FILE NOT TRACKED BY GIT",
-    "latest_time": "2026-10-21 23:22:12"
+    "creation_time": "2026-10-22 03:22:47",
+    "latest_time": "2026-10-22 03:22:47"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/software-status.rds",
-    "creation_time": "2026-10-21 23:22:12",
+    "creation_time": "2026-10-22 08:02:27",
     "file_type": "rds",
     "meta_type": "NA",
-    "hash": "d25f52e89643776004423e1b299e96bde4728b8dcd903202d1f17409411a1bb0",
+    "hash": "a0261ca5a371f8ed00a5e1618c47e6667ed4423e26cbde18d3a0bc301d26efbe",
     "table1": false,
     "footnotes": {
       "equations": [],
       "notes": [
-        "Parts of the software and the evidence for each. The existence of code is not evidence that a part is validated, and none of this is a claim of regulatory qualification."
+        "Parts of the software and the evidence for each. Code that exists has not necessarily been validated, and no regulatory qualification is claimed."
       ],
       "abbreviations": []
     }

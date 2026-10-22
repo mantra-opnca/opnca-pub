@@ -49,16 +49,16 @@
   },
   "source_meta": {
     "type": "script",
-    "creation_author": "FILE NOT TRACKED BY GIT",
-    "latest_author": "FILE NOT TRACKED BY GIT",
+    "creation_author": "John Prybylski <jprybylski@gmail.com>",
+    "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/02b_exploration_figures.R",
-    "creation_time": "FILE NOT TRACKED BY GIT",
-    "latest_time": "2026-10-21 23:22:13"
+    "creation_time": "2026-10-22 03:22:47",
+    "latest_time": "2026-10-22 03:22:47"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/figures/evidence-cycle.png",
-    "creation_time": "2026-10-21 23:22:13",
+    "creation_time": "2026-10-22 08:02:27",
     "file_type": "png",
     "meta_type": "NA",
     "hash": "664b6cad3598474ddd23b8292be4257929de528e183bb167d16caca6ebe72827",
@@ -66,7 +66,7 @@
     "footnotes": {
       "equations": [],
       "notes": [
-        "Cycle by which each claim of the exploration was handled, read along the arrows from 1 to 6; the revised claim or stopped branch is the starting point of the next hypothesis. Each step left an artifact (specification, test, protocol, raw measurements, or change of wording), and the examples are those of this project. The criteria were operational choices of this project and are not proposed as general standards."
+        "Cycle by which each claim of the exploration was handled, read along the arrows from 1 to 6; the revised claim or stopped branch is the starting point of the next hypothesis. Each step left an artifact (specification, test, protocol, raw measurements, or change of wording), and the examples are those of this project. The criteria were operational choices of this project."
       ],
       "abbreviations": [
         "NCA",
