@@ -132,8 +132,8 @@ accurate. A positive result is reported with its conditions (which kernel, which
   profile-wise kernel on the default build, below the 1.5 threshold; FIM, morphometry and outlier modules were dropped from the search.
 - E3: autograd reproduces the hand-derived derivatives (about 1e-9) in far fewer lines, but is wrong near ties of consecutive concentrations
   without the special case the hand-derived code has, and a lean scalar loop was 2.3 times faster than batched autograd. The cost arm was
-  first timed once on the author's laptop under load; it was repeated on a quiet c3-standard-4 VM on 2026-10-22 (see Deviations): 4.0
-  and 2.2 times at 1,000 and 10,000 subjects.
+  first timed once on a machine that was not dedicated to the benchmark; it was repeated on a c3-standard-4 VM on 2026-10-22 (see
+  Deviations), which supersedes the first timing: 4.0 and 2.2 times at 1,000 and 10,000 subjects.
 - E4: on a consumer GPU the tensor-operation route was 1.7 to 2.2 times as fast as the all-core CPU in float64 (below the 3-times rule), 19
   times in float32 when compiled; a hand-written kernel was 4.9 times (float64) and 68 times (float32). No benefit of the formulation as such.
 - The manuscript reports these once, as results, and makes no claim that the formulation is faster or more accurate.
@@ -167,7 +167,7 @@ accurate. A positive result is reported with its conditions (which kernel, which
   within 7% for the arms compared. Rust uses ln/exp from the platform libm in both precisions; PyTorch GPU uses its own CUDA math.
 - 2026-10-22, after the search was closed: the E3 script was run again, unchanged, on a throwaway c3-standard-4 VM
   (`scripts/cloud_e3_cost.sh`; opnca f4d3cfc, torch 2.14.1+cpu, one thread, us-east1-b) so that the cost arm no longer rests on one timing on a
-  loaded laptop. Correctness and agreement are unchanged (gradients agree to 4e-15 or better). The lean scalar loop was 4.0 times
-  (1,000 subjects) and 2.2 times (10,000) as fast as batched autograd, against 4.2 and 2.35 on the laptop; the library's per-subject loop
-  was 5.1 and 5.0 times slower than the lean loop (5.7 and 5.5). The direction and the decision are the same. The VM result is
-  `OUTPUTS/tensor_win/e3_gradients_vm.json` (with `e3_vm_machine.txt`, `e3_vm_run.log`); the laptop file is kept as the first record.
+  machine that was not dedicated to it. Correctness and agreement are unchanged (gradients agree to 4e-15 or better). The lean scalar loop was 4.0 times
+  (1,000 subjects) and 2.2 times (10,000) as fast as batched autograd, against 4.2 and 2.35 in the first timing; the library's per-subject loop
+  was 5.1 and 5.0 times slower than the lean loop. The direction and the decision are the same. The VM result is
+  `OUTPUTS/tensor_win/e3_gradients_vm.json` (with `e3_vm_machine.txt`, `e3_vm_run.log`); the first file is kept as the first record.

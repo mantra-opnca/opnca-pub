@@ -1,0 +1,5 @@
+condition,changed,plan_hash,input_hash,rows,plan_hash_same_as_base,input_hash_same_as_base,opnca
+"Tensor engine, default policies",None,c99bf59ee0bd,11a44d761680,36,True,True,opnca 0.1.4
+"Reference engine, default policies",Engine,c99bf59ee0bd,11a44d761680,36,True,True,opnca 0.1.4
+"Tensor engine, one concentration changed",Data,c99bf59ee0bd,9c4ea2e1695a,36,True,False,opnca 0.1.4
+"Tensor engine, post-dose BLQ rule changed",Policy,a86b0fc59461,11a44d761680,36,False,True,opnca 0.1.4

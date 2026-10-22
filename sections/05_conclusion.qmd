@@ -1,7 +1,7 @@
 # Conclusion {#sec-conclusion}
 
 <!--
-Prose draft; the outline it replaces is in git history. AAPS: a brief paragraph of 3 to 4 sentences.
+Prose draft. AAPS: a brief paragraph of 3 to 4 sentences.
 -->
 
-Conventional \gls{NCA} could be written as a whole-batch computation over tensors of concentration, actual time, and observation masks, and an implementation reproduced the results of established tools and closed-form solutions. Terminal-slope selection then needed linear instead of quadratic work, a saving that comes from the mathematics and appears at lengths beyond conventional profiles, and tensor execution gave no gain over a matched profile-wise implementation. The formulation is thus feasible and cost-neutral for \gls{NCA} itself, and as an input to machine learning or on the hardware tried it gave no benefit over a matched profile-wise implementation; the value of its explicit policies and single data object was not measured.
+Conventional \gls{NCA} could be written as a whole-batch computation over tensors of concentration, actual time, and observation masks, and an implementation reproduced the results of established tools and closed-form solutions. Terminal-slope selection then needed linear instead of quadratic work, a saving that comes from the mathematics and that a profile-wise program shares, whereas no advantage of tensor execution was found in the settings examined. The rules, matched controls, and thresholds that governed the agent-assisted work, with the dates they were recorded, are documented and changed several initially favorable conclusions. The investigation left software whose results carry their own provenance, and no claim is made about the effort that it saved.

@@ -1,0 +1,180 @@
+---
+title: "Supplemental 4: Record of the exploration"
+bibliography: ../references.bib
+csl: ../csl/aaps-vancouver.csl
+format:
+  docx:
+    reference-doc: ../templates/aaps-reference-supplement.docx
+execute:
+  echo: false
+  warning: false
+  freeze: false
+---
+
+```{r}
+#| label: setup
+root <- normalizePath("..")
+stopifnot(basename(root) == "publication")
+knitr::opts_knit$set(root.dir = root)
+fct <- local({ owd <- setwd(root); on.exit(setwd(owd)); e <- new.env(); sys.source("scripts/facts.R", envir = e); e$fct })
+library(flextable)
+style_ft <- function(ft, widths) {
+  ft |>
+    set_table_properties(layout = "fixed") |> width(width = widths) |>
+    align(align = "left", part = "all") |> bold(part = "header") |> bg(bg = "#D9D9D9", part = "header") |>
+    border_outer() |> border_inner_h() |> border_inner_v() |>
+    font(fontname = "Times New Roman", part = "all") |> fontsize(size = 8, part = "all") |>
+    valign(valign = "top", part = "all") |> padding(padding = 2, part = "all")
+}
+protocol_section <- function(file, heading) {
+  x <- readLines(file.path(root, "scripts", file), warn = FALSE)
+  start <- grep(paste0("^## ", heading), x)[1]
+  end <- grep("^## ", x); end <- end[end > start]; end <- if (length(end)) end[1] - 1 else length(x)
+  paste(x[(start + 1):end], collapse = "\n")
+}
+```
+
+# Scope
+
+This document records how the claims of the main text were reached: the dated sequence of rules, protocols, controls, and corrections; the thresholds and deviations of the protocols; the audit of how terminal candidates are evaluated in open-source implementations; the evidence behind each part of the software; and a demonstration of the two hashes of the result provenance. The dates and commit identifiers were read from the repositories. The entries are the investigator's classification of what was recorded, and none of it is an external registration.
+
+# Names of the comparisons
+
+The protocols of the project label the comparisons with short codes, which the main text replaces by descriptive names (Table S4.1).
+
+```{r}
+#| label: key
+#| results: asis
+key <- data.frame(
+  `Name in the main text` = c("Claims audit", "Kernel with profiles in the lanes", "Automatic differentiation", "Graphics processor",
+                              "Networks given tensor tokens or records"),
+  `Label in the protocol` = c("E1", "E2", "E3", "E4", "Data-form experiment (its own protocol)"),
+  `Protocol file` = c("scripts/tensor_win/PROTOCOL.md", "scripts/tensor_win/PROTOCOL.md", "scripts/tensor_win/PROTOCOL.md",
+                      "scripts/tensor_win/PROTOCOL.md", "scripts/ml_data_form/PROTOCOL.md"), check.names = FALSE)
+cat("\n\n**Table S4.1.** Names of the comparisons in the main text and in the protocols.\n\n")
+flextable(key) |> style_ft(c(2.4, 2.2, 2.4))
+```
+
+# Chronology
+
+Table S4.2 lists the commits at which each rule, declaration, control, or correction was recorded, with the date and identifier read from git. The kinds are defined in the note to Table 1 of the main text. The declared comparisons were all run within one day, after the earlier timing comparisons had found no benefit, and the order of the commits is the evidence that a declaration preceded its run.
+
+```{r}
+#| label: chronology
+#| results: asis
+ch <- read.csv(file.path(root, "OUTPUTS", "chronology.csv"), stringsAsFactors = FALSE)
+lab <- c(spec = "Specification and project guide: separately written reference engine, three-condition benchmark, PKNCA not a timing baseline",
+         phase0 = "Sign-off of the first phase by an independent reviewer",
+         ml_protocol = "Protocol of the networks experiment, final for the full run, with the pilot gate applied",
+         ml_endpoints = "Secondary efficiency endpoints declared before the full-run results were analyzed",
+         ml_padded = "Control with records padded once declared, after the first efficiency run",
+         ml_occasions = "Multi-occasion extension declared before it was run",
+         tw_protocol = "Protocol of the search for a benefit: baselines and thresholds declared before the runs",
+         tw_kernel = "Kernel of the lane comparison corrected to the computation the code performs, before it was run",
+         tw_b2 = "Profile-wise comparator with the integrations of one profile in the lanes added, before the run",
+         audit_sim = "Claims audit: the simulation benchmark replaced by three matched arms",
+         audit_figures = "Claims audit: figures re-run on a virtual machine, one ratio withdrawn, the crossover ratio reversed",
+         e2_result = "Result of the lane comparison",
+         e3_lean = "Plain scalar loop added for automatic differentiation after a first look at its cost",
+         e4_arms = "Arms of the graphics-processor trial and clarifications declared before the run",
+         e4_f32 = "Single-precision processor arms added after the first complete run",
+         closed = "Search closed and its outcome recorded in the protocol",
+         input_hash = "Input hash added to the result provenance")
+ch <- ch[order(ch$committed), ]
+tb <- data.frame(Committed = substr(sub("T", " ", ch$committed), 1, 16), Repository = ifelse(ch$repo == "opnca", "opnca", "Publication"),
+                 Commit = ch$hash, Kind = ch$kind, Record = unname(lab[ch$key]), check.names = FALSE)
+cat("\n\n**Table S4.2.** Dated record of rules, declarations, controls, and corrections (local time of the commit).\n\n")
+flextable(tb) |> style_ft(c(1.0, 0.8, 0.6, 0.8, 3.8))
+```
+
+# Protocols, thresholds, and deviations
+
+The protocols fixed, before the runs, the hypotheses, the arms, the matched baselines, and the thresholds below which a result counts as null. Changes made after a run began are listed under Deviations in each protocol, and are reproduced here as recorded.
+
+## Search for a benefit of the tensor formulation
+
+```{r}
+#| label: dev-tw
+#| results: asis
+cat(protocol_section(file.path("tensor_win", "PROTOCOL.md"), "Interpretation"), "\n\n")
+cat("**Deviations**\n\n")
+cat(protocol_section(file.path("tensor_win", "PROTOCOL.md"), "Deviations"), "\n\n")
+```
+
+## Networks given tensor tokens or records
+
+```{r}
+#| label: dev-ml
+#| results: asis
+x <- readLines(file.path(root, "scripts", "ml_data_form", "PROTOCOL.md"), warn = FALSE)
+hyp <- protocol_section(file.path("ml_data_form", "PROTOCOL.md"), "Hypotheses")
+cat("**Hypotheses**\n\n", hyp, "\n\n")
+dev <- grep("^## Deviations", x)
+if (length(dev)) cat("**Deviations**\n\n", protocol_section(file.path("ml_data_form", "PROTOCOL.md"), "Deviations"), "\n\n")
+```
+
+# Terminal candidates in open-source implementations
+
+The versions in Table S4.3 were inspected on 2026-10-21 by reading their source, which is a targeted audit and not a systematic review, a patent search, or an inspection of all branches. In each, the candidate suffixes of a profile were evaluated separately, without reuse of a running sufficient-statistic state across candidates. The documentation of Phoenix WinNonlin, PKanalix, and Pumas describes the selection of terminal points (starting from the last three points and adding earlier ones, scored by adjusted $R^2$) but not the internal update algorithm, so nothing is inferred about it. Backward inclusion of terminal points is established practice, and the contribution of the main text is the evaluation of all eligible OLS suffixes from one reverse accumulation of centered sums [@blelloch1990prefix; @welford1962note; @chan1983algorithms; @pebay2008formulas].
+
+```{r}
+#| label: lambda-audit
+#| results: asis
+la <- read.csv(file.path(root, "OUTPUTS", "lambda_source_audit.csv"), stringsAsFactors = FALSE)
+names(la) <- c("Implementation", "Version", "Commit", "Location", "Behavior")
+cat("\n\n**Table S4.3.** Evaluation of candidate terminal suffixes in the inspected source.\n\n")
+flextable(la) |> style_ft(c(1.3, 0.8, 0.6, 1.5, 2.8))
+```
+
+# Evidence for each part of the software
+
+Table S4.4 relates the capabilities of the software to the evidence in this work. The existence of code is not evidence that a capability is validated, and the table makes no claim of regulatory qualification.
+
+```{r}
+#| label: crosswalk
+#| results: asis
+cw <- data.frame(
+  Area = c("Exposure", "Extrema", "Terminal elimination", "Derived metrics", "Intravenous bolus", "Below-quantification and missing data",
+           "Provenance and hashing", "Censored-likelihood terminal fit", "Multiple imputation", "Steady state and urine",
+           "Bioequivalence and outlier screening", "Associative summaries", "Morphometry, sampling design, regulatory extensions",
+           "Interfaces", "Deferred"),
+  Capability = c("AUC and AUMC by the linear, logarithmic, and linear-up/log-down rules, partial intervals, threshold durations",
+                 "Cmax, Tmax, Cmin, Clast, Tlast", "Adjusted R-squared suffix selection, lambda_z, half-life, extrapolated AUC, percent extrapolated",
+                 "Clearance, volumes, residence time", "Back-extrapolated concentration at the dose time, flagged",
+                 "Rules for pre-dose, post-dose, and terminal samples, bridging of missing and excluded samples",
+                 "Engine, backend, specification hash, input hash, observation counts; array manifest of the tensor export; fixture checksums",
+                 "Interval-censored regression on a terminal window", "Multiple imputation over replicate batches with pooled variance",
+                 "Accumulation, fluctuation, urinary amount, fraction, renal clearance", "Average, replicate, parallel, and general crossover designs; screening tiers",
+                 "Ordered merges, streaming accumulation, segment tree", "Information-geometric screening, optimal sampling times, C-QTc, dose proportionality, metabolite and unbound analyses",
+                 "Command line, R package, export of analysis tensors", "Division of multi-dose profiles, analyst-chosen terminal windows, joins across analytes and periods, accelerator backends"),
+  Evidence = c(sprintf("Closed forms, reference engine, PKNCA and NonCompart (%s tests listed in Supplemental 3)", fct$tests_listed),
+               "The same", "The same, with Theoph and Indometh", "The same, extravascular and intravenous paths", "Closed-form fixtures, Indometh against NonCompart",
+               "Hand-checked cases and fixtures", "Unit tests; the specification hash is the same for both engines and the input hash follows the data (Table S4.5)",
+               "One test against the Tobit half-life method of PKNCA", "Tests of the pooled estimates", "Unit tests", sprintf("%s tests of the suite, not listed in Supplemental 3", fct$tests_not_listed),
+               "Included in the tests not listed in Supplemental 3", "Calibration artifacts, not part of the comparisons", "Tests of the R package; checks of the terminal recordings of the command line", "None"),
+  Status = c("Validated", "Validated", "Validated", "Validated", "Validated", "Validated for conventional paths", "Demonstrated", "Partly validated",
+             "Implemented; a different estimand", "Implemented", "Implemented; not reported", "Implemented; exploratory", "Implemented; exploratory", "Implemented", "Not implemented"),
+  check.names = FALSE)
+cat("\n\n**Table S4.4.** Capabilities of the software, the evidence in this work, and the status of each.\n\n")
+flextable(cw) |> style_ft(c(1.3, 2.3, 2.2, 1.2))
+```
+
+# Provenance demonstration
+
+Table S4.5 shows the hashes of the result rows for the Theoph profiles under four conditions. The hash of the calculation specification (the plan hash) is the same for the tensor and reference engines and changes with a policy, and the hash of the input batch follows the data and not the engine or the policy. Neither hash covers the software version or the toolchain, which are recorded separately in the reproducibility bundle of the repository.
+
+```{r}
+#| label: provenance
+#| results: asis
+pd <- read.csv(file.path(root, "OUTPUTS", "provenance_demo.csv"), stringsAsFactors = FALSE)
+tb <- data.frame(Condition = pd$condition, Changed = pd$changed, `Specification hash` = pd$plan_hash, `Input hash` = pd$input_hash,
+                 `Specification hash as in the first row` = ifelse(pd$plan_hash_same_as_base, "Yes", "No"),
+                 `Input hash as in the first row` = ifelse(pd$input_hash_same_as_base, "Yes", "No"), check.names = FALSE)
+cat("\n\n**Table S4.5.** First 12 hexadecimal digits of the two hashes carried by every result row (", pd$opnca[1], "; Theoph, 12 profiles, Cmax, AUClast, and lambda_z).\n\n", sep = "")
+flextable(tb) |> style_ft(c(2.0, 0.7, 1.0, 1.0, 1.1, 1.1))
+```
+
+# References {.unnumbered}
+
+::: {#refs}
+:::

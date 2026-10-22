@@ -1,5 +1,5 @@
 ---
-pagetitle: "Tensor-Native Operator Noncompartmental Analysis"
+pagetitle: "Castles in the air: Agent-assisted exploration of tensor formulations for noncompartmental analysis"
 bibliography: references.bib
 csl: csl/aaps-vancouver.csl
 indent-headers: false
@@ -37,18 +37,18 @@ open on purpose, not resolved by this restructuring pass.
 -->
 
 ::: {custom-style="Title"}
-Tensor-Native Operator Noncompartmental Analysis
+Castles in the air: Agent-assisted exploration of tensor formulations for noncompartmental analysis
 :::
 
 ## Abstract {.unnumbered}
 
 <!-- AAPS: <=250 words, one paragraph, no subheadings, equations, tables, citations or graphics; two to three sentences each on Introduction, Methods and Materials, Results and Discussion, Conclusion. -->
 
-Noncompartmental analysis (NCA) is conventionally run one profile at a time, whereas algorithms that call it repeatedly hold concentrations and times as arrays. This work asked whether conventional NCA can be formulated as whole-batch operators on tensors of concentrations, actual times, and observation masks (Tensor-Native Operator NCA, TNO-NCA), and whether doing so changes the computation time. Exposure integration and terminal-slope selection by reverse scans were implemented in opnca, checked against closed-form results and open-source tools on simulated profiles, fixtures, and two public data sets, and timed against a separately written profile-wise implementation on `r fct$pl_n_all` processors. Conventional metrics agreed with the other tools to within `r fct$agree_bound`, except where conventions differed. Terminal-slope selection required linear instead of quadratic work through reuse of sums (a `r fct$sm_long`-fold speedup over refitting every suffix at `r fct$T_long` samples), a benefit that a profile-wise program obtains equally; at `r fct$T_typical` samples tensor execution was `r fct$se_typ` times as fast as profile-wise execution, and it was slower from `r fct$T_cross` samples. Analyzing every reduced sampling schedule (`r fct$ss_n_prof_all` reduced profiles) in one call showed median changes in AUC~last~ of `r fct$ss_auc_med_k3_range` after three samples were lost. Networks that predict NCA metrics from sparse samples had equivalent errors with tensor and record inputs in most scenarios, and a lane-batched kernel, automatic differentiation, and a graphics processor gave no benefit of the formulation itself. Conventional NCA can thus be formulated as whole-batch operators without a change in results or time, and a benefit of tensor execution was not found.
+Noncompartmental analysis (NCA) is conventionally run one profile at a time, and whether a formulation as whole-batch tensor operators would be useful was uncertain. This work asked whether such a formulation (Tensor-Native Operator NCA, TNO-NCA) reproduces conventional NCA and offers a practical computational advantage, and it documents how the scientific rules that governed an agent-assisted investigation changed its conclusions. The calculations were implemented in opnca with coding agents under written estimands, a separately written reference engine, matched timing comparisons, and thresholds recorded in protocols before the runs. Conventional metrics agreed with PKNCA and NonCompart to within `r fct$agree_bound`, except where conventions differed. Terminal-slope selection required linear instead of quadratic work through reverse accumulation of sums (a `r fct$sm_long`-fold speedup over refitting every suffix at `r fct$T_long` samples), a benefit that a profile-wise program obtains equally; at `r fct$T_typical` samples tensor execution was `r fct$se_typ` times as fast as profile-wise execution, and it was slower from `r fct$T_cross` samples. A kernel with profiles in vector lanes, automatic differentiation, a graphics processor, and networks given tensor inputs showed no benefit of the formulation itself, and an audit withdrew or relabelled earlier speed figures of the project. The investigation left software whose results carry the engine, a hash of the calculation specification, and a hash of the input, and a dated account of the rules, controls, and corrections. A practical advantage of tensor execution was not found in the settings examined.
 
 ## Keywords {.unnumbered}
 
-noncompartmental analysis; tensor operators; sampling schedules; terminal half-life estimation; batch processing
+noncompartmental analysis; tensor operators; coding agents; terminal half-life estimation; reproducibility
 
 {{< include sections/01_introduction.qmd >}}
 

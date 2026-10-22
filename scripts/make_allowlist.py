@@ -21,6 +21,13 @@ rows = [
  ("sections/03_results.qmd", r"profiles of 24 samples", "design of the exposure sweep"),
  ("sections/03_results.qmd", r"\(95th percentile", "percentile reported in the schedule analysis"),
  ("sections/03_results.qmd", r"BLQ\} sample at 0\.5 h", "the example data"),
+ ("sections/02_materials_and_methods.qmd", r"SHA-256", "name of the hash function"),
+ ("sections/02_materials_and_methods.qmd", r"\((?:64|32)-bit\)", "widths of the floating-point formats"),
+ ("supplement/metrics.qmd", r"5 typical concentration-time profiles", "the example data"),
+ ("supplement/metrics.qmd", r"the 24 h sample", "the example data"),
+ ("supplement/specifications.qmd", r"\(95th percentile", "percentile reported in the schedule analysis"),
+ ("supplement/record.qmd", r"Table 1 of the main text", "table callout"),
+ ("supplement/record.qmd", r"inspected on 2026-10-21", "date of the source audit"),
 ]
 
 rows += [

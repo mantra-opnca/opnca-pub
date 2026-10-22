@@ -1,0 +1,18 @@
+key,repo,hash,committed,kind,subject
+spec,opnca,860a167,2026-08-24T07:59:21-04:00,constitutive,"Scaffold opnca: spec doc, CLAUDE.md, directory layout"
+phase0,opnca,0224ee4,2026-08-24T08:21:22-04:00,constitutive,Close Phase 0: record independent-reviewer sign-off in Current stage
+ml_protocol,pub,70cb40c,2026-10-21T13:20:31-04:00,pre-run,"ML data-form experiment: protocol (final for the full run), simulator, labels, tensors, models, pilot"
+ml_endpoints,pub,8d3ab72,2026-10-21T13:36:08-04:00,pre-run,"ML data-form experiment: declare secondary efficiency endpoints (epochs to early stopping, training time) before the full-run results are analyzed"
+ml_padded,pub,bc6d429,2026-10-21T14:23:58-04:00,post-look,"ML data-form experiment: declare the pre-padded record control (P1p, P2p) before the second efficiency run; archive run 1 outputs"
+ml_occasions,pub,a080970,2026-10-21T14:26:32-04:00,pre-run,"ML data-form experiment: declare the multi-occasion (IOV) extension before it is run; oracle exploration, models, tests"
+tw_protocol,pub,5541b85,2026-10-21T19:21:52-04:00,pre-run,Tensor-benefit search: protocol with baselines and kill thresholds declared before E2-E4 are run; audit benchmark VM script
+tw_kernel,pub,d44f75f,2026-10-21T19:32:56-04:00,pre-run,"Tensor-benefit search: E2 kernel corrected to the RK4 integration with finite-difference Jacobian the code actually performs, before it is run"
+tw_b2,pub,8b152b5,2026-10-21T19:35:29-04:00,pre-run,"Tensor-benefit search: E2 gets a profile-wise interleaved baseline (B2), smaller sizes, before it is run"
+audit_sim,opnca,159c0bb,2026-10-21T19:22:43-04:00,correction,"Speed-claims audit: three matched simulation pipelines, labelled algorithm effects, constant-time subject lookup in the reference engine (#65)"
+audit_figures,opnca,5018367,2026-10-21T19:34:58-04:00,correction,Speed-claims audit: figures re-run on a cloud VM; trajectory-Mahalanobis comparison withdrawn; crossover ratio reversed once the reference lookup is constant-time (#65)
+e2_result,pub,0c10265,2026-10-21T19:55:27-04:00,result,"Tensor-benefit search E2: FIM kernel on a quiet c3-standard-4, default and native builds; analysis"
+e3_lean,pub,f9b6c0d,2026-10-21T19:41:27-04:00,post-look,Tensor-benefit search E3: autograd of tensor-operation NCA against the hand-derived Jacobians; lean scalar baseline added after a first look at the cost arm (logged as a deviation)
+e4_arms,pub,4e12b9a,2026-10-21T20:02:07-04:00,pre-run,"Tensor-benefit search E4: trial-simulation arms (NumPy, PyTorch CPU/GPU eager and compiled, CuPy kernel, scalar Rust) and the pre-run clarifications"
+e4_f32,pub,83239f4,2026-10-21T20:37:58-04:00,post-look,"Tensor-benefit search E4: trial simulation on CPU and the author's RTX 4070 SUPER, float32 CPU baselines added, analysis"
+closed,pub,f178efb,2026-10-21T20:46:40-04:00,result,Tensor-benefit search closed: outcome recorded in the protocol
+input_hash,opnca,f4d3cfc,2026-10-21T21:47:52-04:00,implemented,provenance: input_hash beside plan_hash; both in the CSV output

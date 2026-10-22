@@ -1,0 +1,6 @@
+implementation,version,commit,location,behavior
+PKNCA (CRAN release),0.12.1,72b3b14,R/half.life.R lines 195-227 and 287,Sorts the points by descending time and passes each candidate subset 1:i to the fitter, which calls stats::.lm.fit anew
+PKNCA (development),0.12.1.9002,6e55272,R/half.life.R lines 382-391 and 565,Builds the descending-time data once but still calls the fitter separately for each seq_len(i) subset
+NonCompart (CRAN release),0.8.4,733c65c,R/BestSlope.R and R/Slope.R lines 28-32,Loops over starts and calls Slope on x[i:locLast]; means and centered sums are recomputed for each suffix
+ncappc (CRAN release),1.0.0,90b968e,R/est.nca.R lines 348-361,Loops over suffix starts and calls lm on each suffix
+MetidaNCA (development snapshot),0.8.0,7893180,src/nca.jl lines 358-366 and 120-145,Uses closed-form sums but initializes five sums to zero and loops over the whole suffix for every candidate

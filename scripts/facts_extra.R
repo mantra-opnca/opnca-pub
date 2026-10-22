@@ -72,24 +72,23 @@ claim(fim("one_compartment") < 1.5 && fim("two_compartment") < 1.5, "the lane-ba
 fact("tw_fim_naive", f_range(e2d$c8_vs_b, 1), NA, "e2_fim_kernel_ratios.csv: lane-batched kernel over a plain scalar loop over profiles")
 fact("tw_fim_interleave", f_range(e2d$b2_vs_b, 1), NA, "e2_fim_kernel_ratios.csv: one profile with its independent integrations interleaved over the plain scalar loop")
 
-e3 <- fromJSON(file.path(TW, "e3_gradients.json"))
+e3 <- fromJSON(file.path(TW, "e3_gradients_vm.json"))   # the repeated run on the dedicated virtual machine; correctness, lines, and cost
 agr <- max(unlist(e3$correctness$autograd_vs_rust))
-fact("tw_ad_agree", f_sci(agr, 0), agr, "e3_gradients.json: largest scaled difference between autograd and the hand-derived derivatives (2,000 profiles)")
+fact("tw_ad_agree", f_sci(agr, 0), agr, "e3_gradients_vm.json: largest scaled difference between autograd and the hand-derived derivatives (2,000 profiles)")
 ties <- e3$correctness$near_ties_autograd_vs_rust
-fact("tw_ad_tie_err", f_sig(ties[["1e-09"]]$auc_dc, 2), ties[["1e-09"]]$auc_dc, "e3_gradients.json: scaled difference near a tie of consecutive concentrations (relative difference 1e-9)")
+fact("tw_ad_tie_err", f_sig(ties[["1e-09"]]$auc_dc, 2), ties[["1e-09"]]$auc_dc, "e3_gradients_vm.json: scaled difference near a tie of consecutive concentrations (relative difference 1e-9)")
 claim(ties[["1e-09"]]$auc_dc > 1 && ties[["0.0"]]$auc_dc < 1e-6, "autograd fails near, but not at, ties of consecutive concentrations")
-# the cost arm: first timed on the author's laptop (e3_gradients.json), repeated on a quiet cloud VM (e3_gradients_vm.json), which is the one reported
-e3vm <- fromJSON(file.path(TW, "e3_gradients_vm.json"))
+# the cost arm, on the dedicated cloud VM (e3_gradients_vm.json)
+e3vm <- e3
 auto_over_lean <- function(x, s) x$cost_per_iteration[[s]]$torch_batched_autograd_cpu_1thread_s / x$cost_per_iteration[[s]]$rust_lean_scalar_loop_s
 lib_over_lean <- function(x, s) x$cost_per_iteration[[s]]$rust_library_per_subject_loop_s / x$cost_per_iteration[[s]]$rust_lean_scalar_loop_s
 fact("tw_ad_lean_fold_1k", f_dec(auto_over_lean(e3vm, "1000"), 1), NA, "e3_gradients_vm.json: batched autograd time over a lean scalar loop, 1,000 subjects, quiet cloud VM")
 fact("tw_ad_lean_fold", f_dec(auto_over_lean(e3vm, "10000"), 1), NA, "e3_gradients_vm.json: batched autograd time over a lean scalar loop, 10,000 subjects, quiet cloud VM")
 fact("tw_ad_lib_fold", f_dec(lib_over_lean(e3vm, "10000"), 1), NA, "e3_gradients_vm.json: the library's loop over participants over the lean scalar loop, 10,000 subjects, quiet cloud VM")
-fact("tw_ad_lean_fold_laptop", sprintf("%s and %s", f_dec(auto_over_lean(e3, "1000"), 1), f_dec(auto_over_lean(e3, "10000"), 1)), NA, "e3_gradients.json: the first timing of the same ratio, on the author's laptop under load")
 claim(auto_over_lean(e3vm, "1000") > 1 && auto_over_lean(e3vm, "10000") > 1, "batched autograd was slower than the lean scalar loop on the cloud VM")
 claim(max(unlist(e3vm$correctness$autograd_vs_rust)) < 1e-6, "the repeated run agrees on the gradients")
-loc <- fromJSON(file.path(TW, "e3_gradients.json"))$effort
-fact("tw_ad_lines", sprintf("%d and %d", loc$autograd_lines$hybrid_auc + loc$autograd_lines$lambda_z, loc$hand_derived_lines$hybrid_auc + loc$hand_derived_lines$lambda_z_and_auc_inf_terminal_sensitivity), NA, "e3_gradients.json: lines of the autograd and the hand-derived functions (not like for like)")
+loc <- e3$effort
+fact("tw_ad_lines", sprintf("%d and %d", loc$autograd_lines$hybrid_auc + loc$autograd_lines$lambda_z, loc$hand_derived_lines$hybrid_auc + loc$hand_derived_lines$lambda_z_and_auc_inf_terminal_sensitivity), NA, "e3_gradients_vm.json: lines of the autograd and the hand-derived functions (not like for like)")
 
 e4 <- rd(TW, "e4_speedups.csv"); e4m <- e4[e4$trials == 1e6, ]
 sp <- function(arm) { x <- e4m[e4m$arm == arm, ]; stopifnot(nrow(x) == 1); x$speedup_vs_all_cores_rust }
@@ -97,5 +96,11 @@ fact("tw_gpu_trials", "1,000,000", 1e6, "e4_speedups.csv")
 fact("tw_gpu_f64_eager", f_dec(sp("torch_gpu_f64_eager"), 1), NA, "e4_speedups.csv: PyTorch eager operations on the GPU over all-core Rust, float64, 10^6 trials")
 fact("tw_gpu_f64_kernel", f_dec(sp("cupy_kernel_f64"), 1), NA, "e4_speedups.csv: hand-written kernel on the GPU over all-core Rust, float64")
 fact("tw_gpu_f32_compiled", f_dec(sp("torch_gpu_f32_compiled"), 0), NA, "e4_speedups.csv: compiled PyTorch on the GPU over all-core Rust, float32")
+fact("tw_gpu_f32_kernel", f_dec(sp("cupy_kernel_f32"), 0), NA, "e4_speedups.csv: hand-written kernel on the GPU over all-core Rust, float32")
+fact("ml_equiv_margin", "5%", 0.05, "scripts/ml_data_form/PROTOCOL.md: equivalence margin, declared before the full run")
+fact("ml_effect_margin", "10%", 0.10, "scripts/ml_data_form/PROTOCOL.md: smallest meaningful reduction of the error, declared before the full run")
 fact("tw_gpu_thr", "3", 3, "scripts/tensor_win/PROTOCOL.md: threshold set before the run")
 claim(sp("torch_gpu_f64_eager") < 3 && sp("torch_gpu_f64_compiled") < 3 && sp("cupy_kernel_f64") > 3, "only the hand-written kernel passed the threshold in float64")
+
+# ---------------------------------------------------------------- prior art of the reverse scan (research_notes lambda_prior_art.md, Supplemental 4)
+fact("lz_versions", "PKNCA 0.12.1, NonCompart 0.8.4, ncappc 1.0.0, and a development snapshot of MetidaNCA 0.8.0", NA, "Supplemental 4: source audit of 2026-10-21, versions and commits pinned there")
