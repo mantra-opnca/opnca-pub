@@ -124,6 +124,19 @@ If every experiment is null, the manuscript reports them together, once, as resu
 corrected under E1), next to the equivalence results, and makes no claim that the tensor formulation is faster or more
 accurate. A positive result is reported with its conditions (which kernel, which hardware, which baseline) and nothing wider.
 
+## Outcome (2026-10-21; the search is closed)
+
+- E1: the claims in the repositories were corrected (opnca#65). The simulation "speedup" was input-object construction; the tensor crossover
+  projection is slower than the profile loop; two ratios are algorithm effects.
+- E2: lanes with profiles in the inner dimension were 1.15 times (one-compartment) and 1.45 times (two-compartment) as fast as the better
+  profile-wise kernel on the default build, below the 1.5 threshold; FIM, morphometry and outlier modules were dropped from the search.
+- E3: autograd reproduces the hand-derived derivatives (about 1e-9) in far fewer lines, but is wrong near ties of consecutive concentrations
+  without the special case the hand-derived code has, and a lean scalar loop was 2.3 times faster than batched autograd. The cost arm was
+  timed once on the author's laptop under load and was not repeated on the quiet VM, so only its direction is reported.
+- E4: on a consumer GPU the tensor-operation route was 1.7 to 2.2 times as fast as the all-core CPU in float64 (below the 3-times rule), 19
+  times in float32 when compiled; a hand-written kernel was 4.9 times (float64) and 68 times (float32). No benefit of the formulation as such.
+- The manuscript reports these once, as results, and makes no claim that the formulation is faster or more accurate.
+
 ## Deviations
 
 - 2026-10-21, before E2 was run: arm B2 added (profile-wise lanes over the Jacobian perturbations); N = 16384 replaced by 4096 and 5 steps
