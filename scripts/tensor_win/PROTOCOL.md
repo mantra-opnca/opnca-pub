@@ -139,4 +139,11 @@ accurate. A positive result is reported with its conditions (which kernel, which
   `design-lean`, same results to 1e-15) was added and is the baseline for the formulation; the library loop is reported as it
   stands. The effort comparison counts the functions named in `e3_gradients.py`; the hand-derived terminal function also covers
   AUC_inf and t1/2, so the line counts are not like for like and are reported with that note.
+- 2026-10-21, before E4 was run: the hand-written GPU kernel is a CuPy RawKernel (CUDA C, NVRTC) rather than Numba; one set of 100,000
+  trials of draws is generated and trials beyond that reuse them cyclically (so T = 1e6 is ten passes over the same draws; timing is
+  unaffected, and the agreement and power numbers use the first 100,000); the torch CPU arm is run with 1 and with 20 threads; the GPU
+  chunk is 50,000 trials; the trial has 24 subjects, 12 times (the first at 0), proportional residual error and a relative bioavailability
+  of 1 (reference and test equal); random draws and host-to-device transfer are excluded from the timed region, the transfer is reported
+  separately; 5 repetitions at every size; the machine is the author's Windows PC (i9-10850K, 20 threads, RTX 4070 SUPER) through WSL
+  Ubuntu with torch 2.7.1+cu126.
 
