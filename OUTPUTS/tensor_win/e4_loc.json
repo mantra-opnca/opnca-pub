@@ -1,0 +1,6 @@
+{
+ "numpy": 19,
+ "torch (eager or compiled)": 24,
+ "cupy raw kernel (CUDA C + wrapper)": 59,
+ "scalar rust": 47
+}

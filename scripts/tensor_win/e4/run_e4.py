@@ -92,9 +92,11 @@ for threads in (1, 20):
     data = tuple(torch.from_numpy(x) for x in (eta, iov, eps))
     record(f"torch_cpu_f64_{threads}t", tcpu, data, 5000, to_np=lambda x: x.numpy())
 torch.set_num_threads(20)
+tcpu32 = arms.make_torch("cpu", torch.float32)
+record("torch_cpu_f32_20t", tcpu32, tuple(torch.from_numpy(x).float() for x in (eta, iov, eps)), 5000, to_np=lambda x: x.numpy())
 # ---- Rust scalar arms
-for mode in ("1t", "mt"):
-    name = f"rust_scalar_f64_{mode}"
+for mode in ("1t", "mt", "1t32", "mt32"):
+    name = f"rust_scalar_{'f32' if mode.endswith('32') else 'f64'}_{mode[:2]}"
     if name in skip:
         continue
     results[name] = {}

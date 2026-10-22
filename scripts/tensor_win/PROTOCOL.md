@@ -146,4 +146,9 @@ accurate. A positive result is reported with its conditions (which kernel, which
   of 1 (reference and test equal); random draws and host-to-device transfer are excluded from the timed region, the transfer is reported
   separately; 5 repetitions at every size; the machine is the author's Windows PC (i9-10850K, 20 threads, RTX 4070 SUPER) through WSL
   Ubuntu with torch 2.7.1+cu126.
+- 2026-10-21, E4 as run: a first complete run (archived as `e4_gpu_trial_run1_no_f32_cpu.json`) lacked a float32 CPU baseline, so float32 GPU
+  numbers could not be attributed to the hardware rather than the precision; scalar Rust (1 thread and all threads) and PyTorch CPU
+  float32 arms were added and the whole run repeated (`e4_gpu_trial.json`, the one reported). The PC was not idle: the load average
+  was 3.4 to 4.4 at the start of the repeat and 2.2 to 4.2 during the first (browser and background tasks of the owner); the two runs agree
+  within 7% for the arms compared. Rust uses ln/exp from the platform libm in both precisions; PyTorch GPU uses its own CUDA math.
 
