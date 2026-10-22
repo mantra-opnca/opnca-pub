@@ -53,15 +53,15 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/02b_exploration_figures.R",
     "creation_time": "2026-10-22 03:22:47",
-    "latest_time": "2026-10-22 03:22:47"
+    "latest_time": "2026-10-22 12:02:51"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/figures/evidence-cycle.png",
-    "creation_time": "2026-10-22 08:02:27",
+    "creation_time": "2026-10-22 13:49:26",
     "file_type": "png",
     "meta_type": "NA",
-    "hash": "664b6cad3598474ddd23b8292be4257929de528e183bb167d16caca6ebe72827",
+    "hash": "f9bb8f01263a087f654804953d6c611afa250879aa27238c5290e756aa00bf20",
     "table1": false,
     "footnotes": {
       "equations": [],

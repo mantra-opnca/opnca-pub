@@ -34,17 +34,7 @@ For terminal-slope selection, the time per profile-sample was `r fct$ns_small_ra
 
 As an example of a workload that suits one call, all `r fct$ss_n_prof` reduced sampling schedules of the Theoph participants were analyzed together (Supplemental 2). The profile-wise reference engine and the tensor engine, with either exposure layout, took as long as one another in the same call, and one call per profile through the same interface took about `r fct$ic_fold_theoph` times as long, so the saving was that of a single call.
 
-### Controls that changed the conclusions {#sec-results-further}
-
-Five speed statements in the project repositories did not survive a matched comparison ({{< crossref "TblAudit" >}}). The simulation pipeline that appeared several times faster as a tensor-resident computation had been compared with a baseline that built an input object for every profile, and with matched arms the whole-batch call was slower than the scalar loops. The gradient and tridiagonal-solve gains were algorithm effects that a profile-wise program shares, the crossover projection was slower than the profile loop once the reference looked up profiles in constant time, and one ratio was withdrawn.
-
-{{< tbl_caption "TblAudit" "Speed statements in the project repositories withdrawn or relabelled by the audit, with the matched re-run" >}}
-
-{rpfy}:claims-audit.rds
-
-```{=openxml}
-<w:p/>
-```
+### Comparisons beyond the calculation {#sec-results-further}
 
 The comparisons beyond the calculation are summarized in {{< crossref "TblExplore" >}} and {{< crossref "FigExplore" >}}. The kernel with profiles in the lanes was `r fct$tw_fim_1c` and `r fct$tw_fim_2c` times as fast as the better profile-wise kernel, below the `r fct$tw_fim_thr` set in advance and, in the two-compartment model, slower with native code; over a plain scalar loop the gain was `r fct$tw_fim_naive`, of which interleaving the integrations of one profile gave `r fct$tw_fim_interleave` without batching profiles. Automatic differentiation agreed with the hand-derived derivatives (`r fct$tw_ad_agree`) in fewer lines (`r fct$tw_ad_lines`, not a like-for-like count) but failed near ties of consecutive concentrations (an error of `r fct$tw_ad_tie_err` times the largest derivative when they differed by a relative $10^{-9}$), and its iteration took `r fct$tw_ad_lean_fold_1k` and `r fct$tw_ad_lean_fold` times as long as a plain scalar loop. On the graphics processor in double precision, tensor operations were `r fct$tw_gpu_f64_eager` times as fast as all processor cores and a hand-written kernel `r fct$tw_gpu_f64_kernel` times; in single precision the compiled tensor operations were `r fct$tw_gpu_f32_compiled` times and the hand-written kernel `r fct$tw_gpu_f32_kernel` times as fast as the cores in that precision.
 

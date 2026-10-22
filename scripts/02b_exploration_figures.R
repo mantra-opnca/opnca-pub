@@ -35,7 +35,7 @@ steps <- data.frame(
               "Closed forms, a separately\nwritten engine, PKNCA and\nNonCompart",
               "Same language, flags,\nprecision, threads and policy;\nrefit, rolling and tensor",
               "Threshold recorded in a\nlocal protocol before the run",
-              "Gain credited to reuse of\nsums; speed claims\nrelabelled or withdrawn"),
+              "Gain credited to reuse of\nsums; the attribution to\ntensor execution withdrawn"),
   col = c(1, 2, 3, 3, 2, 1), row = c(1, 1, 1, 2, 2, 2), stringsAsFactors = FALSE)
 bw <- 1.85; bh <- 1.45; gap_x <- 0.45
 steps$xmin <- (steps$col - 1) * (bw + gap_x); steps$xmax <- steps$xmin + bw

@@ -62,12 +62,12 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/02b_exploration_figures.R",
     "creation_time": "2026-10-22 03:22:47",
-    "latest_time": "2026-10-22 03:22:47"
+    "latest_time": "2026-10-22 12:02:51"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/figures/exploration-comparisons.png",
-    "creation_time": "2026-10-22 08:02:28",
+    "creation_time": "2026-10-22 13:49:27",
     "file_type": "png",
     "meta_type": "NA",
     "hash": "dd08c2e23f38c9a623dcb588f01733fa1f72b7133c631597d38b0602ed5d3622",

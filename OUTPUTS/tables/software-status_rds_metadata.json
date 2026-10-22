@@ -81,12 +81,12 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01c_exploration_tables.R",
     "creation_time": "2026-10-22 03:22:47",
-    "latest_time": "2026-10-22 03:22:47"
+    "latest_time": "2026-10-22 12:02:51"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/software-status.rds",
-    "creation_time": "2026-10-22 08:02:27",
+    "creation_time": "2026-10-22 13:49:25",
     "file_type": "rds",
     "meta_type": "NA",
     "hash": "a0261ca5a371f8ed00a5e1618c47e6667ed4423e26cbde18d3a0bc301d26efbe",

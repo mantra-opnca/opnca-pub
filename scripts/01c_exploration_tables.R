@@ -4,10 +4,10 @@
 #|   - jsonlite
 # Tables of the exploration as reportifyr artifacts (OUTPUTS/tables/*.rds + sidecar .json), consumed through `{rpfy}:<file>`
 # magic strings in sections/02_materials_and_methods.qmd, sections/03_results.qmd and sections/04_discussion.qmd:
-#   exploration-summary.rds  comparisons of the tensor form with matched profile-wise implementations (Table 3)
-#   claims-audit.rds         the repository's speed claims withdrawn or relabelled by the audit (Table 2)
-#   rules-decisions.rds      rules, criteria, when established, evidence, decision (Table 1)
-#   software-status.rds      what the software provides and the evidence for each part (Table 4)
+#   exploration-summary.rds  comparisons of the tensor form with matched profile-wise implementations 
+#   claims-audit.rds         the repository's speed claims withdrawn or relabelled by the audit (kept for the personal record, not in the manuscript)
+#   rules-decisions.rds      rules, criteria, when established, evidence, decision 
+#   software-status.rds      what the software provides and the evidence for each part 
 # Numbers come from the single source of facts (scripts/facts.R) or from the data files; none is typed.
 # Standalone so that the other tables of scripts/01_generate_tables.R are not regenerated.
 #
@@ -42,7 +42,7 @@ when <- function(key) { x <- chron[chron$key == key, ]; stopifnot(nrow(x) == 1)
   sprintf("%s, %s (%s)", x$kind, substr(x$committed, 1, 10), x$hash) }
 f <- function(x) as.character(x)
 
-# ------------------------------------------------------------------ comparisons of the tensor form (Table 3)
+# ------------------------------------------------------------------ comparisons of the tensor form 
 e3 <- fromJSON(file.path("OUTPUTS", "tensor_win", "e3_gradients_vm.json"))
 agree <- formatC(max(unlist(e3$correctness$autograd_vs_rust)), format = "e", digits = 0)
 tie <- fromJSON(file.path("OUTPUTS", "tensor_win", "e3_gradients_vm.json"))$correctness$near_ties_autograd_vs_rust[["1e-09"]]$auc_dc
@@ -84,7 +84,7 @@ save_tbl(style_ft(flextable(ca), c(1.0, 1.2, 1.8, 1.9, 0.9), size = 8), "claims-
          paste("Speed statements in the opnca repository that the audit of the project's own claims withdrew or relabelled. The re-run used one thread on a Google Cloud virtual machine with agreement of the results asserted before timing.",
                "A label of algorithm effect means that a profile-wise implementation could use the same method."))
 
-# ------------------------------------------------------------------ rules, criteria, when established, evidence, decision (Table 1)
+# ------------------------------------------------------------------ rules, criteria, when established, evidence, decision 
 ru <- data.frame(
   Rule = c("Fix the estimand before optimizing",
            "Calculate by independent paths",
@@ -92,7 +92,6 @@ ru <- data.frame(
            "Declare baselines and thresholds before a run",
            "Add a same-work control when a comparison is found to do extra work",
            "Match information and capacity before reading a data-form result",
-           "Audit the project's own speed claims",
            "Tie a result to the specification and the data that produced it"),
   Criterion = c("Actual times, observation-state masks, and explicit policies for below-quantification and missing data were specified, and observed-only estimands were kept apart from model-assisted ones",
                 "The reference engine shares no scientific algorithm with the tensor engine, and PKNCA and NonCompart were used to compare conventions and never as a timing baseline",
@@ -100,18 +99,16 @@ ru <- data.frame(
                 "Arms, matched baselines, and the threshold below which a result counts as null were written to a protocol, and later changes were listed as deviations",
                 "A scalar loop was added for automatic differentiation, single-precision processor arms for the graphics processor, and records padded once for the networks",
                 "Both forms had the same architecture, information, tuning budget, and error criterion, and margins for equivalence and for the smallest effect were fixed in advance",
-                "Each speed statement was labelled an algorithm effect, a language effect, a flawed baseline, or a matched comparison, and was corrected where needed",
                 "Each result row carries the engine, the backend, a hash of the calculation specification, and a hash of the input batch"),
   `When established` = c(when("spec"), when("phase0"), when("spec"), paste(when("ml_protocol"), when("tw_protocol"), sep = "; "),
                          paste(when("e3_lean"), when("e4_f32"), when("ml_padded"), sep = "; "), when("ml_protocol"),
-                         when("audit_sim"), paste0("plan hash: ", when("spec"), "; input hash: ", when("input_hash"))),
+                         paste0("plan hash: ", when("spec"), "; input hash: ", when("input_hash"))),
   Evidence = c(sprintf("Three policy differences from PKNCA and NonCompart were traced to conventions (%s tests listed)", f(fct$tests_listed)),
                sprintf("Conventional metrics agreed with PKNCA and NonCompart to within %s, except where conventions differed", f(fct$agree_bound)),
                sprintf("Reuse gave a %s-fold gain at %s samples, and the ratio for tensor execution was %s", f(fct$sm_long), f(fct$T_long), f(fct$se_long)),
                sprintf("The kernel gained %s and %s against a criterion of %s", f(fct$tw_fim_1c), f(fct$tw_fim_2c), f(fct$tw_fim_thr)),
                sprintf("Automatic differentiation took %s times as long as the scalar loop, and the graphics processor was %s times as fast in double precision", f(fct$tw_ad_lean_fold), f(fct$tw_gpu_f64_eager)),
                sprintf("The error ratio was %s, and the forms were equivalent in %s of %s scenarios", f(fct$ml_he_auclast), f(fct$ml_he_equiv_auclast), f(fct$ml_scen_n)),
-               "Table 2 lists the statements that changed",
                "Unit tests showed that the specification hash follows the policies and the input hash follows the data"),
   Decision = c("Convention differences were reported as differences in policy",
                "Agreement was interpreted as agreement of conventions",
@@ -119,7 +116,6 @@ ru <- data.frame(
                "A branch was stopped when its result fell below the criterion, and the estimate was reported",
                "Apparent leads in speed were withdrawn or attributed to the added control",
                "The benefit of other occasions was attributed to information",
-               "Claims were withdrawn or relabelled ahead of the public release of the repositories",
                "The specification hash is shared by both engines and does not cover the data, and the input hash is new"),
   check.names = FALSE, stringsAsFactors = FALSE)
 save_tbl(style_ft(flextable(ru), c(1.0, 1.7, 1.2, 1.4, 1.3), size = 7.5), "rules-decisions.rds",
@@ -127,7 +123,7 @@ save_tbl(style_ft(flextable(ru), c(1.0, 1.7, 1.2, 1.4, 1.3), size = 7.5), "rules
                "record. Constitutive rules were written in the specification and project guide before the comparison they govern. Pre-run declarations were committed before the run. Controls added after a first look are marked and were",
                "logged as deviations. Thresholds were set by the author after earlier comparisons had found no benefit and are local decision rules; none was preregistered."))
 
-# ------------------------------------------------------------------ what the software provides and the evidence for it (Table 4)
+# ------------------------------------------------------------------ what the software provides and the evidence for it 
 sw <- data.frame(
   Part = c("Conventional core", "Observation-state policies", "Provenance", "Exploratory functions", "Interfaces", "Not implemented"),
   `What exists` = c("Exposure by the linear, logarithmic, and linear-up/log-down rules, extrema, terminal-slope selection, and the derived metrics",

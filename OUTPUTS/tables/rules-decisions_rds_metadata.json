@@ -81,15 +81,15 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/01c_exploration_tables.R",
     "creation_time": "2026-10-22 03:22:47",
-    "latest_time": "2026-10-22 03:22:47"
+    "latest_time": "2026-10-22 12:02:51"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/rules-decisions.rds",
-    "creation_time": "2026-10-22 08:02:27",
+    "creation_time": "2026-10-22 13:49:25",
     "file_type": "rds",
     "meta_type": "NA",
-    "hash": "9586f8a567d5f25abbdfcaa6ae00e00cdb4942add4ca83687b409a90a337c889",
+    "hash": "a93e256cba0681cf4f3f743576c07636060c6d2fcee0391dc8a63ee5d71c4e31",
     "table1": false,
     "footnotes": {
       "equations": [],
