@@ -59,5 +59,13 @@ rows += [
  ("supplement/specifications.qmd", r"\(seed 20261021\)|multiplied by \$e\^\{0\.03 z\}\$|standard deviation of 0\.10", "generator of the simulated participants"),
 ]
 
+rows += [
+ # further comparisons: margins and thresholds fixed in the protocols before the runs, and names of hardware
+ ("sections/02_materials_and_methods.qmd", r"a 5% margin for equivalence", "equivalence margin fixed in the protocol"),
+ ("sections/03_results.qmd", r"within 5% in", "equivalence margin fixed in the protocol"),
+ ("supplement/specifications.qmd", r"The 95% intervals are|within 5% and as different|upper limit is below 0\.90|the 90% interval of the ratio", "interval, margins, and bioequivalence limits fixed in the design"),
+ ("supplement/specifications.qmd", r"Intel Core i9-10850K|GeForce RTX 4070 SUPER", "names of the hardware"),
+]
+
 with open("scripts/number_allowlist.csv", "w", newline="") as f:
     w = csv.writer(f); w.writerow(["file", "regex", "reason"]); w.writerows(rows)

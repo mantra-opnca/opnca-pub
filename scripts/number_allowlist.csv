@@ -49,3 +49,7 @@ supplement/validation.qmd,"the first sample, at 0\.25 h",the Indometh data
 supplement/validation.qmd,above 1e-12,threshold of the table
 sections/04_discussion.qmd,August and October 2026,dates of the searches
 supplement/specifications.qmd,\(seed 20261021\)|multiplied by \$e\^\{0\.03 z\}\$|standard deviation of 0\.10,generator of the simulated participants
+sections/02_materials_and_methods.qmd,a 5% margin for equivalence,equivalence margin fixed in the protocol
+sections/03_results.qmd,within 5% in,equivalence margin fixed in the protocol
+supplement/specifications.qmd,The 95% intervals are|within 5% and as different|upper limit is below 0\.90|the 90% interval of the ratio,"interval, margins, and bioequivalence limits fixed in the design"
+supplement/specifications.qmd,Intel Core i9-10850K|GeForce RTX 4070 SUPER,names of the hardware

@@ -155,3 +155,170 @@ Suffix selection was timed on `r fct$tsw_profiles` profiles of `r fct$grid_term_
 # Sampling-schedule analysis
 
 The Theoph profiles are those distributed with R (dose in mg as the dose per kilogram times the weight, `r fct$ss_n_subj` participants of `r fct$ss_n_full` samples). The `r fct$ss_sim_n_subj` simulated participants (seed 20261021) follow a one-compartment model with first-order absorption, $k_a = 1.5\,e^{0.4 z_1}$, $k_e = 0.15\,e^{0.4 z_2}$, and $V = 50\,e^{0.25 z_3}$ with independent standard normal $z$, and a dose of 100 mg. They were sampled at the median Theoph times at each sample index (the first at time zero), each later time multiplied by $e^{0.03 z}$ and each concentration by a log-normal error with a standard deviation of 0.10, with the concentration at time zero set to zero. The full profile of a simulated participant is thus a noisy profile, and the reference of each comparison is the result for that profile and not the true value. The schedules were the first and last sample with every subset of at least two of the `r fct$ss_interior` interior samples. The `r fct$ss_n_sched` schedules of all participants of a data set were passed to the opnca R interface (version `r fct$ss_opnca_version`) in one call requesting $C_{\max}$, $T_{\max}$, $\mathrm{AUC}_{\mathrm{last}}$, $\lambda_z$, and the half-life, with $T_{\max}$ excluded from the terminal window. The time reported is the median of five calls on the virtual machine type of the primary timings, with R `r fct$ss_r_version` from the operating system packages. The same call was repeated with the blocked exposure layout of the tensor engine (`exposure_engine = "blocked"`), with the profile-wise reference engine (rolling sufficient statistics, and refitting every suffix) in place of the tensor engine, and as an R loop of one call of the tensor engine per profile, by `scripts/schedule_internal_comparator.R` on the same virtual machine and in one R session. The results of the reference engine and of the blocked layout were required to have the same status as the tensor results for every quantity; the reference results agreed with them to within `r fct$ic_agree_max` (relative) and the blocked results were identical. The calls of the tensor engine were timed five times and those of the reference engine three times (median), and the loop once over each full data set.
+
+
+# Further comparisons
+
+The comparisons reported under Further comparisons in Results had protocols (hypotheses, arms, matched baselines, and the thresholds below which a result counts as null) that were written before the runs; deviations made after seeing results are listed in the protocols, which are available from the author. All of them compare a tensor form with a profile-wise form that does the same work with the same algorithm. A gain from a better algorithm, a more specific kernel, more threads, or a different language is not counted as a gain of the formulation.
+
+## Machine-learning experiment
+
+Profiles of a one-compartment model with first-order absorption (the model of the sampling-schedule participants, with log-normal variability of the absorption rate, elimination rate, and volume between participants and between occasions, multiplicative error, perturbed times, a few missing samples, and samples below a quantification limit) were sampled at the median Theoph times with a pre-dose sample, and a sparse design kept some of the post-dose samples; the labels were the $\mathrm{AUC}_{\mathrm{last}}$, $C_{\max}$, and half-life of the complete noise-free profile computed by opnca, and designs of three, four, or six post-dose samples were crossed with three ratios of inter-occasion to inter-individual variability. Each arm was a small network, in most arms a set encoder over tokens (masked mean and maximum pooling) with a regression head; widths were set so that the numbers of parameters matched. The tensor arms took the tokens from the arrays written by `opnca tensors`, with a flag for each missing slot.
+
+```{r}
+#| label: ml-design
+#| results: asis
+#| echo: false
+library(flextable)
+root <- normalizePath("..")
+stopifnot(basename(root) == "publication")
+style_ft2 <- function(ft, widths) {
+  ft |> set_table_properties(layout = "fixed") |> width(width = widths) |> align(align = "left", part = "all") |>
+    bold(part = "header") |> bg(bg = "#D9D9D9", part = "header") |>
+    border_outer() |> border_inner_h() |> border_inner_v() |>
+    font(fontname = "Times New Roman", part = "all") |> fontsize(size = 8, part = "all") |>
+    valign(valign = "top", part = "all") |> padding(padding = 2, part = "all")
+}
+arms <- data.frame(
+  Arm = c("P1", "T1b", "T1", "T2", "T2b", "P2", "P1p, P2p", "TJ, PJ"),
+  Input = c("Records of the sparse profile (variable length, padded per batch)", "Tensor tokens of the sparse profile (nominal slots, masks, actual times)",
+            "Tensor flattened into one vector", "Subject-by-period tensor flattened", "Subject-by-period tensor tokens",
+            "Records with an explicit join to the other occasion", "P1 and P2 with the records padded once to the maximum length",
+            "Period axis with a masked mean over the other occasions (TJ); key lookup of the other occasions (PJ)"),
+  Encoder = c("Set encoder", "The same set encoder", "Multilayer perceptron", "Multilayer perceptron", "The same set encoder",
+              "The same set encoder", "As P1 and P2", "The same set encoder"),
+  Question = c("Baseline: the records of the profile alone", "Does the form of the data matter? (T1b against P1)", "Architecture (T1 against T1b)", "Natural encoding of the period axis",
+               "Context by construction (T2b against T1b)", "Context by an explicit join (T2b against P2)", "Is the cost difference in building batches the form or when padding is paid?",
+               "Several occasions: benefit by number and variability ratio, and TJ against PJ"),
+  check.names = FALSE)
+cat("\n\n**Table S2.5.** Arms of the machine-learning experiment.\n\n")
+flextable(arms) |> style_ft2(c(0.8, 2.4, 1.2, 2.2))
+```
+
+Within a scenario, the arms shared the draws, the initial weights, and the batch order; learning rate, weight decay, and the budget of parameters (which sets the width) were chosen from the same twenty configurations for every arm on separate tuning replicates, and training stopped early on a validation set. The 95% intervals are $t$ intervals over the paired replicates on the log ratio of the median relative errors; two arms count as equivalent when the interval lies within 5% and as different in a meaningful way when the upper limit is below 0.90.
+
+```{r}
+#| label: ml-contrasts
+#| results: asis
+#| echo: false
+as_lgl <- function(x) x %in% c("True", "TRUE", TRUE)
+ctr <- read.csv(file.path(root, "OUTPUTS", "ml", "table_contrasts.csv"), stringsAsFactors = FALSE)
+ctr$ratio <- exp(ctr$log_ratio); ctr$eq <- as_lgl(ctr$equivalent_5pct); ctr$b10 <- as_lgl(ctr$better_10pct)
+labels <- c("H-E  P1 vs T1b" = "Records against tokens (P1 / T1b)", "arch T1 vs T1b" = "Flattened against token network (T1 / T1b)",
+            "H-S  T2b vs T1b" = "Period axis against profile alone (T2b / T1b)", "H-S  P2 vs P1" = "Join against profile alone (P2 / P1)",
+            "H-J  T2b vs P2" = "Period axis against join (T2b / P2)")
+tb <- do.call(rbind, lapply(names(labels), function(cn) do.call(rbind, lapply(c("auclast", "cmax"), function(e) {
+  x <- ctr[ctr$contrast == cn & ctr$endpoint == e, ]
+  data.frame(Contrast = labels[[cn]], Endpoint = c(auclast = "AUClast", cmax = "Cmax")[[e]],
+             `Ratio of median relative errors` = sprintf("%.2f to %.2f", min(x$ratio), max(x$ratio)),
+             `Equivalent within 5%` = sprintf("%d of %d", sum(x$eq), nrow(x)),
+             `Lower by 10% or more` = sprintf("%d of %d", sum(x$b10), nrow(x)), check.names = FALSE)
+}))))
+cat("\n\n**Table S2.6.** Paired contrasts between arms over the scenarios (three ratios of inter-occasion to inter-individual variability by three numbers of samples; twenty paired replicates each): range of the ratio of the median relative errors, and the number of scenarios in which the contrast was equivalent within 5% or lower by 10% or more.\n\n")
+flextable(tb) |> style_ft2(c(2.4, 0.8, 1.5, 1.2, 1.1))
+```
+
+With up to four occasions, the arms were the profile alone (T1b), the period axis (TJ), and the join (PJ), at four ratios, with twenty paired replicates in each of the twelve scenarios.
+
+```{r}
+#| label: ml-occasions
+#| results: asis
+#| echo: false
+cap <- read.csv(file.path(root, "OUTPUTS", "ml", "table_occasions_capture.csv"), stringsAsFactors = FALSE)
+oc <- read.csv(file.path(root, "OUTPUTS", "ml", "table_occasions_contrasts.csv"), stringsAsFactors = FALSE)
+a <- cap[cap$endpoint == "auclast", ]
+tj <- oc[oc$contrast == "TJ vs PJ" & oc$endpoint == "auclast", ]
+oct <- data.frame(`Inter-occasion to inter-individual ratio` = a$r, Occasions = a$p,
+                  `Correlation of log AUC within participants` = sprintf("%.2f", a$icc_log_auc),
+                  `Error reduction, known model` = sprintf("%.0f%%", 100 * a$oracle_reduction),
+                  `Error reduction, period axis` = sprintf("%.0f%%", 100 * a$TJ_reduction),
+                  `Error reduction, join` = sprintf("%.0f%%", 100 * a$PJ_reduction),
+                  `Period axis / join` = sprintf("%.2f", tj$ratio[match(paste(a$r, a$p), paste(tj$r, tj$p))]), check.names = FALSE)
+cat("\n\n**Table S2.7.** Reduction of the median relative error of AUClast by the other occasions of the same participant (against the profile alone), in an oracle that knows the model and in the two networks, with the ratio of the median errors of the period axis and the join.\n\n")
+flextable(oct) |> style_ft2(c(1.2, 0.8, 1.3, 1.1, 1.1, 1.0, 0.9))
+```
+
+The cost of building and training was timed on one thread of the cloud processor of the primary timings (`r fct$pl_primary_type`), with the batch sizes and the arms of Table S2.8; training to early stopping was repeated five times with the tuned configurations. The tensor tokens carry all `r fct$eff_slots` nominal slots, of which most are masked when the sample is sparse, and a network applies its token layers to every slot.
+
+```{r}
+#| label: ml-cost
+#| results: asis
+#| echo: false
+tp <- jsonlite::fromJSON(file.path(root, "OUTPUTS", "ml", "throughput.json"), simplifyVector = FALSE)
+nm <- c(P1 = "P1 records, padded per batch", P1p = "P1p records, padded once", T1b = "T1b tensor tokens", P2 = "P2 records and join, padded per batch",
+        P2p = "P2p records and join, padded once", T2b = "T2b subject-by-period tensor tokens")
+cost <- do.call(rbind, lapply(names(nm), function(a) {
+  x <- tp$arms[[a]][["2048"]]; tr <- tp$train[[a]]
+  data.frame(Arm = nm[[a]], `Build a batch (ms)` = sprintf("%.3g", x$build_ms), `Training step (ms)` = sprintf("%.3g", x$step_ms),
+             `Build and step (ms)` = sprintf("%.3g", x$e2e_ms), `Epochs to early stopping (median of five)` = tr$epochs,
+             `Training time (s)` = sprintf("%.3g", tr$seconds), check.names = FALSE)
+}))
+cat("\n\n**Table S2.8.** Cost of building batches and training at the largest batch size (the number of records in a batch is given in Results), the median number of epochs to early stopping, and the training time to early stopping, for the arms with the same model and data in two forms.\n\n")
+flextable(cost) |> style_ft2(c(2.2, 0.9, 0.9, 0.9, 1.2, 0.9))
+```
+
+## Kernel with profiles in the lanes, automatic differentiation, and graphics processor
+
+*Fitting kernel.* One natural-gradient step of the fit of a compartmental model (`opnca-ml`): the concentrations come from a fixed-step fourth-order Runge-Kutta integration of the model's differential equations, the Jacobian from central differences that repeat the integration, then the information matrix and a damped solve. Structures with first-order absorption and linear clearance, without recycling, so that all profiles share the step schedule; one- and two-compartment disposition. The baseline for the formulation was the faster of a scalar kernel that integrates one parameter set at a time and a profile-wise kernel in which the independent integrations of the Jacobian of one profile fill the lanes, because the second obtains the effect of vector instructions without batching profiles. Agreement of the arms before timing was to a relative $10^{-12}$ (same arithmetic) and, for the existing model code, $10^{-6}$. Closed-form concentrations, a different algorithm, were faster than both.
+
+```{r}
+#| label: tw-fim
+#| results: asis
+#| echo: false
+e2 <- read.csv(file.path(root, "OUTPUTS", "tensor_win", "e2_fim_kernel_ratios.csv"), stringsAsFactors = FALSE)
+e2 <- e2[e2$n == 1024, ]
+f2 <- data.frame(Build = ifelse(e2$build == "default", "Default target", "Native target"),
+                 Structure = ifelse(e2$structure == "one_compartment", "One compartment", "Two compartments"),
+                 `Existing model code over scalar kernel` = sprintf("%.1f", e2$b_vs_a),
+                 `Profile-wise lanes over scalar kernel` = sprintf("%.1f", e2$b2_vs_b),
+                 `Profiles in the lanes over scalar kernel` = sprintf("%.1f", e2$c8_vs_b),
+                 `Profiles in the lanes over the better profile-wise kernel` = sprintf("%.2f", e2$c8_vs_best), check.names = FALSE)
+cat(sprintf("\n\n**Table S2.9.** Ratios of run times of the fitting kernel at %s profiles, one thread, on the cloud processor. The last column is the comparison on which the decision rested; the threshold set in advance is given in Results.\n\n", fct$tw_fim_n))
+flextable(f2) |> style_ft2(c(1.0, 1.1, 1.1, 1.1, 1.1, 1.4))
+```
+
+*Automatic differentiation.* The AUC by the linear-up/log-down rule, and the terminal rate with the suffix held fixed, were written as masked tensor operations in PyTorch (double precision) and differentiated with respect to concentrations and times; the results were compared with the hand-derived derivatives of opnca and with central differences on random profiles away from selection boundaries, and at consecutive concentrations that were equal or nearly so. The hand-derived code replaces the logarithmic mean by a series near equal concentrations, which automatic differentiation does not do. The functions for the AUC and the terminal rate had `r fct$tw_ad_lines` lines (automatic differentiation and hand-derived), which is not a like-for-like count because the hand-derived terminal function also covers the extrapolated AUC and the half-life. In a population design problem (the mean squared error of the sampled AUC over participants, with a spacing penalty), the iteration of batched automatic differentiation was timed once, on the author's laptop, against the library's loop over participants and against a plain scalar loop that computes only the loss and gradient; this timing was not repeated on the cloud processor, so only its direction is reported.
+
+```{r}
+#| label: tw-ad
+#| results: asis
+#| echo: false
+e3 <- jsonlite::fromJSON(file.path(root, "OUTPUTS", "tensor_win", "e3_gradients.json"))
+cr <- e3$correctness
+ad <- data.frame(Quantity = c("AUClast with respect to concentration", "AUClast with respect to time", "Terminal rate with respect to concentration", "Terminal rate with respect to time"),
+                 `Autograd against hand-derived` = formatC(unlist(cr$autograd_vs_rust), format = "e", digits = 1),
+                 `Hand-derived against central differences` = formatC(unlist(cr$rust_vs_central_difference), format = "e", digits = 1), check.names = FALSE)
+cat("\n\n**Table S2.10.** Largest difference relative to the largest derivative of the same profile, on two thousand random profiles.\n\n")
+flextable(ad) |> style_ft2(c(2.8, 1.5, 1.8))
+ties <- cr$near_ties_autograd_vs_rust
+tt <- data.frame(`Relative difference of consecutive concentrations` = c("0 (equal)", "1e-13", "1e-9", "1e-6"),
+                 `Autograd against hand-derived, AUClast with respect to concentration` = formatC(c(ties[["0.0"]]$auc_dc, ties[["1e-13"]]$auc_dc, ties[["1e-09"]]$auc_dc, ties[["1e-06"]]$auc_dc), format = "e", digits = 1), check.names = FALSE)
+cat("\n\n**Table S2.11.** Gradients near ties of consecutive concentrations (one hundred profiles at each relative difference).\n\n")
+flextable(tt) |> style_ft2(c(2.8, 3.0))
+```
+
+*Simulation of bioequivalence trials.* A two-period crossover trial of twenty-four participants, a one-compartment model with first-order absorption, variability between participants and occasions, proportional error, twelve sampling times, the AUC by the linear rule and $C_{\max}$, the 90% interval of the ratio of geometric means, and the decision of two one-sided tests. All arms read the same standard normal draws; the draws and the transfer to the graphics processor were not timed; `r fct$tw_gpu_trials` trials were timed (the draws of the first hundred thousand reused), median of five repetitions. The arms were scalar Rust on one thread and on all threads, NumPy, PyTorch on the processor (one and twenty threads) and on the graphics processor (eager, and compiled), and a hand-written CUDA kernel with one thread per participant (CuPy). The decisions were identical in all arms; geometric mean ratios agreed to $10^{-13}$ in double precision and to $10^{-4}$ in single precision. The machine was the author's computer (Intel Core i9-10850K, twenty threads; NVIDIA GeForce RTX 4070 SUPER, whose double-precision rate is a small fraction of its single-precision rate), used under WSL, and was not idle during the runs; two complete runs agreed within seven percent for the arms compared.
+
+```{r}
+#| label: tw-gpu
+#| results: asis
+#| echo: false
+e4 <- read.csv(file.path(root, "OUTPUTS", "tensor_win", "e4_speedups.csv"), stringsAsFactors = FALSE)
+e4 <- e4[e4$trials == 1e6, ]
+loc <- jsonlite::fromJSON(file.path(root, "OUTPUTS", "tensor_win", "e4_loc.json"))
+lines_of <- c(numpy_cpu_f64 = loc$numpy, torch_cpu_f64_1t = loc[["torch (eager or compiled)"]], torch_cpu_f64_20t = loc[["torch (eager or compiled)"]],
+              torch_cpu_f32_20t = loc[["torch (eager or compiled)"]], rust_scalar_f64_1t = loc[["scalar rust"]], rust_scalar_f64_mt = loc[["scalar rust"]],
+              rust_scalar_f32_1t = loc[["scalar rust"]], rust_scalar_f32_mt = loc[["scalar rust"]],
+              torch_gpu_f64_eager = loc[["torch (eager or compiled)"]], torch_gpu_f64_compiled = loc[["torch (eager or compiled)"]],
+              torch_gpu_f32_eager = loc[["torch (eager or compiled)"]], torch_gpu_f32_compiled = loc[["torch (eager or compiled)"]],
+              cupy_kernel_f64 = loc[["cupy raw kernel (CUDA C + wrapper)"]], cupy_kernel_f32 = loc[["cupy raw kernel (CUDA C + wrapper)"]])
+names_gpu <- c(numpy_cpu_f64 = "NumPy, one thread", torch_cpu_f64_1t = "PyTorch on the processor, one thread", torch_cpu_f64_20t = "PyTorch on the processor, twenty threads",
+               torch_cpu_f32_20t = "PyTorch on the processor, twenty threads", rust_scalar_f64_1t = "Scalar Rust, one thread", rust_scalar_f64_mt = "Scalar Rust, all threads",
+               rust_scalar_f32_1t = "Scalar Rust, one thread", rust_scalar_f32_mt = "Scalar Rust, all threads", torch_gpu_f64_eager = "PyTorch, graphics processor, eager",
+               torch_gpu_f64_compiled = "PyTorch, graphics processor, compiled", torch_gpu_f32_eager = "PyTorch, graphics processor, eager",
+               torch_gpu_f32_compiled = "PyTorch, graphics processor, compiled", cupy_kernel_f64 = "Hand-written CUDA kernel", cupy_kernel_f32 = "Hand-written CUDA kernel")
+gp <- data.frame(Arm = names_gpu[e4$arm], Precision = ifelse(e4$precision == "f64", "Double", "Single"), `Median time (s)` = sprintf("%.3g", e4$median_s),
+                 `Speed relative to all threads of scalar Rust, same precision` = sprintf("%.2g", e4$speedup_vs_all_cores_rust), `Lines of code` = lines_of[e4$arm], check.names = FALSE)
+cat("\n\n**Table S2.12.** Time of the simulation, analysis, and decision of the trials, with the speed of each arm relative to scalar Rust on all threads at the same precision.\n\n")
+flextable(gp) |> style_ft2(c(2.6, 0.8, 1.0, 1.9, 0.8))
+```

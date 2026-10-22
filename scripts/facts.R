@@ -600,6 +600,8 @@ for (ds in c("Theoph", "Simulated")) {
 fact("ic_agree_max", f_sci(max(ica$max_rel_diff), 1), max(ica$max_rel_diff), "raw-schedule/internal_agreement.csv: largest relative difference between the reference and tensor results over all quantities")
 claim(all(ica$share_same_status == 1), "the reference and tensor engines report the same status for every result")
 
+source("scripts/facts_extra.R", local = TRUE)     # machine-learning experiment and the search for a benefit
+
 # ---------------------------------------------------------------- audit trail
 facts_table <- data.frame(name = names(fct), text = unlist(fct), source = unlist(fx_src), stringsAsFactors = FALSE)
 write.csv(facts_table, file.path("OUTPUTS", "facts.csv"), row.names = FALSE)
