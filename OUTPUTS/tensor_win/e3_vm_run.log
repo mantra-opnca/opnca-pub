@@ -1,0 +1,309 @@
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC contains: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.36.0 /usr/local/share/perl/5.36.0 /usr/lib/x86_64-linux-gnu/perl5/5.36 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.36 /usr/share/perl/5.36 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 7, <> line 86.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+info: downloading installer
+info: profile set to minimal
+info: default host tuple is x86_64-unknown-linux-gnu
+info: syncing channel updates for 1.98.0-x86_64-unknown-linux-gnu
+info: latest update on 2026-08-20 for version 1.98.0 (88d9e12ae 2026-08-18)
+info: downloading 3 components
+info: default toolchain set to 1.98.0-x86_64-unknown-linux-gnu
+downloading uv 0.13.5 x86_64-unknown-linux-gnu
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded autocfg v1.5.1
+  Downloaded crypto-common v0.1.7
+  Downloaded cpufeatures v0.2.17
+  Downloaded bit-set v0.8.0
+  Downloaded block-buffer v0.10.4
+  Downloaded cfg-if v1.0.4
+  Downloaded quick-error v1.2.3
+  Downloaded bit-vec v0.8.0
+  Downloaded bitflags v2.13.1
+  Downloaded equivalent v1.0.2
+  Downloaded generic-array v0.14.7
+  Downloaded rand_xorshift v0.4.0
+  Downloaded num-integer v0.1.47
+  Downloaded errno v0.3.14
+  Downloaded version_check v0.9.5
+  Downloaded fnv v1.0.7
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded digest v0.10.7
+  Downloaded num-complex v0.4.6
+  Downloaded rawpointer v0.2.1
+  Downloaded itoa v1.0.18
+  Downloaded rand_chacha v0.9.0
+  Downloaded rand_core v0.9.5
+  Downloaded toml_datetime v0.6.11
+  Downloaded csv-core v0.1.13
+  Downloaded fastrand v2.5.0
+  Downloaded serde_spanned v0.6.9
+  Downloaded toml_write v0.1.2
+  Downloaded unarray v0.1.4
+  Downloaded quote v1.0.47
+  Downloaded getrandom v0.4.3
+  Downloaded proc-macro2 v1.0.107
+  Downloaded matrixmultiply v0.3.11
+  Downloaded serde_yaml v0.9.34+deprecated
+  Downloaded wait-timeout v0.2.1
+  Downloaded sha2 v0.10.9
+  Downloaded zmij v1.0.23
+  Downloaded once_cell v1.21.4
+  Downloaded num-traits v0.2.19
+  Downloaded toml v0.8.23
+  Downloaded getrandom v0.3.4
+  Downloaded tempfile v3.27.0
+  Downloaded thiserror v2.0.20
+  Downloaded thiserror-impl v2.0.20
+  Downloaded serde_derive v1.0.229
+  Downloaded unicode-ident v1.0.24
+  Downloaded rusty-fork v0.3.1
+  Downloaded memchr v2.8.3
+  Downloaded serde_core v1.0.229
+  Downloaded indexmap v2.14.1
+  Downloaded toml_edit v0.22.27
+  Downloaded unsafe-libyaml v0.2.11
+  Downloaded rand v0.9.5
+  Downloaded serde v1.0.229
+  Downloaded ryu v1.0.23
+  Downloaded typenum v1.20.1
+  Downloaded hashbrown v0.17.1
+  Downloaded serde_json v1.0.151
+  Downloaded winnow v0.7.15
+  Downloaded proptest v1.11.0
+  Downloaded ndarray v0.17.2
+  Downloaded zerocopy v0.8.56
+  Downloaded syn v3.0.4
+  Downloaded regex-syntax v0.8.11
+  Downloaded rustix v1.1.4
+  Downloaded csv v1.4.0
+  Downloaded libc v0.2.189
+  Downloaded linux-raw-sys v0.12.1
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling serde_core v1.0.229
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.229
+   Compiling libc v0.2.189
+   Compiling num-traits v0.2.19
+   Compiling matrixmultiply v0.3.11
+   Compiling cfg-if v1.0.4
+   Compiling syn v3.0.4
+   Compiling rawpointer v0.2.1
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling getrandom v0.3.4
+   Compiling thiserror v2.0.20
+   Compiling typenum v1.20.1
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.20
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.4
+   Compiling zerocopy v0.8.56
+   Compiling rand_core v0.9.5
+   Compiling zmij v1.0.23
+   Compiling memchr v2.8.3
+   Compiling linux-raw-sys v0.12.1
+   Compiling itoa v1.0.18
+   Compiling bitflags v2.13.1
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling ndarray v0.17.2
+   Compiling equivalent v1.0.2
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling serde_json v1.0.151
+   Compiling hashbrown v0.17.1
+   Compiling indexmap v2.14.1
+   Compiling tempfile v3.27.0
+   Compiling digest v0.10.7
+   Compiling ppv-lite86 v0.2.21
+   Compiling wait-timeout v0.2.1
+   Compiling bit-vec v0.8.0
+   Compiling cpufeatures v0.2.17
+   Compiling fnv v1.0.7
+   Compiling quick-error v1.2.3
+   Compiling sha2 v0.10.9
+   Compiling rusty-fork v0.3.1
+   Compiling bit-set v0.8.0
+   Compiling rand_chacha v0.9.0
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling rand v0.9.5
+   Compiling rand_xorshift v0.4.0
+   Compiling toml_write v0.1.2
+   Compiling winnow v0.7.15
+   Compiling regex-syntax v0.8.11
+   Compiling opnca-types v0.1.4 (/home/jprybylski/opnca/crates/opnca-types)
+   Compiling unarray v0.1.4
+   Compiling ryu v1.0.23
+   Compiling toml_edit v0.22.27
+   Compiling opnca-policy v0.1.4 (/home/jprybylski/opnca/crates/opnca-policy)
+   Compiling opnca-backend-api v0.1.4 (/home/jprybylski/opnca/crates/opnca-backend-api)
+   Compiling opnca-likelihood v0.1.4 (/home/jprybylski/opnca/crates/opnca-likelihood)
+   Compiling opnca-reference-engine v0.1.4 (/home/jprybylski/opnca/crates/opnca-reference-engine)
+   Compiling opnca-tensor-engine v0.1.4 (/home/jprybylski/opnca/crates/opnca-tensor-engine)
+   Compiling opnca-metric-graph v0.1.4 (/home/jprybylski/opnca/crates/opnca-metric-graph)
+   Compiling opnca-backend-ndarray v0.1.4 (/home/jprybylski/opnca/crates/opnca-backend-ndarray)
+   Compiling proptest v1.11.0
+   Compiling csv-core v0.1.13
+   Compiling unsafe-libyaml v0.2.11
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling csv v1.4.0
+   Compiling opnca-validation v0.1.4 (/home/jprybylski/opnca/crates/opnca-validation)
+   Compiling toml v0.8.23
+   Compiling opnca-io v0.1.4 (/home/jprybylski/opnca/crates/opnca-io)
+   Compiling opnca-ml v0.1.4 (/home/jprybylski/opnca/crates/opnca-ml)
+    Finished `release` profile [optimized] target(s) in 50.88s
+example build seconds: 51
+Downloading cpython-3.12.15-linux-x86_64-gnu (download) (32.9MiB)
+ Downloaded cpython-3.12.15-linux-x86_64-gnu (download)
+Using CPython 3.12.15
+Creating virtual environment at: .venv
+Activate with: source .venv/bin/activate
+Resolved 10 packages in 409ms
+Downloading setuptools (1.2MiB)
+Downloading torch (187.2MiB)
+Downloading sympy (6.0MiB)
+Downloading networkx (2.0MiB)
+ Downloaded setuptools
+ Downloaded networkx
+ Downloaded sympy
+ Downloaded torch
+Prepared 10 packages in 2.03s
+Installed 10 packages in 122ms
+ + filelock==3.32.3
+ + fsspec==2026.7.0
+ + jinja2==3.1.6
+ + markupsafe==3.0.3
+ + mpmath==1.3.0
+ + networkx==3.6.1
+ + setuptools==78.1.0
+ + sympy==1.14.0
+ + torch==2.14.1+cpu
+ + typing-extensions==4.16.0
+Resolved 1 package in 432ms
+Downloading numpy (16.0MiB)
+ Downloaded numpy
+Prepared 1 package in 968ms
+Installed 1 package in 10ms
+ + numpy==2.5.4
+{
+ "correctness": {
+  "n_profiles": 2000,
+  "values_autograd_vs_rust": {
+   "auc": 5.625227369490252e-13,
+   "lambda_z": 0.0
+  },
+  "autograd_vs_rust": {
+   "auc_dc": 8.157424254300085e-09,
+   "auc_dt": 3.170857274739863e-12,
+   "lz_dc": 5.289000249854097e-16,
+   "lz_dt": 1.0379997303346436e-15
+  },
+  "autograd_vs_central_difference": {
+   "auc_dc": 4.3681671222959834e-05,
+   "auc_dt": 5.441372633490162e-09,
+   "lz_dc": 9.443276668578424e-05,
+   "lz_dt": 4.3956615596005963e-10
+  },
+  "rust_vs_central_difference": {
+   "auc_dc": 4.368167122196798e-05,
+   "auc_dt": 5.441372633490162e-09,
+   "lz_dc": 9.443276668597627e-05,
+   "lz_dt": 4.3956615596005963e-10
+  },
+  "near_ties_autograd_vs_rust": {
+   "0.0": {
+    "auc_dc": 1.9401548688907907e-11,
+    "auc_dt": 1.2716206531758256e-13,
+    "autograd_has_nan": false
+   },
+   "1e-13": {
+    "auc_dc": 53396217143.941025,
+    "auc_dt": 0.0012918434593499545,
+    "autograd_has_nan": false
+   },
+   "1e-09": {
+    "auc_dc": 368.1621352824576,
+    "auc_dt": 1.3921680157185194e-07,
+    "autograd_has_nan": false
+   },
+   "1e-06": {
+    "auc_dc": 0.00033306635840112825,
+    "auc_dt": 1.0685216218960786e-10,
+    "autograd_has_nan": false
+   }
+  }
+ },
+ "effort": {
+  "autograd_lines": {
+   "hybrid_auc": 7,
+   "lambda_z": 6,
+   "design_loss_with_one_compartment_model": 13
+  },
+  "hand_derived_lines": {
+   "hybrid_auc": 75,
+   "lambda_z_and_auc_inf_terminal_sensitivity": 115,
+   "design_loss_and_gradient": 112
+  },
+  "note": "non-blank non-comment lines of the functions concerned; the hand-derived terminal function also covers AUC_inf and t1/2, and the hand-derived design code does not include one_compartment_sensitivities (the model and its parameter derivatives)"
+ },
+ "cost_per_iteration": {
+  "1000": {
+   "K": 8,
+   "subjects": 1000,
+   "agreement": {
+    "loss_rel": 5.951146434593025e-16,
+    "grad_rel": 5.846796992886436e-16,
+    "lean_loss_rel": 1.1902292869186048e-16,
+    "lean_grad_rel": 2.5376723059402934e-19
+   },
+   "rust_library_per_subject_loop_s": 0.000509407213,
+   "rust_lean_scalar_loop_s": 0.000100342037,
+   "torch_batched_autograd_cpu_1thread_s": 0.0004017548250000402,
+   "rust_calls": 2000,
+   "torch_calls": 200
+  },
+  "10000": {
+   "K": 8,
+   "subjects": 10000,
+   "agreement": {
+    "loss_rel": 3.5681989358809337e-16,
+    "grad_rel": 3.887829333641435e-15,
+    "lean_loss_rel": 1.1893996452936447e-16,
+    "lean_grad_rel": 2.531138889089476e-19
+   },
+   "rust_library_per_subject_loop_s": 0.005114964495,
+   "rust_lean_scalar_loop_s": 0.00101194089,
+   "torch_batched_autograd_cpu_1thread_s": 0.0022386272649998775,
+   "rust_calls": 200,
+   "torch_calls": 200
+  }
+ }
+}
+load after: 2.35 0.79 0.28 1/160 4600
+total seconds: 63

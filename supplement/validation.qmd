@@ -55,7 +55,7 @@ rel_fmt <- function(x) ifelse(x == 0, "0", formatC(x, format = "e", digits = 1))
 
 # Scope
 
-This document describes the validation of opnca version `r fct$core_version`, the implementation of the framework used for the results of the main text. It lists the tests of the validation suite, the oracle and the comparison rule of each, and gives the values behind the comparisons with PKNCA and NonCompart. The comparisons run from R used the R interface to opnca (package version `r fct$r_version`). The suite was run with `cargo test --release -p opnca-validation`, the fixtures with `opnca validate --fixtures validation/pknca-fixtures`, and the censored terminal fit with `cargo test --release -p opnca-likelihood --test pknca_tobit_equivalence`. All `r fct$tests_passed` tests of the suite, the `r fct$fixture_cases` fixture cases, and the censored terminal test passed. Of the `r fct$tests_passed` tests, `r fct$tests_listed` test the calculations described in the main text and are listed here; the other `r fct$tests_not_listed` test the statistical analysis of bioequivalence studies and the screening of outliers, which are not reported and are not listed.
+This document describes the validation of opnca version `r fct$core_version`, the implementation of the framework used for the results of the main text. It lists the tests of the validation suite, the oracle and the comparison rule of each, and gives the values behind the comparisons with PKNCA and NonCompart. The comparisons run from R used the R interface to opnca (package version `r fct$r_version`). The suite was run with `cargo test --release -p opnca-validation`, the fixtures with `opnca validate --fixtures validation/pknca-fixtures`, and the censored terminal fit with `cargo test --release -p opnca-likelihood --test pknca_tobit_equivalence`. All `r fct$tests_passed` tests of the suite, the `r fct$fixture_cases` fixture cases, and the censored terminal test passed. Of the `r fct$tests_passed` tests, `r fct$tests_listed` test the calculations described in the main text and are listed here; the other `r fct$tests_not_listed` test the statistical analysis of bioequivalence studies, the screening of outliers, and the associative summaries of exposure, which are not reported and are not listed.
 
 # Oracles and comparison rules
 
@@ -108,7 +108,7 @@ The `r fct$tests_listed` tests listed are grouped by the calculation they test (
 #| results: asis
 cat_ <- read.csv(file.path(val, "test-catalog.csv"), stringsAsFactors = FALSE)
 stopifnot(sum(cat_$n) == 94)
-cat_ <- cat_[!cat_$area %in% c("Bioequivalence", "Outlier screening"), ]
+cat_ <- cat_[!cat_$area %in% c("Bioequivalence", "Outlier screening", "Associative summaries"), ]
 stopifnot(sum(cat_$n) == 62)
 cat_$area <- factor(cat_$area, levels = unique(cat_$area))
 tab_title(3, "Tests of the validation suite by calculation, with the oracle and comparison rule of each group. The column n is the number of tests in the group; tau values are as written in the tests.")

@@ -47,11 +47,11 @@ add("battery_pknca_cases", len(pk), "stored PKNCA fixture cases checked by opnca
 assert len(bat) + len(pk) == int(m[1]), (len(bat), len(pk), m)
 
 cat = list(csv.DictReader(open(V / "test-catalog.csv")))
-# Supplemental 3 lists every area except these two, which are not reported in the paper
-UNREPORTED = {"Bioequivalence", "Outlier screening"}
+# Supplemental 3 lists every area except these three, which are not reported in the paper
+UNREPORTED = {"Bioequivalence", "Outlier screening", "Associative summaries"}
 listed = sum(int(r["n"]) for r in cat if r["area"] not in UNREPORTED)
-add("tests_listed", listed, "tests listed in Supplemental 3 (catalog without the bioequivalence and outlier-screening areas)")
-add("tests_not_listed", passed - listed, "tests of the suite not listed in Supplemental 3 (bioequivalence and outlier screening)")
+add("tests_listed", listed, "tests listed in Supplemental 3 (catalog without the bioequivalence, outlier-screening and associative-summary areas)")
+add("tests_not_listed", passed - listed, "tests of the suite not listed in Supplemental 3 (bioequivalence, outlier screening and associative summaries)")
 
 with open(V / "validation-summary.csv", "w", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=["name", "value", "definition"])

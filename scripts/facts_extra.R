@@ -78,8 +78,16 @@ fact("tw_ad_agree", f_sci(agr, 0), agr, "e3_gradients.json: largest scaled diffe
 ties <- e3$correctness$near_ties_autograd_vs_rust
 fact("tw_ad_tie_err", f_sig(ties[["1e-09"]]$auc_dc, 2), ties[["1e-09"]]$auc_dc, "e3_gradients.json: scaled difference near a tie of consecutive concentrations (relative difference 1e-9)")
 claim(ties[["1e-09"]]$auc_dc > 1 && ties[["0.0"]]$auc_dc < 1e-6, "autograd fails near, but not at, ties of consecutive concentrations")
-c3 <- e3$cost_per_iteration[["10000"]]
-fact("tw_ad_lean_fold", f_dec(c3$torch_batched_autograd_cpu_1thread_s / c3$rust_lean_scalar_loop_s, 1), NA, "e3_gradients.json: batched autograd time over a lean scalar loop, 10,000 subjects (single run on the author's laptop)")
+# the cost arm: first timed on the author's laptop (e3_gradients.json), repeated on a quiet cloud VM (e3_gradients_vm.json), which is the one reported
+e3vm <- fromJSON(file.path(TW, "e3_gradients_vm.json"))
+auto_over_lean <- function(x, s) x$cost_per_iteration[[s]]$torch_batched_autograd_cpu_1thread_s / x$cost_per_iteration[[s]]$rust_lean_scalar_loop_s
+lib_over_lean <- function(x, s) x$cost_per_iteration[[s]]$rust_library_per_subject_loop_s / x$cost_per_iteration[[s]]$rust_lean_scalar_loop_s
+fact("tw_ad_lean_fold_1k", f_dec(auto_over_lean(e3vm, "1000"), 1), NA, "e3_gradients_vm.json: batched autograd time over a lean scalar loop, 1,000 subjects, quiet cloud VM")
+fact("tw_ad_lean_fold", f_dec(auto_over_lean(e3vm, "10000"), 1), NA, "e3_gradients_vm.json: batched autograd time over a lean scalar loop, 10,000 subjects, quiet cloud VM")
+fact("tw_ad_lib_fold", f_dec(lib_over_lean(e3vm, "10000"), 1), NA, "e3_gradients_vm.json: the library's loop over participants over the lean scalar loop, 10,000 subjects, quiet cloud VM")
+fact("tw_ad_lean_fold_laptop", sprintf("%s and %s", f_dec(auto_over_lean(e3, "1000"), 1), f_dec(auto_over_lean(e3, "10000"), 1)), NA, "e3_gradients.json: the first timing of the same ratio, on the author's laptop under load")
+claim(auto_over_lean(e3vm, "1000") > 1 && auto_over_lean(e3vm, "10000") > 1, "batched autograd was slower than the lean scalar loop on the cloud VM")
+claim(max(unlist(e3vm$correctness$autograd_vs_rust)) < 1e-6, "the repeated run agrees on the gradients")
 loc <- fromJSON(file.path(TW, "e3_gradients.json"))$effort
 fact("tw_ad_lines", sprintf("%d and %d", loc$autograd_lines$hybrid_auc + loc$autograd_lines$lambda_z, loc$hand_derived_lines$hybrid_auc + loc$hand_derived_lines$lambda_z_and_auc_inf_terminal_sensitivity), NA, "e3_gradients.json: lines of the autograd and the hand-derived functions (not like for like)")
 

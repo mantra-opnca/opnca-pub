@@ -9,5 +9,5 @@ battery_cases,12,randomized cases of the battery of opnca validate
 battery_routes,3,routes in the battery (besides the case without a fixed route)
 battery_sizes,1/6; 4/12; 16/24,profiles/samples of each battery size
 battery_pknca_cases,3,stored PKNCA fixture cases checked by opnca validate
-tests_listed,62,tests listed in Supplemental 3 (catalog without the bioequivalence and outlier-screening areas)
-tests_not_listed,32,tests of the suite not listed in Supplemental 3 (bioequivalence and outlier screening)
+tests_listed,54,"tests listed in Supplemental 3 (catalog without the bioequivalence, outlier-screening and associative-summary areas)"
+tests_not_listed,40,"tests of the suite not listed in Supplemental 3 (bioequivalence, outlier screening and associative summaries)"
