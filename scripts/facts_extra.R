@@ -102,5 +102,5 @@ fact("ml_effect_margin", "10%", 0.10, "scripts/ml_data_form/PROTOCOL.md: smalles
 fact("tw_gpu_thr", "3", 3, "scripts/tensor_win/PROTOCOL.md: threshold set before the run")
 claim(sp("torch_gpu_f64_eager") < 3 && sp("torch_gpu_f64_compiled") < 3 && sp("cupy_kernel_f64") > 3, "only the hand-written kernel passed the threshold in float64")
 
-# ---------------------------------------------------------------- prior art of the reverse scan (research_notes lambda_prior_art.md, Supplemental 4)
-fact("lz_versions", "PKNCA 0.12.1, NonCompart 0.8.4, ncappc 1.0.0, and a development snapshot of MetidaNCA 0.8.0", NA, "Supplemental 4: source audit of 2026-10-21, versions and commits pinned there")
+# ---------------------------------------------------------------- prior art of the reverse scan (research_notes lambda_prior_art.md; OUTPUTS/lambda_source_audit.csv; personal record only)
+fact("lz_versions", "PKNCA 0.12.1, NonCompart 0.8.4, ncappc 1.0.0, and a development snapshot of MetidaNCA 0.8.0", NA, "OUTPUTS/lambda_source_audit.csv: source audit of 2026-10-21, versions and commits pinned there (personal record, not submitted)")

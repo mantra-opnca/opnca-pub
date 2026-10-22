@@ -73,7 +73,7 @@ publication/
       └── add_continuous_line_numbers.py   # one-time reference-docx patch
 ```
 
-The supplements use `templates/aaps-reference-supplement.docx`, the same reference document without line numbers.
+The supplements use `templates/aaps-reference-supplement.docx`, the same reference document without line numbers. `supplement/record.qmd` is a personal record of the exploration (chronology, protocol deviations, source audit, crosswalk, hash demonstration); it is not submitted or cited.
 
 
 ## Why this structure (AAPS Journal's actual requirements)

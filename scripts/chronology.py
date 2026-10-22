@@ -1,4 +1,4 @@
-"""Writes OUTPUTS/chronology.csv: the dated record behind Table 2 and Supplemental 4 (when each rule, control, or correction was
+"""Writes OUTPUTS/chronology.csv: the dated record behind Table 1 and the personal record supplement/record.qmd (when each rule, control, or correction was
 committed, and of which kind), with the date and subject read from git, not typed. `kind` is the author's classification:
   constitutive  a rule in the specification or project guide before the comparison it governs
   pre-run       baselines or thresholds declared in a protocol before the run

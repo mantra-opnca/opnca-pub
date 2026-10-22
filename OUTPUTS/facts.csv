@@ -273,4 +273,4 @@
 "ml_equiv_margin","5%","scripts/ml_data_form/PROTOCOL.md: equivalence margin, declared before the full run"
 "ml_effect_margin","10%","scripts/ml_data_form/PROTOCOL.md: smallest meaningful reduction of the error, declared before the full run"
 "tw_gpu_thr","3","scripts/tensor_win/PROTOCOL.md: threshold set before the run"
-"lz_versions","PKNCA 0.12.1, NonCompart 0.8.4, ncappc 1.0.0, and a development snapshot of MetidaNCA 0.8.0","Supplemental 4: source audit of 2026-10-21, versions and commits pinned there"
+"lz_versions","PKNCA 0.12.1, NonCompart 0.8.4, ncappc 1.0.0, and a development snapshot of MetidaNCA 0.8.0","OUTPUTS/lambda_source_audit.csv: source audit of 2026-10-21, versions and commits pinned there (personal record, not submitted)"

@@ -1,5 +1,5 @@
 ---
-title: "Supplemental 4: Record of the exploration"
+title: "Personal record of the exploration (not submitted)"
 bibliography: ../references.bib
 csl: ../csl/aaps-vancouver.csl
 format:
@@ -36,7 +36,7 @@ protocol_section <- function(file, heading) {
 
 # Scope
 
-This document records how the claims of the main text were reached: the dated sequence of rules, protocols, controls, and corrections; the thresholds and deviations of the protocols; the audit of how terminal candidates are evaluated in open-source implementations; the evidence behind each part of the software; and a demonstration of the two hashes of the result provenance. The dates and commit identifiers were read from the repositories. The entries are the investigator's classification of what was recorded, and none of it is an external registration.
+This document is a personal record and is not part of the submission or cited in the manuscript. It records how the claims of the main text were reached: the dated sequence of rules, protocols, controls, and corrections; the thresholds and deviations of the protocols; the audit of how terminal candidates are evaluated in open-source implementations; the evidence behind each part of the software; and a demonstration of the two hashes of the result provenance. The dates and commit identifiers were read from the repositories. The entries are the investigator's classification of what was recorded, and none of it is an external registration.
 
 # Names of the comparisons
 
