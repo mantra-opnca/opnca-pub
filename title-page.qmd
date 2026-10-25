@@ -1,12 +1,12 @@
 ---
-title: "Tensor-Native Operator Noncompartmental Analysis"
+title: "Castles in the air: Agent-assisted exploration of tensor formulations for noncompartmental analysis"
 document-status: "Manuscript Draft"
 address:
   - "225 Binney Street, Bldg. 1"
   - "Cambridge, MA 02142"
 title-page-extra:
   - label: "Running Head"
-    value: "Tensor-Native Operator NCA"
+    value: "Agent-assisted exploration of tensor NCA"
   - label: "Author(s)"
     value: "John P. Prybylski"
   - label: "Affiliation(s)"
@@ -18,7 +18,7 @@ title-page-extra:
   - label: "Corresponding Author Phone"
     value: "959-746-0758"
   - label: "Conflicts of Interest"
-    value: "Author is an employee and shaeholder for Biogen."
+    value: "Author is an employee and shareholder for Biogen."
 format:
   docx:
     filters: [quarto-plus, quartifyr]
