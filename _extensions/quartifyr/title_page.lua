@@ -269,8 +269,11 @@ return {
         table.insert(ooxml_parts, utils.field_table(field_rows))
       end
 
-      table.insert(ooxml_parts, utils.page_break_paragraph())
-      table.insert(ooxml_parts, utils.front_matter_start_bookmark())
+      -- A standalone title page has no following body to start on a new page.
+      if not doc.meta["title-page-only"] then
+        table.insert(ooxml_parts, utils.page_break_paragraph())
+        table.insert(ooxml_parts, utils.front_matter_start_bookmark())
+      end
 
       flush_ooxml()
 

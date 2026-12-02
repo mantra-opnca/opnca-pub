@@ -36,9 +36,11 @@ style_ft <- function(ft, widths) {
 
 # Scope
 
-The main text derives the linear exposure integration and the selection of the terminal slope. This supplement adds the logarithmic segment and the bridging of segments, works the example of the main text in matrices, and completes the account for the remaining metrics of a noncompartmental analysis (NCA). Every metric is computed from a few shared quantities: the usable mask, the segment values, the extrema, and the terminal statistics, so each is a reduction, a gather, a scan, or an elementwise transformation of them over a batch of profiles, and none requires a loop over profiles. The notation is that of the main text: $C$ and $A$ are the concentration and actual-time tensors of dimension $N \times T$, $U$ and $V$ the usable and segment masks, $\odot$ the elementwise product, $\mathbf{1}$ a column of ones, and the superscripts $-$ and $+$ the left and right views of a matrix (eg, $A^-$ and $A^+$). All metrics are listed with their expressions in Table S1.1, together with whether each is computed by opnca and whether it was compared with an external program (PKNCA or NonCompart), and the sections below explain those that need more information. The expressions are a specification of the framework: most are named metrics of opnca, a few are computed but not offered as named metrics, and the lag time, which is not implemented, is marked as such. The five participants of the main text are used for illustration, and their results are in Table S1.2.
+Table S1.1 gives batch expressions for conventional noncompartmental analysis (NCA) metrics and identifies which opnca implements and which were compared with PKNCA or NonCompart. Most expressions use the same intermediate quantities, including the usable observations, segment areas, extrema, and terminal regression statistics. Some quantities are available only as intermediate results, and lag time is included as a proposed calculation.
 
-Metrics that depend on analyst judgment (manually selected terminal windows, robust or iteratively weighted regression, adjudication of outliers) are not fixed expressions of the data, so are not covered. Likewise, estimates from censored-likelihood fits or multiple imputation are a different estimand from the observed-only NCA metrics below and would be reported separately from them.
+$C$ and $A$ denote the $N \times T$ matrices of concentrations and actual times, $U$ identifies usable observations, and $V$ identifies valid segments. The symbol $\odot$ denotes an elementwise product, $\mathbf{1}$ a column of ones, and superscripts $-$ and $+$ the left and right views of a matrix. The worked example follows five participants from their observations through to the estimates in Table S1.2.
+
+The expressions below cover observed-only estimates. Manually selected terminal windows and outlier adjudication require analyst judgment. Robust or iteratively weighted regression, censored-likelihood fits, and multiple imputation are outside the scope of this supplement.
 
 # Summary of expressions
 
@@ -122,7 +124,7 @@ stopifnot(lengths(t1)[1] == lengths(t1)[2], lengths(t1)[2] == lengths(t1)[3], le
 flextable(t1) |> style_rich(t1) |> style_ft(c(1.3, 2.7, 1.2, 0.9, 0.7))
 ```
 
-# Operations beyond those of the main text
+# Additional operations
 
 Four operations are needed in addition to the shifts, products, and sums of the main text. A masked reduction applies a sum, maximum, or minimum along the time axis over the entries where a mask is 1, so that an unusable entry cannot affect the result. A gather, $\mathrm{gather}(X, j)$, returns for each profile the entry of $X$ at the position $j$ given for that profile, which turns an index found by one operation (eg, the position of the maximum) into a value in another tensor (the time at which it occurred). A forward scan, $\mathcal{P}$, replaces each entry by the sum of the entries up to and including it, and the reverse scan, $\mathcal{R}$, of the main text does the same from the end; both take $O(T)$ operations per profile. A predecessor scan is a forward scan that takes the maximum of position indices instead of a sum, so that each position receives the latest usable position before it.
 
@@ -332,7 +334,7 @@ where $s_j^2$ and $n_j$ are the variance and the number of samples at occasion $
 
 # Metrics for the example
 
-Table S1.2 gives the metrics of the five participants of the example, obtained by these expressions, and the next section works the calculation of the example by hand in matrices.
+Table S1.2 gives the resulting metrics for the five participants. The calculation is illustrated using matrices below.
 
 ```{r}
 #| label: example-metrics
@@ -359,7 +361,7 @@ flextable(tab) |> style_ft(c(1.3, rep(1.0, length(ids)))) |> align(j = 2:(length
 
 # Worked example of the batch calculation
 
-Any NCA program computes some such map from data to results; what is proposed here is to write it as operations on arrays that hold all profiles at once, instead of as a procedure applied to one profile at a time. For a single-dose study the tensors of concentration and time are matrices of dimension $N \times T$, with one row per profile and one column per sampling occasion. Shorter profiles are padded, and a structural mask excludes the padding from every operation. The word tensor is used because further axes (period, analyte, replicate) extend the same arrays, and because array programming [@harris2020array] offers the operations needed. The concentration and actual time axes of the tensor for the profiles in Table S1.3, 5 typical concentration-time profiles, are shown below.
+Table S1.3 gives the observations for five participants after a single oral dose. Arranging those data by participant (rows) and sampling occasion (columns) gives the following concentration and actual-time matrices. A structural mask excludes padding when profiles have different lengths. Additional axes can distinguish periods, analytes, or replicates using the same array operations [@harris2020array].
 
 ```{r}
 #| label: cx-axes-matrices
@@ -369,7 +371,7 @@ source("scripts/cx_matrices.R")
 cat(cx_axes_latex())
 ```
 
-The masks for the participant profile timepoints which are below the limit of quantification, and the one for the missing data in Participant 3 are below.
+Separate masks identify samples below the quantification limit and the missing observation for Participant 3.
 
 ```{r}
 #| label: cx-mask-matrices
@@ -393,7 +395,7 @@ readRDS(file.path(root, "OUTPUTS", "tables", "cx-profiles-simple.rds"))
 
 ## Exposure integration
 
-The example from the Introduction is expanded here for the AUC of Participants 1, 4, and 5 from Table S1.3; the terminal elimination rate is left to the terminal-slope section. The tensors are those after a BLQ policy has been applied, so pre-dose samples below the limit of quantification became usable zeros and the 24 h sample of Participant 4 was no longer eligible. The observation-state masks thus collapse to one usable mask, $U$, which is 1 where a concentration may enter an exposure calculation and 0 where it may not.
+The exposure calculation is illustrated for Participants 1, 4, and 5 from Table S1.3. Under the chosen BLQ policy, pre-dose samples below the quantification limit become usable zeros, and the 24 h sample of Participant 4 is excluded. The usable mask $U$ is 1 where a concentration may enter the exposure calculation and 0 where it may not.
 
 ```{r}
 #| label: cx-auc-inputs
@@ -403,7 +405,7 @@ source("scripts/cx_matrices.R")
 cat(cx_auc_inputs_latex())
 ```
 
-Linear trapezoidal AUC needs, for each pair of neighboring samples, an interval width, a mean concentration, and permission to form the segment. All three come from two overlapping views of each matrix, one without its last column (superscript $-$, the left end of each segment) and one without its first (superscript $+$, the right end), each of dimension $N \times (T-1)$. A segment is valid only if both ends are usable, which is the elementwise product, $\odot$, of the views of $U$.
+For each pair of neighboring samples, linear trapezoidal AUC requires an interval width, a mean concentration, and an indication of whether the segment is valid. All three come from two overlapping views of each matrix, one without its last column (superscript $-$, the left end of each segment) and one without its first (superscript $+$, the right end), each of dimension $N \times (T-1)$. A segment is valid only if both ends are usable, which is the elementwise product, $\odot$, of the views of $U$.
 
 $$
 V = U^{-} \odot U^{+}
@@ -417,7 +419,7 @@ source("scripts/cx_matrices.R")
 cat(cx_auc_valid_latex())
 ```
 
-Only the last segment of Participant 4 is invalid, since the sample that would close it was unusable. Interval widths come from the time views, so each participant's own actual times are used.
+Only the last segment of Participant 4 is invalid, because the sample at its endpoint was unusable. Interval widths are calculated from each participant's actual times.
 
 $$
 \Delta A = A^{+} - A^{-}
@@ -467,7 +469,7 @@ source("scripts/cx_matrices.R")
 cat(cx_auc_total_latex())
 ```
 
-No concentration was interpolated to a nominal time, and since no step involved more than one row, all profiles were processed at once. The linear trapezoid is bilinear in $(A, C)$, a property that does not extend to most other NCA metrics.
+Summing along the time axis gives each participant's AUC at the actual collection times. With the segment mask fixed, the linear trapezoid is bilinear in $(A, C)$.
 
 Because the linear trapezoid tends to overestimate the area under a declining exponential limb, a widely used convention, and the default of PKNCA, is linear-up/log-down [@purves1992optimum; @yu1995evaluation; @denney2015pknca]. Segments declining between two positive concentrations are integrated assuming exponential decay, and all others remain linear. In the batch this needs one additional mask, $L$, which marks the valid segments that are positive and declining, and a different evaluation of $S$, since the views, $V$, $\Delta A$, and the reduction are unchanged. The logarithm is evaluated only where $L$ is 1, so no zero or negative concentration reaches it, and nearly equal concentrations are handled with a series expansion.
 

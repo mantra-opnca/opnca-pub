@@ -36,7 +36,7 @@ protocol_section <- function(file, heading) {
 
 # Scope
 
-This document is a personal record and is not part of the submission or cited in the manuscript. It records how the claims of the main text were reached: the dated sequence of rules, protocols, controls, and corrections; the thresholds and deviations of the protocols; the audit of how terminal candidates are evaluated in open-source implementations; the evidence behind each part of the software; and a demonstration of the two hashes of the result provenance. The dates and commit identifiers were read from the repositories. The entries are the investigator's classification of what was recorded, and none of it is an external registration.
+This personal record documents the sequence of rules, protocols, controls, and corrections underlying the manuscript. It also records protocol thresholds and deviations, an audit of terminal-window selection in open-source software, the evidence for each software component, and an example of the two provenance hashes. Dates and commit identifiers were obtained from the repositories. The classifications reflect the recorded project history, and the protocols were not externally registered.
 
 # Names of the comparisons
 
@@ -89,7 +89,7 @@ flextable(tb) |> style_ft(c(1.0, 0.8, 0.6, 0.8, 3.8))
 
 # Protocols, thresholds, and deviations
 
-The protocols fixed, before the runs, the hypotheses, the arms, the matched baselines, and the thresholds below which a result counts as null. Changes made after a run began are listed under Deviations in each protocol, and are reproduced here as recorded.
+The protocols specified the hypotheses, study arms, matched baselines, and decision thresholds before the runs. Changes made after a run began are listed under Deviations in each protocol and reproduced here.
 
 ## Search for a benefit of the tensor formulation
 

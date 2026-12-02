@@ -31,9 +31,7 @@ partials via {{< include >}} for editability.
 
 Word/table/reference caps for an Original Research Paper (AAPS Instructions for
 Authors, fetched and read directly): recommended 5,000 words, max 10 combined
-tables+figures, max 100 references. The content pulled in below is denser than
-that recommendation -- trimming to fit is a deliberate follow-up decision left
-open on purpose, not resolved by this restructuring pass.
+tables+figures, max 100 references.
 -->
 
 ::: {custom-style="Title"}
@@ -44,7 +42,7 @@ Castles in the air: Agent-assisted exploration of tensor formulations for noncom
 
 <!-- AAPS: <=250 words, one paragraph, no subheadings, equations, tables, citations or graphics; two to three sentences each on Introduction, Methods and Materials, Results and Discussion, Conclusion. -->
 
-Noncompartmental analysis (NCA) is conventionally run one profile at a time, whereas simulation, sampling-design, and machine learning workflows call it on thousands of profiles at once. This work formulates NCA as operations on whole-batch tensors of concentration, actual time, and observation-state masks (Tensor-Native Operator NCA, TNO-NCA), and asks whether it reproduces conventional NCA and what it offers computationally. A Rust implementation, opnca, was developed with coding agents under written estimands, a separately written reference engine, matched timing comparisons, and thresholds recorded before the runs. Conventional metrics agreed with other open-source NCA tools to within `r fct$agree_bound`, except where conventions differed. Terminal-slope selection required linear instead of quadratic work through reverse accumulation of sums (a `r fct$sm_long`-fold speedup over refitting every suffix at `r fct$T_long` samples), and analyzing all reduced sampling schedules of a data set in one call was about `r fct$ic_fold_theoph` times faster than one call per profile. Each result carries hashes of the calculation specification and of the input. Neither gain depends on tensor execution, which was `r fct$se_typ` times as fast as profile-wise execution at `r fct$T_typical` samples and slower from `r fct$T_cross`; a kernel with profiles in vector lanes, automatic differentiation, a graphics processor, and networks given tensor inputs showed no benefit of the formulation. The dated record shows how matched controls changed the conclusions. The formulation is a usable basis for array-based NCA workflows, whereas no computational advantage of tensor execution was found in the settings examined.
+Trial simulations can require noncompartmental analysis (NCA) of thousands of concentration-time profiles. Arranging concentrations and actual sampling times as tensors allows the entire batch to be analyzed in one call. To determine whether the calculations themselves would be faster, two engines were developed in Rust with the help of AI coding agents. One operates on the whole batch and the other processes one profile at a time. Where the same NCA conventions were applied, estimates agreed with those from established open-source tools to within a relative difference of `r fct$agree_bound`. Reusing sums across candidate windows accounted for the largest speedup in terminal-slope selection. At `r fct$T_long` samples per profile, refitting every window took `r fct$sm_long` times as long as updating the sums within the profile-wise engine. Either engine could analyze thousands of reduced sampling schedules in one call. Calling the same interface once per profile took about `r fct$ic_fold_theoph` times as long. Although tensor execution offered no consistent speed advantage, the resulting software, opnca, provides an open-source implementation of both approaches for batch NCA. Without help from coding agents, the prospect of writing and checking both implementations by hand might have left the idea untested or the negative result unreported.
 
 ## Keywords {.unnumbered}
 

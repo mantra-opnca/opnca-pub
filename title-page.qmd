@@ -1,5 +1,6 @@
 ---
 title: "Castles in the air: Agent-assisted exploration of tensor formulations for noncompartmental analysis"
+title-page-only: true
 document-status: "Manuscript Draft"
 address:
   - "225 Binney Street, Bldg. 1"
@@ -18,36 +19,11 @@ title-page-extra:
   - label: "Corresponding Author Phone"
     value: "959-746-0758"
   - label: "Conflicts of Interest"
-    value: "Author is an employee and shareholder for Biogen."
+    value: "The author is an employee and shareholder of Biogen."
 format:
   docx:
     filters: [quarto-plus, quartifyr]
     reference-doc: templates/aaps-reference.docx
 ---
 
-<!--
-Separate Title Page file per AAPS Journal's Instructions for Authors (fetched
-and read directly): title, full author names with affiliations, running head
-(<50 chars), and corresponding-author contact details, submitted as its own
-file, independent of the manuscript body.
-
-Rendered entirely by quartifyr's bundled `title_page.lua` filter (see
-`_extensions/quartifyr/title_page.lua`, provisioned into this project by
-`quartifyr::initialize_quartifyr_project()` -- see publication/README.md): it
-reads the frontmatter above, builds the title block + a bordered field table
-from `address:` and `title-page-extra:`, and prepends it as the document's
-first page -- there is deliberately no body content below for it to prepend
-*in front of*, since AAPS wants this as its own standalone file.
-
-`document-status` is quartifyr's own CSR-report "DRAFT/FINAL" convention,
-repurposed here for a manuscript's draft state; the filter's other
-convenience fields (`lead-scientist`, `version`, `confidentiality`, `logo`)
-don't map to journal-article vocabulary and are intentionally left unset --
-every AAPS-required field instead goes through the generic, fully-labeled
-`title-page-extra` list (or `address`, for the corresponding author's mailing
-address, which the filter renders as its own dedicated multi-line row).
-
-Every value above is a `[TODO: ...]` placeholder, not a fabricated fact --
-fill in real author/affiliation/contact/conflict details before rendering for
-submission.
--->
+<!-- The journal requests a separate title page. quartifyr builds it from the author and contact fields above. -->
