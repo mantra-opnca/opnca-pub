@@ -70,6 +70,9 @@ publication/
       ├── 03_render_report.R               # runs quartifyr::render_report(),
       │                                    # which calls reportifyr::build_report()
       │                                    # (Pass 2) after Quarto's Pass 1
+      ├── clean_submission.py              # submission copy of the final docx without
+      │                                    # source lines, "Notes:" labels, empty
+      │                                    # abbreviation lists (run by 03 --final)
       └── add_continuous_line_numbers.py   # one-time reference-docx patch
 ```
 
@@ -198,11 +201,21 @@ ir run scripts/01_generate_tables.R      # -> OUTPUTS/tables/
 ir run scripts/02_generate_figures.R     # -> OUTPUTS/figures/
 ir run scripts/03_render_report.R -- --final   # omit --final for a draft-with-markers copy
 quarto render title-page.qmd --to docx         # separate file, not part of render_report()
+(cd supplement && for f in metrics specifications validation record; do quarto render $f.qmd --to docx; done)
 ```
 
 Produces `report/draft/manuscript-draft.docx` (magic-string markers still
 visible, for review) and, with `--final`, `report/final/manuscript-final.docx`
-(fully clean, the AAPS submission target) plus `report/shell/title-page.docx`.
+(markers removed, source lines kept) and `report/final/manuscript-submission.docx`
+(**the file to submit**: also without source lines, "Notes:" labels and empty
+abbreviation lists, written by `scripts/clean_submission.py`), plus
+`report/shell/title-page.docx`.
+
+The manuscript reports the versions its results came from, and `scripts/facts.R` reads them from
+`../VERSION` and `../bindings/r/DESCRIPTION` and requires the installed `opnca` R package to match.
+Once the parent repository moves on, render in a copy laid out the same way, with those two files
+taken from the reported versions (core 0.1.4, R interface 0.2.4) and that R package in a separate
+library on `R_LIBS`. Use `Rscript` there, because `ir run` does not read `R_LIBS`.
 
 A plain `quarto render manuscript.qmd` (skipping the two `ir run` steps and
 `render_report()`) will still produce a docx, but `manuscript.qmd`'s

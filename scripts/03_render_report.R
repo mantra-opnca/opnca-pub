@@ -50,4 +50,10 @@ if (!is.null(result$final)) {
   system2("python3", c(shQuote(file.path(project_dir, "scripts", "repair_docx_bookmarks.py")),
                        shQuote(result$final)))
   check(shQuote(result$final))
+  # Submission copy: the final docx without reportifyr's source lines, "Notes:"
+  # labels and empty abbreviation lists.
+  cleaned <- system2("python3", c(shQuote(file.path(project_dir, "scripts", "clean_submission.py")),
+                                  shQuote(result$final)))
+  if (!identical(cleaned, 0L)) stop("scripts/clean_submission.py failed; see above.", call. = FALSE)
+  check(shQuote(file.path(dirname(result$final), "manuscript-submission.docx")))
 }
