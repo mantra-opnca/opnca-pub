@@ -46,9 +46,9 @@ The protocols of the project label the comparisons with short codes, which the m
 #| label: key
 #| results: asis
 key <- data.frame(
-  `Name in the main text` = c("Claims audit", "Kernel with profiles in the lanes", "Automatic differentiation", "Graphics processor",
+  `Name in the main text` = c("Claims audit", "Kernel with profiles in the lanes", "Automatic differentiation", "Bioequivalence simulation on a graphics processor",
                               "Networks given tensor tokens or records"),
-  `Label in the protocol` = c("E1", "E2", "E3", "E4", "Data-form experiment (its own protocol)"),
+  `Label in the protocol` = c("E1", "E2", "E3", "E4", "Data-form experiment (separate protocol)"),
   `Protocol file` = c("scripts/tensor_win/PROTOCOL.md", "scripts/tensor_win/PROTOCOL.md", "scripts/tensor_win/PROTOCOL.md",
                       "scripts/tensor_win/PROTOCOL.md", "scripts/ml_data_form/PROTOCOL.md"), check.names = FALSE)
 cat("\n\n**Table S4.1.** Names of the comparisons in the main text and in the protocols.\n\n")
@@ -57,7 +57,7 @@ flextable(key) |> style_ft(c(2.4, 2.2, 2.4))
 
 # Chronology
 
-Table S4.2 lists the commits at which each rule, declaration, control, or correction was recorded, with the date and identifier read from git. The kinds are defined in the note to Table 1 of the main text. The declared comparisons were all run within one day, after the earlier timing comparisons had found no benefit, and the order of the commits is the evidence that a declaration preceded its run.
+Table S4.2 lists the commits at which each rule, declaration, control, or correction was recorded, with the date and identifier read from git. The kinds are defined in the note to Table 1 of the main text. The declared comparisons were all run within one day, after the earlier timing comparisons had found no benefit, and the order of the commits is the evidence that each declaration preceded the corresponding run.
 
 ```{r}
 #| label: chronology
@@ -75,10 +75,10 @@ lab <- c(spec = "Specification and project guide: separately written reference e
          audit_sim = "Claims audit: the simulation benchmark replaced by three matched arms",
          audit_figures = "Claims audit: figures re-run on a virtual machine, one ratio withdrawn, the crossover ratio reversed",
          e2_result = "Result of the lane comparison",
-         e3_lean = "Plain scalar loop added for automatic differentiation after a first look at its cost",
+         e3_lean = "Plain scalar loop added for automatic differentiation after a first look at the cost of automatic differentiation",
          e4_arms = "Arms of the graphics-processor trial and clarifications declared before the run",
          e4_f32 = "Single-precision processor arms added after the first complete run",
-         closed = "Search closed and its outcome recorded in the protocol",
+         closed = "Search closed and the outcome recorded in the protocol",
          input_hash = "Input hash added to the result provenance")
 ch <- ch[order(ch$committed), ]
 tb <- data.frame(Committed = substr(sub("T", " ", ch$committed), 1, 16), Repository = ifelse(ch$repo == "opnca", "opnca", "Publication"),
@@ -115,7 +115,7 @@ if (length(dev)) cat("**Deviations**\n\n", protocol_section(file.path("ml_data_f
 
 # Terminal candidates in open-source implementations
 
-The versions in Table S4.3 were inspected on 2026-10-21 by reading their source, which is a targeted audit and not a systematic review, a patent search, or an inspection of all branches. In each, the candidate suffixes of a profile were evaluated separately, without reuse of a running sufficient-statistic state across candidates. The documentation of Phoenix WinNonlin, PKanalix, and Pumas describes the selection of terminal points (starting from the last three points and adding earlier ones, scored by adjusted $R^2$) but not the internal update algorithm, so nothing is inferred about it. Backward inclusion of terminal points is established practice, and the contribution of the main text is the evaluation of all eligible OLS suffixes from one reverse accumulation of centered sums [@blelloch1990prefix; @welford1962note; @chan1983algorithms; @pebay2008formulas].
+The versions in Table S4.3 were inspected on 2026-10-21 by reading the source code, which is a targeted audit and not a systematic review, a patent search, or an inspection of all branches. In each, the candidate suffixes of a profile were evaluated separately, without reuse of a running sufficient-statistic state across candidates. The documentation of Phoenix WinNonlin, PKanalix, and Pumas describes the selection of terminal points (starting from the last three points and adding earlier ones, scored by adjusted $R^2$) but not the internal update algorithm, so nothing is inferred about it. Backward inclusion of terminal points is established practice, and the contribution of the main text is the evaluation of all eligible OLS suffixes from one reverse accumulation of centered sums [@blelloch1990prefix; @welford1962note; @chan1983algorithms; @pebay2008formulas].
 
 ```{r}
 #| label: lambda-audit

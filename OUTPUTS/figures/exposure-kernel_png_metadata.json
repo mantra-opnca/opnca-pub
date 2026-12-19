@@ -62,20 +62,20 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/02_generate_figures.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-10-21 02:20:40"
+    "latest_time": "2026-10-22 03:22:47"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/figures/exposure-kernel.png",
-    "creation_time": "2026-10-21 12:54:51",
+    "creation_time": "2026-12-19 11:20:27",
     "file_type": "png",
     "meta_type": "NA",
-    "hash": "c93baaa47630e7bddc4680a41d56741bbcf311daf97bb3d002a3d10b10b84246",
+    "hash": "25520591c4e92cdd1a635448a477840125f558af80db7154489af07fe235bb8f",
     "table1": false,
     "footnotes": {
       "equations": [],
       "notes": [
-        "Top: eager tensor and fused exposure implementations relative to the profile-wise reference. Bottom: blocked [N/8,T,8] and time-major [T,N] layouts relative to the profile-major [N,T] kernel, dashed when the conversion from profile-major is included. Log axes. Each bar is the conservative ratio of the intervals of the two times, the lower bound over the upper bound of the other and the reverse. Bars are the 95% confidence intervals of the mean time from Criterion; they reflect the noise of repeating one computation on one batch, not variation between batches, runs, or machines, and are narrow (median width 0.2% of the mean, at most 1%), so most are hidden by the points. Two complete runs differed by a median of 0.2% (Supplemental 2). Single thread, f64."
+        "Top: eager tensor and fused exposure implementations relative to the profile-wise reference. Bottom: blocked [N/8,T,8] and time-major [T,N] layouts relative to the profile-major [N,T] kernel. Batches are assembled profile-major, so both other layouts require every value to be copied into the new order; solid lines time the kernel alone, and dashed lines include that rearrangement. Log axes. Each bar is the conservative ratio of the intervals of the two times, the lower bound over the upper bound of the other and the reverse. Bars are the 95% confidence intervals of the mean time from Criterion; they reflect the noise of repeating one computation on one batch, not variation between batches, runs, or machines, and are narrow (median width 0.2% of the mean, at most 1%), so most are hidden by the points. Two complete runs differed by a median of 0.2% (Supplemental 2). Single thread, f64."
       ],
       "abbreviations": []
     }

@@ -5,6 +5,7 @@ csl: ../csl/aaps-vancouver.csl
 format:
   docx:
     reference-doc: ../templates/aaps-reference-supplement.docx
+    output-file: metrics-S1.docx
 execute:
   echo: false
   warning: false
@@ -38,7 +39,7 @@ style_ft <- function(ft, widths) {
 
 Table S1.1 gives batch expressions for conventional noncompartmental analysis (NCA) metrics and identifies which opnca implements and which were compared with PKNCA or NonCompart. Most expressions use the same intermediate quantities, including the usable observations, segment areas, extrema, and terminal regression statistics. Some quantities are available only as intermediate results, and lag time is included as a proposed calculation.
 
-$C$ and $A$ denote the $N \times T$ matrices of concentrations and actual times, $U$ identifies usable observations, and $V$ identifies valid segments. The symbol $\odot$ denotes an elementwise product, $\mathbf{1}$ a column of ones, and superscripts $-$ and $+$ the left and right views of a matrix. The worked example follows five participants from their observations through to the estimates in Table S1.2.
+$C$ and $A$ denote the $N \times T$ matrices of concentrations and actual times, $U$ identifies usable observations, and $V$ identifies valid segments. The symbol $\odot$ denotes an elementwise product, $\mathbf{1}$ a column of ones, and superscripts $-$ and $+$ the left and right views of a matrix. The worked example follows five participants from the observations through to the estimates in Table S1.2.
 
 The expressions below cover observed-only estimates. Manually selected terminal windows and outlier adjudication require analyst judgment. Robust or iteratively weighted regression, censored-likelihood fits, and multiple imputation are outside the scope of this supplement.
 
@@ -47,7 +48,7 @@ The expressions below cover observed-only estimates. Manually selected terminal 
 ```{r}
 #| label: summary-table
 #| results: asis
-cat("\n\n**Table S1.1.** Metrics of NCA, their tensor expressions, and the operations they use. Expressions are per profile; gather is defined below, the asterisk is the elementwise product, [...] 1 is a sum over the time axis, and a metric is undefined where a required mask is empty. In opnca: M, a named metric; L, computed by opnca but not offered as a named metric; S, specified here and not implemented. Compared: Y, with PKNCA or NonCompart (simulated profiles, fixtures, Theoph, or Indometh); N, not compared with an external program (some are covered by tests within the suite, Supplemental 3).\n\n")
+cat("\n\n**Table S1.1.** Metrics of NCA with the tensor expressions and the operations used. Expressions are per profile; gather is defined below, the asterisk is the elementwise product, [...] 1 is a sum over the time axis, and a metric is undefined where a required mask is empty. In opnca: M, a named metric; L, computed by opnca but not offered as a named metric; S, specified here and not implemented. Compared: Y, with PKNCA or NonCompart (simulated profiles, fixtures, Theoph, or Indometh); N, not compared with an external program (some are covered by tests within the suite, Supplemental 3).\n\n")
 # Plain-text names to subscripted/superscripted runs: ~x~ is a subscript and ^x^ a superscript.
 sub_map <- c("AUMClast" = "AUMC~last~", "AUMCinf" = "AUMC~inf~", "AUClast" = "AUC~last~", "AUCinf" = "AUC~inf~",
              "AUCtau" = "AUC~τ~",
@@ -130,7 +131,7 @@ Four operations are needed in addition to the shifts, products, and sums of the 
 
 # Observed concentrations and times
 
-The maximum concentration is a masked reduction, and its time is a gather of the actual times at the position of the maximum. Ties are resolved explicitly, and the earliest maximum is conventional,
+The maximum concentration is a masked reduction, and $T_{\max}$ is a gather of the actual times at the position of the maximum. Ties are resolved explicitly, and the earliest maximum is conventional,
 
 $$
 C_{\max} = \max_j \left\{ C_{ij} : U_{ij} = 1 \right\}, \qquad
@@ -138,7 +139,7 @@ j_{\max} = \arg\max_j \left\{ C_{ij} : U_{ij} = 1 \right\}, \qquad
 T_{\max} = \mathrm{gather}\left(A, j_{\max}\right)
 $$
 
-and the minimum, $C_{\min}$, and its time, $T_{\min}$, follow with the minimum in place of the maximum. The last usable observation is the largest position with a usable sample, which is also a masked reduction. With $j_{\mathrm{last}} = \max_j \left\{ j : U_{ij} = 1 \right\}$,
+and the minimum, $C_{\min}$, and the time of the minimum, $T_{\min}$, follow with the minimum in place of the maximum. The last usable observation is the largest position with a usable sample, which is also a masked reduction. With $j_{\mathrm{last}} = \max_j \left\{ j : U_{ij} = 1 \right\}$,
 
 $$
 C_{\mathrm{last}} = \mathrm{gather}\left(C, j_{\mathrm{last}}\right), \qquad
@@ -155,7 +156,7 @@ $$
 J^{-}_{ij} = \max \left\{ k < j : U_{ik} = 1 \right\}
 $$
 
-with a sentinel when no earlier usable sample exists, and a gather of the concentrations and times at $J^{-}$ gives the left views in place of the shifted matrices, $C^{-} = \mathrm{gather}(C, J^{-})$ and $A^{-} = \mathrm{gather}(A, J^{-})$. The right ends are the usable positions themselves. A segment is valid when its right end is usable and a left end exists, $V_{ij} = U_{ij} \wedge \left[J^{-}_{ij} \ne \varnothing\right]$, and under the no-bridge policy it must in addition begin at the immediately preceding position, $J^{-}_{ij} = j - 1$. Structural padding is never bridged. Participant 3 has one missing sample, and the predecessor of the sample after it is the sample before it, skipping the hole.
+with a sentinel when no earlier usable sample exists, and a gather of the concentrations and times at $J^{-}$ gives the left views in place of the shifted matrices, $C^{-} = \mathrm{gather}(C, J^{-})$ and $A^{-} = \mathrm{gather}(A, J^{-})$. The right ends are the usable positions themselves. A segment is valid when the right end is usable and a left end exists, $V_{ij} = U_{ij} \wedge \left[J^{-}_{ij} \ne \varnothing\right]$, and under the no-bridge policy it must in addition begin at the immediately preceding position, $J^{-}_{ij} = j - 1$. Structural padding is never bridged. Participant 3 has one missing sample, and the predecessor of the sample after it is the sample before it, skipping the hole.
 
 ```{r}
 #| label: bridge
@@ -196,7 +197,7 @@ $$
 L = V \odot \left[C^{-} > 0\right] \odot \left[C^{+} > 0\right] \odot \left[C^{+} < C^{-}\right]
 $$
 
-where $[\,\cdot\,]$ is 1 if its condition holds and 0 otherwise.
+where $[\,\cdot\,]$ is 1 if the bracketed condition holds and 0 otherwise.
 
 ```{r}
 #| label: cx-auc-logmask
@@ -222,7 +223,7 @@ $$
 S^{\log} = \Delta A \odot \frac{C^{-} - C^{+}}{\ln C^{-} - \ln C^{+}} = \Delta A \odot C^{-} \odot \phi_1(q)
 $$
 
-evaluated only where $L$ is 1. For nearly equal concentrations $q$ is small and the quotient is numerically unstable, so $\phi_1$ is evaluated by its series expansion there.
+evaluated only where $L$ is 1. For nearly equal concentrations $q$ is small and the quotient is numerically unstable, so $\phi_1$ is evaluated by a series expansion there.
 
 ```{r}
 #| label: cx-auc-s-hybrid
@@ -246,7 +247,7 @@ $$
 S^{\mathrm{mom}} = A^{-} \odot S^{\log} + \Delta A^{2} \odot C^{-} \odot \phi_2(q)
 $$
 
-where $S^{\log}$ is the logarithmic segment above, and $\phi_2$ is evaluated by its series expansion for small $q$ as $\phi_1$ was. The two branches are chosen by masks before they are evaluated, as for the area.
+where $S^{\log}$ is the logarithmic segment above, and $\phi_2$ is evaluated by a series expansion for small $q$ as $\phi_1$ was. The two branches are chosen by masks before they are evaluated, as for the area.
 
 Partial areas, such as the area over a dosing interval or between two times, reuse one cumulative quantity instead of integrating again for each interval. With the segment values $S$ already computed, the forward scan $P = \mathcal{P}(S)$ holds the area from the first sample to each position. For an interval with limits $a$ and $b$, a batched search of the actual times finds the last sample at or before each limit, $j_a$ and $j_b$, and
 
@@ -258,7 +259,7 @@ where $\Gamma_a$ and $\Gamma_b$ are the small areas between each limit and the s
 
 # Terminal-slope and extrapolated metrics
 
-The terminal statistics of the main text give, for each profile, the selected candidate with its number of points, $n$, its starting position, and the sums from which the regression follows. The slope, $\hat{b}_1 = Q_{xy}/Q_{xx}$, gives the terminal rate, $\lambda_z = -\hat{b}_1$, and the intercept follows from the same sums, $\hat{b}_0 = \left(S_y - \hat{b}_1 S_x\right)/n$. The concentration at the last time predicted by the fitted line is $\widehat{C}_{\mathrm{last}} = \exp\left(\hat{b}_0 + \hat{b}_1 x_{\mathrm{last}}\right)$, with $x_{\mathrm{last}}$ the anchored last time. The remaining metrics are elementwise transformations of $\lambda_z$ and of the quantities above, each defined only where $\lambda_z > 0$ and otherwise reported as not estimable,
+The terminal statistics of the main text give, for each profile, the selected candidate with the number of points, $n$, the starting position, and the sums from which the regression follows. The slope, $\hat{b}_1 = Q_{xy}/Q_{xx}$, gives the terminal rate, $\lambda_z = -\hat{b}_1$, and the intercept follows from the same sums, $\hat{b}_0 = \left(S_y - \hat{b}_1 S_x\right)/n$. The concentration at the last time predicted by the fitted line is $\widehat{C}_{\mathrm{last}} = \exp\left(\hat{b}_0 + \hat{b}_1 x_{\mathrm{last}}\right)$, with $x_{\mathrm{last}}$ the anchored last time. The remaining metrics are elementwise transformations of $\lambda_z$ and of the quantities above, each defined only where $\lambda_z > 0$ and otherwise reported as not estimable,
 
 $$
 t_{1/2} = \frac{\ln 2}{\lambda_z}, \qquad
@@ -306,7 +307,7 @@ with the swing and the ratio defined only for a positive trough. The accumulatio
 
 # Urine and normalized metrics
 
-Urine collections have their own time axis, $U$ intervals per profile, with a concentration, $C_u$, and a volume, $V_u$, for each. The amount excreted in each interval and in total, the fraction of the dose, and the renal clearance relative to the plasma exposure of the same profile are
+Urine collections have a separate time axis, $U$ intervals per profile, with a concentration, $C_u$, and a volume, $V_u$, for each. The amount excreted in each interval and in total, the fraction of the dose, and the renal clearance relative to the plasma exposure of the same profile are
 
 $$
 \Delta A_e = C_u \odot V_u, \qquad
@@ -319,7 +320,7 @@ where a collection with an unknown volume or an incomplete interval is a distinc
 
 # Below-quantification and missing data
 
-The policies for below-quantification (BLQ) samples are applied before any metric as transformations of the tensors. A substitution is a masked assignment, with the substituted value $0$, $L/2$, or $L/\sqrt{2}$, where $L$ is the quantification limit of the sample, and an exclusion removes the sample from the usable mask. The rule applied to a BLQ sample depends on its position, which is found by two scans of the mask of quantifiable samples: a sample at or before the dose time is pre-dose, a sample with no quantifiable sample after it (a reverse scan) is terminal, and any other is post-dose. A rule can therefore be set for each of the three positions, and the usual convention of zero for pre-dose and exclusion for the others is one choice among several. An explicit exclusion by the analyst takes precedence over a substitution, and each substituted or bridged sample is counted and flagged in the output of the profile. None of the substitutions is unbiased in general, so the choice is part of the estimand and not a detail of the calculation.
+The policies for below-quantification (BLQ) samples are applied before any metric as transformations of the tensors. A substitution is a masked assignment, with the substituted value $0$, $L/2$, or $L/\sqrt{2}$, where $L$ is the quantification limit of the sample, and an exclusion removes the sample from the usable mask. The rule applied to a BLQ sample depends on the position of the sample, which is found by two scans of the mask of quantifiable samples: a sample at or before the dose time is pre-dose, a sample with no quantifiable sample after it (a reverse scan) is terminal, and any other is post-dose. A rule can therefore be set for each of the three positions, and the usual convention of zero for pre-dose and exclusion for the others is one choice among several. An explicit exclusion by the analyst takes precedence over a substitution, and each substituted or bridged sample is counted and flagged in the output of the profile. None of the substitutions is unbiased in general, so the choice is part of the estimand and not a detail of the calculation.
 
 # Sparse designs
 
@@ -330,7 +331,7 @@ $$
 \widehat{\mathrm{Var}}\left(\widehat{\mathrm{AUC}}\right) = \sum_j w_j^{2}\,\frac{s_j^{2}}{n_j}
 $$
 
-where $s_j^2$ and $n_j$ are the variance and the number of samples at occasion $j$, and the variance is valid when different participants contribute at each occasion. If participants contribute at several occasions the covariance between occasions must be included, $w^\top \Sigma_{\bar{C}} w$. These are reductions and contractions over the participant axis. The composite curve is defined at the scheduled occasions, so it is a different estimand from an integral of individual profiles at their actual times, and the choice should be stated.
+where $s_j^2$ and $n_j$ are the variance and the number of samples at occasion $j$, and the variance is valid when different participants contribute at each occasion. If participants contribute at several occasions the covariance between occasions must be included, $w^\top \Sigma_{\bar{C}} w$. These are reductions and contractions over the participant axis. The composite curve is defined at the scheduled occasions, so it is a different estimand from an integral of individual profiles at the actual times, and the choice should be stated.
 
 # Metrics for the example
 
@@ -405,7 +406,7 @@ source("scripts/cx_matrices.R")
 cat(cx_auc_inputs_latex())
 ```
 
-For each pair of neighboring samples, linear trapezoidal AUC requires an interval width, a mean concentration, and an indication of whether the segment is valid. All three come from two overlapping views of each matrix, one without its last column (superscript $-$, the left end of each segment) and one without its first (superscript $+$, the right end), each of dimension $N \times (T-1)$. A segment is valid only if both ends are usable, which is the elementwise product, $\odot$, of the views of $U$.
+For each pair of neighboring samples, linear trapezoidal AUC requires an interval width, a mean concentration, and an indication of whether the segment is valid. All three come from two overlapping views of each matrix, one without the last column (superscript $-$, the left end of each segment) and one without the first (superscript $+$, the right end), each of dimension $N \times (T-1)$. A segment is valid only if both ends are usable, which is the elementwise product, $\odot$, of the views of $U$.
 
 $$
 V = U^{-} \odot U^{+}
@@ -419,7 +420,7 @@ source("scripts/cx_matrices.R")
 cat(cx_auc_valid_latex())
 ```
 
-Only the last segment of Participant 4 is invalid, because the sample at its endpoint was unusable. Interval widths are calculated from each participant's actual times.
+Only the last segment of Participant 4 is invalid, because the sample that would close it was unusable. Interval widths are calculated from the actual times of each participant.
 
 $$
 \Delta A = A^{+} - A^{-}
@@ -447,7 +448,7 @@ source("scripts/cx_matrices.R")
 cat(cx_auc_cbar_latex())
 ```
 
-Each trapezoid is the product of width and mean concentration, kept only where the segment is valid, and the AUC of a participant is the sum across their row, a multiplication by a column of ones, $\mathbf{1}$, of length $T-1$.
+Each trapezoid is the product of width and mean concentration, kept only where the segment is valid, and the AUC of a participant is the sum across the row, a multiplication by a column of ones, $\mathbf{1}$, of length $T-1$.
 
 $$
 S = \Delta A \odot \bar{C} \odot V, \qquad \mathrm{AUC} = S\,\mathbf{1}
@@ -469,7 +470,7 @@ source("scripts/cx_matrices.R")
 cat(cx_auc_total_latex())
 ```
 
-Summing along the time axis gives each participant's AUC at the actual collection times. With the segment mask fixed, the linear trapezoid is bilinear in $(A, C)$.
+Summing along the time axis gives the AUC of each participant at the actual collection times. With the segment mask fixed, the linear trapezoid is bilinear in $(A, C)$.
 
 Because the linear trapezoid tends to overestimate the area under a declining exponential limb, a widely used convention, and the default of PKNCA, is linear-up/log-down [@purves1992optimum; @yu1995evaluation; @denney2015pknca]. Segments declining between two positive concentrations are integrated assuming exponential decay, and all others remain linear. In the batch this needs one additional mask, $L$, which marks the valid segments that are positive and declining, and a different evaluation of $S$, since the views, $V$, $\Delta A$, and the reduction are unchanged. The logarithm is evaluated only where $L$ is 1, so no zero or negative concentration reaches it, and nearly equal concentrations are handled with a series expansion.
 
@@ -485,7 +486,7 @@ The declining limbs contributed less area, so the totals fell (from `r fct$ex_li
 
 ## Terminal-slope regression suffix selection
 
-The terminal elimination rate, $\lambda_z$, is the negative slope of $\ln C$ against time over the last few quantifiable samples, and most software chooses the window by fitting several candidates and scoring them by adjusted $R^2$ [@scheerans2008proposal; @noe2020evaluation], which automates the older practice of locating the first terminal point from regression diagnostics [@kowalski1994automated]. A sample is generally eligible if it is usable and positive, since the logarithm of zero is undefined, and optionally if it follows $T_{\max}$. The candidates are the suffixes of a participant's eligible samples with at least three points.
+The terminal elimination rate, $\lambda_z$, is the negative slope of $\ln C$ against time over the last few quantifiable samples, and most software chooses the window by fitting several candidates and scoring them by adjusted $R^2$ [@scheerans2008proposal; @noe2020evaluation], which automates the older practice of locating the first terminal point from regression diagnostics [@kowalski1994automated]. A sample is generally eligible if it is usable and positive, since the logarithm of zero is undefined, and optionally if it follows $T_{\max}$. The candidates are the suffixes of the eligible samples of a participant with at least three points.
 
 Refitting each candidate reads every point in it, so $T$ eligible samples require $3 + 4 + \cdots + T = T(T+1)/2 - 3$ point contributions, which is quadratic in $T$. However, a line fitted by OLS needs only the number of points, $n$, and the sums of $x$ (time), $y = \ln C$, $x^2$, $xy$, and $y^2$, written $S_x$, $S_y$, $S_{xx}$, $S_{xy}$, and $S_{yy}$. The centered sums $Q_{xx} = S_{xx} - S_x^2/n$, $Q_{xy} = S_{xy} - S_x S_y / n$, and $Q_{yy} = S_{yy} - S_y^2/n$ then give
 
@@ -495,7 +496,7 @@ R^2 = \frac{Q_{xy}^2}{Q_{xx} Q_{yy}}, \qquad
 R^2_{\mathrm{adj}} = 1 - \left(1 - R^2\right)\frac{n-1}{n-2}.
 $$
 
-A window that begins one sample earlier differs from its neighbor by one point, so its six numbers are the neighbor's plus a single term. Walking backwards from the last sample thus yields every candidate at fixed cost per sample, $O(T)$ per profile instead of $O(T^2)$. In the batch this walk is a reverse inclusive scan, $\mathcal{R}$, along the time axis, holding at each position the sum from there to the end. With $B$ marking eligible samples, and $X$ and $Y$ the anchored times and log concentrations (formed only where $B$ is 1, so no logarithm of zero is taken), the state of every suffix of every profile is
+A window that begins one sample earlier differs from the next shorter window by one point, so the six sums are those of the shorter window plus a single term. Walking backwards from the last sample thus yields every candidate at fixed cost per sample, $O(T)$ per profile instead of $O(T^2)$. In the batch this walk is a reverse inclusive scan, $\mathcal{R}$, along the time axis, holding at each position the sum from there to the end. With $B$ marking eligible samples, and $X$ and $Y$ the anchored times and log concentrations (formed only where $B$ is 1, so no logarithm of zero is taken), the state of every suffix of every profile is
 
 $$
 \mathbf{Z} = \left[\,\mathcal{R}(B),\ \mathcal{R}(B \odot X),\ \mathcal{R}(B \odot Y),\ \mathcal{R}(B \odot X \odot X),\ \mathcal{R}(B \odot X \odot Y),\ \mathcal{R}(B \odot Y \odot Y)\,\right]

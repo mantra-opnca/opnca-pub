@@ -118,6 +118,9 @@ tmj_rep <- c(rset("layout time-major/profile-major, N=", "replicate"), rset("lay
 fact("blocked_range", f_range(blk, 2), NA, "benchmark-ratios.csv: layout blocked/profile-major")
 fact("blocked_conv_range", f_range(blkc, 2), NA, "benchmark-ratios.csv: layout blocked+conversion/profile-major")
 fact("timemajor_range", f_range(tmj, 2), NA, "benchmark-ratios.csv: layout time-major/profile-major")
+tmjc <- c(rset("layout time-major+conversion/profile-major, N="), rset("layout time-major+conversion/profile-major, T="))
+fact("timemajor_conv_range", f_range(tmjc, 2), NA, "benchmark-ratios.csv: layout time-major+conversion/profile-major")
+claim(min(blkc) > 1 && min(tmjc) > 1, "with the rearrangement from profile-major included, both other layouts take longer than the profile-major kernel")
 fact("timemajor_rep_max", f_dec(max(tmj_rep), 2), max(tmj_rep), "benchmark-ratios.csv (replicate column)")
 claim(max(tmj_rep) > max(tmj), "the time-major ratio reached a higher value in the second run than in the first")
 claim(max(abs(blk - 1)) < 0.05 && min(tmj) > 1, "the blocked layout is within 5% of the profile-major time and the time-major layout slower, with the same work in every layout")
@@ -324,12 +327,29 @@ fact("agree_bound", f_pow10(max(conv_free)), max(conv_free), "largest relative d
 claim(max(conv_free) < 1e-12, "comparisons agree to within 1e-12 apart from differences of convention")
 
 # ============================================================ VERSIONS
-core_version <- trimws(readLines(file.path("..", "VERSION"), n = 1L))
-r_version <- as.character(read.dcf(file.path("..", "bindings", "r", "DESCRIPTION"), fields = "Version")[1, 1])
-claim(identical(as.character(utils::packageVersion("opnca")), r_version),
-      "the installed opnca R package is the version in bindings/r/DESCRIPTION")
-fact("core_version", core_version, NA, "VERSION of the opnca repository")
-fact("r_version", r_version, NA, "bindings/r/DESCRIPTION of the opnca repository")
+# The versions stated are those that produced the results, read from the records of the runs. They never
+# come from the opnca repository as it is now or from the installed R package, since a later release did
+# not produce these numbers and changes to the tool alone must not change the text.
+.crate_versions <- function(dir) {
+  x <- unlist(lapply(list.files(dir, pattern = "\\.txt$", full.names = TRUE), readLines, warn = FALSE))
+  m <- regmatches(x, regexpr("Compiling opnca-[a-z-]+ v[0-9]+\\.[0-9]+\\.[0-9]+", x))
+  m <- m[!grepl("opnca-terminal-sweep ", m, fixed = TRUE)]   # the standalone sweep harness is versioned 0.0.0
+  unique(sub(".* v", "", m))
+}
+.run_dirs <- list.dirs(V, recursive = FALSE)
+.run_dirs <- .run_dirs[startsWith(basename(.run_dirs), "raw")]
+.run_versions <- Filter(length, setNames(lapply(.run_dirs, .crate_versions), basename(.run_dirs)))
+core_version <- unique(unlist(.run_versions))
+claim(length(core_version) == 1L, "every benchmark and validation run compiled the same version of the opnca crates")
+.pf_runs <- read.csv(file.path(V, "platforms.csv"), stringsAsFactors = FALSE)
+claim(all(c("raw", paste0("raw-", .pf_runs$tag[.pf_runs$role == "primary"])) %in% names(.run_versions)),
+      "the version is recorded by the validation run and by the first benchmark run on every processor")
+.prov <- read.csv(file.path("OUTPUTS", "provenance_demo.csv"), stringsAsFactors = FALSE)
+claim(all(.prov$opnca == paste("opnca", core_version)), "the provenance demonstration ran the same version of opnca")
+r_version <- unique(read.csv(file.path(V, "raw-schedule", "runtime.csv"), stringsAsFactors = FALSE, colClasses = c(opnca_version = "character"))$opnca_version)
+claim(length(r_version) == 1L, "the timed calls of the R interface used one version of the package")
+fact("core_version", core_version, NA, "OUTPUTS/validation/raw*/: version of the opnca crates compiled by the benchmark and validation runs")
+fact("r_version", r_version, NA, "raw-schedule/runtime.csv: version of the opnca R interface used for the timed calls")
 
 # ============================================================ WORKED EXAMPLE (Methods)
 source("scripts/cx_matrices.R", local = TRUE)

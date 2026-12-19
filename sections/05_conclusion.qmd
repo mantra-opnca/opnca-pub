@@ -4,4 +4,4 @@
 Prose draft. AAPS: a brief paragraph of 3 to 4 sentences.
 -->
 
-With the help of coding agents, a speculative formulation of batch NCA could be tested against a separately written reference engine and developed into an open-source tool. Reusing sums reduced the work of terminal-slope selection from quadratic to linear in the number of samples in either implementation. Tensor execution offered no consistent speed advantage in the settings examined, but opnca lets an analyst evaluate many profiles in one call, using each sample's actual time and retaining a record of the data and policies behind each estimate.
+With the help of coding agents, a speculative formulation of batch NCA could be tested against a separately written reference engine and developed into an open-source tool. Reusing sums reduced the work of terminal-slope selection from quadratic to linear in the number of samples in either implementation. Tensor execution offered no consistent speed advantage in the settings examined, but opnca lets an analyst evaluate many profiles in one call, using the actual sampling times and retaining a record of the data and policies behind each estimate.

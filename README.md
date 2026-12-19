@@ -209,13 +209,18 @@ visible, for review) and, with `--final`, `report/final/manuscript-final.docx`
 (markers removed, source lines kept) and `report/final/manuscript-submission.docx`
 (**the file to submit**: also without source lines, "Notes:" labels and empty
 abbreviation lists, written by `scripts/clean_submission.py`), plus
-`report/shell/title-page.docx`.
+`report/shell/title-page.docx`. The supplements to submit are `supplement/metrics-S1.docx`,
+`supplement/specifications-S2.docx`, and `supplement/validation-S3.docx` (Supplementals 1 to 3;
+the names are set by `output-file` in each front matter). They are rendered by Quarto alone, so they
+carry no source lines or notes and need no cleaning. `supplement/record.docx` is the personal record
+and is not submitted.
 
-The manuscript reports the versions its results came from, and `scripts/facts.R` reads them from
-`../VERSION` and `../bindings/r/DESCRIPTION` and requires the installed `opnca` R package to match.
-Once the parent repository moves on, render in a copy laid out the same way, with those two files
-taken from the reported versions (core 0.1.4, R interface 0.2.4) and that R package in a separate
-library on `R_LIBS`. Use `Rscript` there, because `ir run` does not read `R_LIBS`.
+The manuscript reports the versions its results came from (core 0.1.4, R interface 0.2.4), and
+`scripts/facts.R` reads them from the records of the runs: the `Compiling opnca-*` lines of the logs
+in `OUTPUTS/validation/raw*/` and the `opnca_version` column of
+`OUTPUTS/validation/raw-schedule/runtime.csv`. Neither the parent repository as it is now nor the
+installed R package is consulted, so a later release of opnca does not change the text or block a
+render.
 
 A plain `quarto render manuscript.qmd` (skipping the two `ir run` steps and
 `render_report()`) will still produce a docx, but `manuscript.qmd`'s

@@ -70,11 +70,8 @@ save_fig(
 )
 
 # -----------------------------------------------------------------------
-# Figure: comparisons of the tensor form with a matched profile-wise implementation
-# (a) kernel with profiles in the lanes, (b) automatic differentiation, (c) graphics processor,
-# (d) networks given tensor tokens or records. Panels a to c are speed ratios, d is a ratio of errors.
+# Figure: benchmark comparisons. Panels a to c show speed ratios and panel d shows error ratios.
 # -----------------------------------------------------------------------
-lab_speed <- "Speed relative to the matched\nprofile-wise comparator"
 
 # (a) E2: lanes over the better profile-wise kernel, by structure, build and number of profiles
 e2 <- read.csv(file.path(TW, "e2_fim_kernel_ratios.csv"), stringsAsFactors = FALSE)
@@ -89,46 +86,52 @@ p_a <- ggplot(a_dat, aes(x, ratio, colour = Build, shape = Profiles)) +
   geom_hline(yintercept = 1, colour = pal[["faint"]], linewidth = 0.4) +
   geom_hline(yintercept = a_thr, colour = pal[["ink"]], linewidth = 0.4, linetype = "dashed") +
   geom_point(size = 2.2, position = position_dodge(width = 0.45)) +
-  annotate("text", x = 2.45, y = a_thr * 1.06, label = "declared 1.5", size = 2.5, hjust = 1, colour = pal[["ink"]]) +
+  annotate("text", x = 2.45, y = a_thr * 1.06, label = "Target: 1.5", size = 2.5, hjust = 1, colour = pal[["ink"]]) +
   scale_colour_manual(values = c("Default target" = pal[["blue"]], "Native target" = pal[["vermillion"]])) +
   scale_shape_manual(values = c("1,024" = 16, "4,096" = 17)) +
   scale_y_log10(breaks = c(0.5, 0.7, 1, 1.5, 2), limits = c(0.55, 2.2)) +
-  labs(title = "Kernel with profiles in the lanes", x = NULL, y = lab_speed, tag = "a") +
+  labs(title = "One step of model fitting",
+       subtitle = "Several profiles in one CPU instruction",
+       x = NULL, y = "Speed relative to the fastest\none-profile implementation", tag = "a") +
   guides(colour = guide_legend(nrow = 2), shape = guide_legend(nrow = 2)) + theme_ms()
 
 # (b) E3: speed of batched automatic differentiation and of the library's loop relative to a lean scalar loop
 vm <- fromJSON(file.path(TW, "e3_gradients_vm.json"))
 b_dat <- do.call(rbind, lapply(names(vm$cost_per_iteration), function(s) {
   z <- vm$cost_per_iteration[[s]]
-  data.frame(S = as.integer(s), Comparator = c("Batched automatic\ndifferentiation", "Library loop over\nparticipants"),
+  data.frame(S = as.integer(s), Method = c("PyTorch batch\n(automatic derivatives)", "Rust library loop\n(hand-derived)"),
              ratio = z$rust_lean_scalar_loop_s / c(z$torch_batched_autograd_cpu_1thread_s, z$rust_library_per_subject_loop_s))
 }))
 b_dat$Participants <- factor(trimws(format(b_dat$S, big.mark = ",")), levels = c("1,000", "10,000"))
-p_b <- ggplot(b_dat, aes(Comparator, ratio, shape = Participants)) +
+p_b <- ggplot(b_dat, aes(Method, ratio, shape = Participants)) +
   geom_hline(yintercept = 1, colour = pal[["ink"]], linewidth = 0.4, linetype = "dashed") +
   geom_point(size = 2.2, colour = pal[["blue"]], position = position_dodge(width = 0.4)) +
   scale_shape_manual(values = c("1,000" = 16, "10,000" = 17)) +
   scale_y_log10(breaks = c(0.1, 0.2, 0.5, 1), limits = c(0.1, 1.6)) +
-  labs(title = "Automatic differentiation", x = NULL, y = "Speed relative to a lean\nscalar loop", tag = "b") +
+  labs(title = "Sampling design",
+       subtitle = "One update to the sampling schedule",
+       x = NULL, y = "Speed relative to Rust loop\n(objective and derivatives only)", tag = "b") +
   guides(shape = guide_legend(nrow = 1)) + theme_ms()
 
 # (c) E4: graphics-processor arms over the all-core Rust loop of the same precision, 10^6 trials
 e4 <- read.csv(file.path(TW, "e4_speedups.csv"), stringsAsFactors = FALSE)
 e4 <- e4[e4$trials == 1e6 & grepl("gpu|cupy", e4$arm), ]
-arm_lab <- c(torch_gpu_f64_eager = "Tensor\noperations", torch_gpu_f32_eager = "Tensor\noperations",
-             torch_gpu_f64_compiled = "Tensor operations,\ncompiled", torch_gpu_f32_compiled = "Tensor operations,\ncompiled",
-             cupy_kernel_f64 = "Hand-written\nkernel", cupy_kernel_f32 = "Hand-written\nkernel")
-c_dat <- data.frame(arm = factor(arm_lab[e4$arm], levels = c("Tensor\noperations", "Tensor operations,\ncompiled", "Hand-written\nkernel")),
+gpu_methods <- c(eager = "PyTorch arrays\n(eager)", compiled = "PyTorch arrays\n(compiled)",
+                 loop = "CUDA loops\nper participant")
+method <- ifelse(startsWith(e4$arm, "cupy"), "loop", sub(".*_", "", e4$arm))
+c_dat <- data.frame(arm = factor(gpu_methods[method], levels = unname(gpu_methods)),
                     Precision = ifelse(e4$precision == "f64", "Double precision (64-bit)", "Single precision (32-bit)"), ratio = e4$speedup_vs_all_cores_rust)
 c_thr <- 3
 p_c <- ggplot(c_dat, aes(arm, ratio, colour = Precision)) +
   geom_hline(yintercept = 1, colour = pal[["faint"]], linewidth = 0.4) +
   geom_hline(yintercept = c_thr, colour = pal[["ink"]], linewidth = 0.4, linetype = "dashed") +
   geom_point(size = 2.2, position = position_dodge(width = 0.4)) +
-  annotate("text", x = 3.45, y = c_thr * 1.2, label = "declared 3", size = 2.5, hjust = 1, colour = pal[["ink"]]) +
+  annotate("text", x = 3.45, y = c_thr * 1.2, label = "Target: 3", size = 2.5, hjust = 1, colour = pal[["ink"]]) +
   scale_colour_manual(values = c("Double precision (64-bit)" = pal[["blue"]], "Single precision (32-bit)" = pal[["vermillion"]])) +
   scale_y_log10(breaks = c(1, 3, 10, 30, 100)) +
-  labs(title = "Graphics processor", x = NULL, y = "Speed relative to all processor\ncores, same precision", tag = "c") +
+  labs(title = "Bioequivalence simulation",
+       subtitle = "Arrays and participant loops on the same GPU",
+       x = NULL, y = "Speed relative to Rust loops\non all CPU cores", tag = "c") +
   guides(colour = guide_legend(nrow = 2)) + theme_ms()
 
 # (d) machine learning: ratio of the median relative errors of AUClast, records over tensor tokens, per scenario
@@ -136,7 +139,6 @@ ctr <- read.csv(file.path(ML, "table_contrasts.csv"), stringsAsFactors = FALSE)
 d <- ctr[ctr$contrast == "H-E  P1 vs T1b" & ctr$endpoint == "auclast", ]
 stopifnot(nrow(d) == 9)
 d$ratio <- exp(d$log_ratio); d$lo_r <- exp(d$lo); d$hi_r <- exp(d$hi)
-d$scen <- factor(sprintf("%s / %d", format(d$r, nsmall = 2), d$k), levels = sprintf("%s / %d", format(sort(unique(d$r)), nsmall = 2), rep(sort(unique(d$k)), each = 3)))
 d$scen <- factor(sprintf("%s / %d", format(d$r, nsmall = 2), d$k), levels = rev(unique(sprintf("%s / %d", format(d[order(d$r, d$k), ]$r, nsmall = 2), d[order(d$r, d$k), ]$k))))
 p_d <- ggplot(d, aes(ratio, scen)) +
   annotate("rect", xmin = 1 / 1.05, xmax = 1.05, ymin = -Inf, ymax = Inf, fill = pal[["blue"]], alpha = 0.12) +
@@ -144,18 +146,21 @@ p_d <- ggplot(d, aes(ratio, scen)) +
   geom_errorbar(aes(xmin = lo_r, xmax = hi_r), orientation = "y", width = 0, colour = pal[["blue"]], linewidth = 0.5) +
   geom_point(colour = pal[["blue"]], size = 1.8) +
   scale_x_continuous(limits = c(0.9, 1.1), breaks = c(0.9, 0.95, 1, 1.05, 1.1)) +
-  labs(title = "Networks: tokens and records", x = "Error ratio, records over tensor tokens\n(AUClast; band = 5% equivalence)",
-       y = "Inter-occasion ratio / samples", tag = "d") + theme_ms()
+  labs(title = "Prediction from sparse samples",
+       subtitle = "Same network architecture for both inputs",
+       x = "Median AUC error ratio
+Profile lists / arrays",
+       y = "Variability ratio / samples", tag = "d") + theme_ms()
 
 g_explore <- (p_a + p_b) / (p_c + p_d)
 save_fig(
   "exploration-comparisons.png", g_explore, height = 7.2,
   notes = paste(
-    "Comparisons of the tensor form with a matched profile-wise implementation, each against the threshold or margin set in its protocol before the run.",
-    "(a) Speed of a kernel with profiles in the lanes of vector instructions over the better profile-wise kernel for one natural-gradient step (the dashed line is the declared threshold, applied to the default build).",
-    "(b) Speed of batched automatic differentiation and of the library's loop over participants relative to a plain scalar loop that computes only the loss and its gradient; the dashed line marks parity.",
-    "(c) Speed of a graphics processor over all cores of the processor in the same floating-point precision (double, 64-bit, and single, 32-bit; each compared with the processor loop of that precision) for one million simulated trials; the dashed line is the declared threshold.",
-    "(d) Ratio of the median relative errors of AUClast between networks given records and given tensor tokens, per scenario (inter-occasion to inter-individual variability ratio / samples per profile) with 95% intervals; the band is the 5% margin of equivalence."
+    "(a) The batch layout used one CPU instruction across profiles. The reference completed one profile at a time and used the faster method for evaluating the nearby parameter sets of that profile.",
+    "(b) The reference was a Rust loop that summed the objective and the hand-derived derivatives across profiles. The Rust library loop also computed parameter sensitivities.",
+    "(c) PyTorch used arrays indexed by trial, participant, period, and time. Each CUDA thread looped over periods and times for one participant. Both GPU approaches are plotted against the same Rust reference at each precision, so the two can also be compared on the same device.",
+    "A speed ratio of 1 means equal run time. Dashed lines show the decision thresholds in (a) for the default build and in (c) for the GPU benchmark. In (b), the dashed line marks equal run time.",
+    "(d) The network received a list of observed time–concentration pairs or an array with a slot for each scheduled sample. Values above 1 favor the array. Labels give the ratio of between-occasion to between-participant variability and the number of post-dose samples. The intervals are 95% confidence intervals, and the shaded band is the 5% equivalence margin."
   ),
   abbrevs = c("AUC")
 )

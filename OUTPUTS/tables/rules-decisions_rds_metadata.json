@@ -6,7 +6,7 @@
       "packages_used": {
         "jsonlite.version": "2.0.0",
         "officer.version": "0.7.6",
-        "flextable.version": "0.10.0",
+        "flextable.version": "0.10.3",
         "reportifyr.version": "0.4.0",
         "methods.version": "4.6.1",
         "graphics.version": "4.6.1",
@@ -42,7 +42,7 @@
         "uuid.version": "1.2.2",
         "dplyr.version": "1.2.1",
         "ggplot2.version": "4.0.3",
-        "opnca.version": "0.2.4",
+        "opnca.version": "0.2.5",
         "credentials.version": "2.0.3",
         "vctrs.version": "0.7.3",
         "R6.version": "2.6.1",
@@ -86,10 +86,10 @@
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/rules-decisions.rds",
-    "creation_time": "2026-10-24 21:16:00",
+    "creation_time": "2026-12-19 11:21:08",
     "file_type": "rds",
     "meta_type": "NA",
-    "hash": "a93e256cba0681cf4f3f743576c07636060c6d2fcee0391dc8a63ee5d71c4e31",
+    "hash": "fa22829c9b6715c5da5c297ece9355bce8b31ca959f90c4ba2c0a6e0ee225739",
     "table1": false,
     "footnotes": {
       "equations": [],

@@ -3,6 +3,7 @@ title: "Supplemental 3: Validation of the TNO-NCA implementation"
 format:
   docx:
     reference-doc: ../templates/aaps-reference-supplement.docx
+    output-file: validation-S3.docx
 execute:
   echo: false
   warning: false
@@ -160,11 +161,11 @@ PKNCA and NonCompart provided external estimates under matched conventions. Timi
 
 ## Matched policies
 
-Both programs used linear-up/log-down integration. For the five participants, pre-dose BLQ samples were kept as zero, terminal BLQ samples were dropped, and internal missing samples were bridged; the BLQ sample after the dose and before the first quantifiable one was kept as zero by PKNCA and by opnca with its post-dose rule set to zero (the default of opnca excludes it, Table S3.10). Terminal windows had at least three points, an adjusted $R^2$ tolerance of $10^{-4}$, a positive slope, and $T_{\max}$ excluded. For linear segments of the AUMC, both used the trapezoid on the sampled products $t\,C$, in place of the exact integral of $t\,C(t)$.
+Both programs used linear-up/log-down integration. For the five participants, pre-dose BLQ samples were kept as zero, terminal BLQ samples were dropped, and internal missing samples were bridged; the BLQ sample after the dose and before the first quantifiable one was kept as zero by PKNCA and by opnca with the post-dose rule set to zero (the default of opnca excludes it, Table S3.10). Terminal windows had at least three points, an adjusted $R^2$ tolerance of $10^{-4}$, a positive slope, and $T_{\max}$ excluded. For linear segments of the AUMC, both used the trapezoid on the sampled products $t\,C$, in place of the exact integral of $t\,C(t)$.
 
 ## Fixtures
 
-Four sets of values were generated from PKNCA and stored (Table S3.6). The first three are checked by `opnca validate --fixtures`, in which both the tensor-native and the profile-wise implementation must agree with the stored values; the censored terminal fit is checked by its own test.
+Four sets of values were generated from PKNCA and stored (Table S3.6). The first three are checked by `opnca validate --fixtures`, in which both the tensor-native and the profile-wise implementation must agree with the stored values; the censored terminal fit is checked by a separate test.
 
 ```{r}
 #| results: asis
@@ -264,9 +265,9 @@ flextable(o) |> style_ft(c(0.8, 0.8, 1.0, 1.1, 0.9, 1.1, 0.9)) |> width(j = 1:7,
 
 ## Theoph and Indometh data sets
 
-The `r fct$theoph_n` profiles of the Theoph data set of R (oral theophylline, dose in mg from the dose per kilogram and the weight) and the `r fct$indometh_n` profiles of the Indometh data set of R (intravenous indomethacin, 25 mg assumed, samples from 0.25 h, so with no concentration at the dose time) were analyzed in opnca, PKNCA, and NonCompart (`sNCA` with log-down integration and no minimum adjusted $R^2$, with the administration type `Extravascular` or `Bolus`), each program choosing its own terminal window by its default rule, with $T_{\max}$ excluded and at least three points. The CL/F, Vz/F, CL, and Vz of NonCompart, which reports them for a dose in mg and a concentration in $\mu$g/L, were divided by 1000. For Theoph the three programs selected the same window for every profile (Table S3.11).
+The `r fct$theoph_n` profiles of the Theoph data set of R (oral theophylline, dose in mg from the dose per kilogram and the weight) and the `r fct$indometh_n` profiles of the Indometh data set of R (intravenous indomethacin, 25 mg assumed, samples from 0.25 h, so with no concentration at the dose time) were analyzed in opnca, PKNCA, and NonCompart (`sNCA` with log-down integration and no minimum adjusted $R^2$, with the administration type `Extravascular` or `Bolus`), each program choosing the terminal window by the program default, with $T_{\max}$ excluded and at least three points. The CL/F, Vz/F, CL, and Vz of NonCompart, which reports them for a dose in mg and a concentration in $\mu$g/L, were divided by 1000. For Theoph the three programs selected the same window for every profile (Table S3.11).
 
-For the Indometh profiles, opnca back-extrapolated the concentration at the dose time by its default policy (log-linear from the first two samples, flagged on every profile) and NonCompart did so for a bolus. PKNCA returns no area for these profiles, so its own estimate of the concentration at the dose time (`pk.calc.c0`, log-slope method) was added to each profile as a sample at time zero, and the areas, clearance, and volume were taken from PKNCA on the completed profile; the maximum, last observation, terminal rate, and half-life were taken from PKNCA on the observed data, since the added concentration would become the maximum. In one profile (Indometh`r fct$ind_diff_subject`) the first sample, at 0.25 h, is the observed maximum. In opnca the maximum is always observed, so that sample is excluded from the terminal window (as it is by PKNCA on the observed data); NonCompart, and PKNCA once the concentration at the dose time is added as the maximum, allow it in the window, which changes the terminal rate by `r fct$ind_diff_lz` and the quantities derived from it. This is a difference of convention (Table S3.11, last column).
+For the Indometh profiles, opnca back-extrapolated the concentration at the dose time by the default policy (log-linear from the first two samples, flagged on every profile) and NonCompart did so for a bolus. PKNCA returns no area for these profiles, so the PKNCA estimate of the concentration at the dose time (`pk.calc.c0`, log-slope method) was added to each profile as a sample at time zero, and the areas, clearance, and volume were taken from PKNCA on the completed profile; the maximum, last observation, terminal rate, and half-life were taken from PKNCA on the observed data, since the added concentration would become the maximum. In one profile (Indometh`r fct$ind_diff_subject`) the first sample, at 0.25 h, is the observed maximum. In opnca the maximum is always observed, so that sample is excluded from the terminal window (as it is by PKNCA on the observed data); NonCompart, and PKNCA once the concentration at the dose time is added as the maximum, allow it in the window, which changes the terminal rate by `r fct$ind_diff_lz` and the quantities derived from it. This is a difference of convention (Table S3.11, last column).
 
 ```{r}
 #| results: asis
@@ -293,7 +294,7 @@ These public data sets cover irregular sampling times and unequal profile length
 
 # Limits of the suite
 
-The same group wrote both engines, so their agreement could conceal a shared error. Comparisons with PKNCA covered three fixtures, the simulated profiles, the five example participants, Theoph, and Indometh. Comparisons with NonCompart covered the two public data sets. Partial intervals, steady-state metrics, and sparse composite designs were outside the PKNCA comparison. Only the simulated profiles and the public data sets tested unequal sampling times and profile lengths.
+The same group wrote both engines, so agreement between the engines could conceal a shared error. Comparisons with PKNCA covered three fixtures, the simulated profiles, the five example participants, Theoph, and Indometh. Comparisons with NonCompart covered the two public data sets. Partial intervals, steady-state metrics, and sparse composite designs were outside the PKNCA comparison. Only the simulated profiles and the public data sets tested unequal sampling times and profile lengths.
 
 The backend and exposure comparisons use the relative tolerance floors described above. The censored-likelihood optimizers were compared on the maximized log-likelihood. For imputation and censoring, the simulation tests cover reproducibility and monotonic behavior. The accuracy of those estimators requires a separate numerical check.
 

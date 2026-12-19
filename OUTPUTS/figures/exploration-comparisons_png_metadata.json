@@ -67,15 +67,15 @@
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/figures/exploration-comparisons.png",
-    "creation_time": "2026-10-24 21:16:02",
+    "creation_time": "2026-12-19 11:20:31",
     "file_type": "png",
     "meta_type": "NA",
-    "hash": "dd08c2e23f38c9a623dcb588f01733fa1f72b7133c631597d38b0602ed5d3622",
+    "hash": "3571ae8a68226c0ffff5a540d652c331f3521ff4d4ff8e7013f6d53ecc7b53aa",
     "table1": false,
     "footnotes": {
       "equations": [],
       "notes": [
-        "Comparisons of the tensor form with a matched profile-wise implementation, each against the threshold or margin set in its protocol before the run. (a) Speed of a kernel with profiles in the lanes of vector instructions over the better profile-wise kernel for one natural-gradient step (the dashed line is the declared threshold, applied to the default build). (b) Speed of batched automatic differentiation and of the library's loop over participants relative to a plain scalar loop that computes only the loss and its gradient; the dashed line marks parity. (c) Speed of a graphics processor over all cores of the processor in the same floating-point precision (double, 64-bit, and single, 32-bit; each compared with the processor loop of that precision) for one million simulated trials; the dashed line is the declared threshold. (d) Ratio of the median relative errors of AUClast between networks given records and given tensor tokens, per scenario (inter-occasion to inter-individual variability ratio / samples per profile) with 95% intervals; the band is the 5% margin of equivalence."
+        "(a) The batch layout used one CPU instruction across profiles. The reference completed one profile at a time and used the faster method for evaluating the nearby parameter sets of that profile. (b) The reference was a Rust loop that summed the objective and the hand-derived derivatives across profiles. The Rust library loop also computed parameter sensitivities. (c) PyTorch used arrays indexed by trial, participant, period, and time. Each CUDA thread looped over periods and times for one participant. Both GPU approaches are plotted against the same Rust reference at each precision, so the two can also be compared on the same device. A speed ratio of 1 means equal run time. Dashed lines show the decision thresholds in (a) for the default build and in (c) for the GPU benchmark. In (b), the dashed line marks equal run time. (d) The network received a list of observed time–concentration pairs or an array with a slot for each scheduled sample. Values above 1 favor the array. Labels give the ratio of between-occasion to between-participant variability and the number of post-dose samples. The intervals are 95% confidence intervals, and the shaded band is the 5% equivalence margin."
       ],
       "abbreviations": [
         "AUC"

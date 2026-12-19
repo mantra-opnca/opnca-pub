@@ -228,17 +228,17 @@ lay <- function(sizes, grp) {
   b <- "profile_major:exposure_only"          # the same work (the exposure kernel alone) in every layout
   rbind(
     rel_series("layout_simd", grp, "blocked_aosoa:exposure_only", b, sizes, "Blocked"),
-    rel_series("layout_simd", grp, "blocked_aosoa:exposure_with_conversion", b, sizes, "Blocked, with conversion"),
+    rel_series("layout_simd", grp, "blocked_aosoa:exposure_with_conversion", b, sizes, "Blocked, with rearrangement"),
     rel_series("layout_simd", grp, "time_major:exposure_only", b, sizes, "Time-major"),
-    rel_series("layout_simd", grp, "time_major:exposure_with_conversion", b, sizes, "Time-major, with conversion")
+    rel_series("layout_simd", grp, "time_major:exposure_with_conversion", b, sizes, "Time-major, with rearrangement")
   )
 }
 impl_cols <- c("Fused kernel" = pal[["blue"]], "Eager tensor" = pal[["vermillion"]])
 impl_lt <- c("Fused kernel" = "solid", "Eager tensor" = "solid")
-lay_cols <- c("Blocked" = pal[["blue"]], "Blocked, with conversion" = pal[["blue"]],
-              "Time-major" = pal[["vermillion"]], "Time-major, with conversion" = pal[["vermillion"]])
-lay_lt <- c("Blocked" = "solid", "Blocked, with conversion" = "dashed",
-            "Time-major" = "solid", "Time-major, with conversion" = "dashed")
+lay_cols <- c("Blocked" = pal[["blue"]], "Blocked, with rearrangement" = pal[["blue"]],
+              "Time-major" = pal[["vermillion"]], "Time-major, with rearrangement" = pal[["vermillion"]])
+lay_lt <- c("Blocked" = "solid", "Blocked, with rearrangement" = "dashed",
+            "Time-major" = "solid", "Time-major, with rearrangement" = "dashed")
 
 da <- impl(n_vals, "exposure_metrics"); db <- impl(t_vals, "exposure_metrics_by_time")
 dc <- lay(n_vals, "layout_by_profiles_t24"); dd <- lay(t_vals, "layout_by_time_n128")
@@ -260,8 +260,10 @@ save_fig(
   notes = paste(
     "Top: eager tensor and fused exposure implementations relative to the",
     "profile-wise reference. Bottom: blocked [N/8,T,8] and time-major [T,N]",
-    "layouts relative to the profile-major [N,T] kernel, dashed when the",
-    "conversion from profile-major is included. Log axes. Each bar is the",
+    "layouts relative to the profile-major [N,T] kernel. Batches are assembled",
+    "profile-major, so both other layouts require every value to be copied into",
+    "the new order; solid lines time the kernel alone, and dashed lines include",
+    "that rearrangement. Log axes. Each bar is the",
     "conservative ratio of the intervals of the two times, the lower bound over",
     "the upper bound of the other and the reverse.",
     ci_note(c("auc", "layout_simd")),

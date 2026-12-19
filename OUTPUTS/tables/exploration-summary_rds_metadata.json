@@ -6,7 +6,7 @@
       "packages_used": {
         "jsonlite.version": "2.0.0",
         "officer.version": "0.7.6",
-        "flextable.version": "0.10.0",
+        "flextable.version": "0.10.3",
         "reportifyr.version": "0.4.0",
         "methods.version": "4.6.1",
         "graphics.version": "4.6.1",
@@ -41,7 +41,7 @@
         "uuid.version": "1.2.2",
         "dplyr.version": "1.2.1",
         "ggplot2.version": "4.0.3",
-        "opnca.version": "0.2.4",
+        "opnca.version": "0.2.5",
         "vctrs.version": "0.7.3",
         "R6.version": "2.6.1",
         "lifecycle.version": "1.0.5",
@@ -82,15 +82,15 @@
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/tables/exploration-summary.rds",
-    "creation_time": "2026-10-24 21:16:00",
+    "creation_time": "2026-12-19 11:21:07",
     "file_type": "rds",
     "meta_type": "NA",
-    "hash": "c73d86f83ffd0512e9fc05351339f74da40a372eff4158b2a074300e55e9e75c",
+    "hash": "bc45cbf19287b677776fe645efad2ade8b059e2b3429abdd1e1ec330f503c293",
     "table1": false,
     "footnotes": {
       "equations": [],
       "notes": [
-        "Comparisons of the tensor form with a matched profile-wise implementation. The criterion of each comparison was recorded in a project protocol before the run and is a decision rule of this project. Double precision is 64-bit and single precision 32-bit floating point, and each graphics-processor arm is compared with the processor loop of the same precision. The speed of the kernel and the graphics processor is a ratio of times; for the networks it is a ratio of median relative errors."
+        "The thresholds were set in the project protocols. Within each precision the GPU comparisons share the same CPU reference, allowing comparison of the two GPU approaches. The prediction experiment compares the median relative errors for the two input formats."
       ],
       "abbreviations": [
         "AUC"
