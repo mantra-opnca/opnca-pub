@@ -1,23 +1,24 @@
 ---
 title: "Castles in the air: Agent-assisted exploration of tensor formulations for noncompartmental analysis"
 title-page-only: true
-document-status: "Manuscript Draft"
-address:
-  - "225 Binney Street, Bldg. 1"
-  - "Cambridge, MA 02142"
+document-status: "Submitted to AAPS Journal"
 title-page-extra:
   - label: "Running Head"
     value: "Agent-assisted exploration of tensor NCA"
   - label: "Author(s)"
-    value: "John P. Prybylski"
+    value: "John P. Prybylski¹"
   - label: "Affiliation(s)"
-    value: "Biogen, Cambridge, MA"
+    value: "¹ Clinical Pharmacology and Pharmacometrics, Biogen, Cambridge, Massachusetts, USA"
   - label: "Corresponding Author"
     value: "John P. Prybylski"
+  - label: "Corresponding Author Mailing Address"
+    value: "Clinical Pharmacology and Pharmacometrics, Biogen, 225 Binney Street, Bldg. 1, Cambridge, MA 02142, USA"
+  - label: "Corresponding Author Phone"
+    value: "352-240-4088"
+  - label: "Corresponding Author Fax"
+    value: "None"
   - label: "Corresponding Author Email"
     value: "john.prybylski@biogen.com"
-  - label: "Corresponding Author Phone"
-    value: "959-746-0758"
   - label: "Conflicts of Interest"
     value: "The author is an employee and shareholder of Biogen."
 format:
