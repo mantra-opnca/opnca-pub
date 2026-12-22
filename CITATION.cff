@@ -9,6 +9,14 @@ authors:
     orcid: "https://orcid.org/0000-0001-5802-0539"
 repository-code: "https://github.com/mantra-opnca/opnca-pub"
 license: CC-BY-4.0
+doi: 10.5281/zenodo.25537636
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25537636
+    description: "Concept DOI: all versions, resolves to the latest archive"
+  - type: doi
+    value: 10.5281/zenodo.25537637
+    description: "Version DOI for v1.0.1-aaps-open (the AAPS Open submission)"
 keywords:
   - noncompartmental analysis
   - pharmacokinetics

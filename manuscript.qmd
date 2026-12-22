@@ -101,7 +101,7 @@ Not applicable.
 
 ### Availability of data and materials {.unnumbered}
 
-The benchmark and validation outputs, analysis scripts and manuscript sources supporting the conclusions of this article are available in the Zenodo repository, https://doi.org/10.5281/zenodo.XXXXXXX [@opnca_pub_archive].
+The benchmark and validation outputs, analysis scripts and manuscript sources supporting the conclusions of this article are available in the Zenodo repository, https://doi.org/10.5281/zenodo.25537637 [@opnca_pub_archive].
 
 | Project name: opnca
 | Project home page: https://github.com/mantra-opnca/opnca (Rust engine) and https://github.com/mantra-opnca/opnca-r (R interface)
