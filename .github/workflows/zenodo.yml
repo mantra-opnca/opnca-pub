@@ -72,8 +72,13 @@ jobs:
             local label=$1; shift
             local out code
             out=$(mktemp)
-            code=$(curl -sS -o "$out" -w '%{http_code}' -H "Authorization: Bearer $ZENODO_TOKEN" "$@")
-            echo "$label: HTTP $code" >&2
+            # Retry server errors (Zenodo returns transient 5xx) after 20, 60 and 120 s.
+            for wait in 20 60 120 0; do
+              code=$(curl -sS -o "$out" -w '%{http_code}' -H "Authorization: Bearer $ZENODO_TOKEN" "$@")
+              echo "$label: HTTP $code" >&2
+              if [ "$code" -lt 500 ] || [ "$wait" -eq 0 ]; then break; fi
+              sleep "$wait"
+            done
             if [ "$code" -ge 400 ]; then
               echo "::error::$label failed (HTTP $code): $(head -c 2000 "$out" | tr '\n' ' ')" >&2
               exit 1
