@@ -1,0 +1,111 @@
+# Archive a release of opnca-pub on Zenodo and print the DOI.
+#
+# Runs on a published GitHub release, or by hand (workflow_dispatch). The archive is
+# `git archive` of the release tag, so paths marked `export-ignore` in .gitattributes are
+# left out. Metadata come from .zenodo.json; the version is the tag.
+#
+# Needs the secret ZENODO_TOKEN (a Zenodo personal access token with deposit:write and
+# deposit:actions). Optional repository variables:
+#   ZENODO_CONCEPT_ID  concept record id of an earlier archive; when set, a new version of
+#                      that record is made instead of a new record
+#   ZENODO_URL         defaults to https://zenodo.org (use https://sandbox.zenodo.org to test)
+#
+# `gh workflow run zenodo.yml -f dry_run=true` only checks that the token is present and
+# accepted; nothing is created.
+name: zenodo
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only check the token; create nothing"
+        type: boolean
+        default: true
+      tag:
+        description: "Tag to archive (ignored for a dry run)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    env:
+      ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+      ZENODO_URL: ${{ vars.ZENODO_URL || 'https://zenodo.org' }}
+      CONCEPT_ID: ${{ vars.ZENODO_CONCEPT_ID }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Check the token
+        run: |
+          if [ -z "$ZENODO_TOKEN" ]; then
+            echo "::error::The secret ZENODO_TOKEN is not available to this repository."
+            exit 1
+          fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $ZENODO_TOKEN" "$ZENODO_URL/api/deposit/depositions?size=1")
+          echo "Zenodo answered $code to a list of depositions."
+          if [ "$code" != "200" ]; then
+            echo "::error::Zenodo did not accept the token (HTTP $code)."
+            exit 1
+          fi
+          echo "Token accepted by $ZENODO_URL." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@v4
+        if: env.DRY_RUN != 'true'
+        with:
+          fetch-depth: 0
+
+      - name: Archive, upload and publish
+        if: env.DRY_RUN != 'true'
+        run: |
+          set -euo pipefail
+          test -n "$TAG" || { echo "::error::No tag given."; exit 1; }
+          api="$ZENODO_URL/api"
+          auth=(-H "Authorization: Bearer $ZENODO_TOKEN")
+          name="opnca-pub-$TAG.zip"
+          git archive --format=zip --prefix="opnca-pub-$TAG/" -o "$name" "$TAG"
+          ls -l "$name"
+
+          if [ -n "$CONCEPT_ID" ]; then
+            # Newest version of the concept, then a new draft version of it.
+            latest=$(curl -sfL "${auth[@]}" "$api/records/$CONCEPT_ID" | jq -r '.id')
+            draft_url=$(curl -sf "${auth[@]}" -X POST "$api/deposit/depositions/$latest/actions/newversion" \
+              | jq -r '.links.latest_draft')
+            dep=$(curl -sf "${auth[@]}" "$draft_url")
+            # A new version starts with the files of the previous one; remove them.
+            for f in $(echo "$dep" | jq -r '.files[]?.links.self'); do
+              curl -sf "${auth[@]}" -X DELETE "$f"
+            done
+          else
+            dep=$(curl -sf "${auth[@]}" -H "Content-Type: application/json" -X POST \
+              "$api/deposit/depositions" -d '{}')
+          fi
+          id=$(echo "$dep" | jq -r '.id')
+          bucket=$(echo "$dep" | jq -r '.links.bucket')
+
+          curl -sf "${auth[@]}" --upload-file "$name" "$bucket/$name" > /dev/null
+
+          jq --arg v "$TAG" --arg d "$(date -u +%Y-%m-%d)" \
+            '{metadata: (. + {version: $v, publication_date: $d})}' .zenodo.json > metadata.json
+          curl -sf "${auth[@]}" -H "Content-Type: application/json" -X PUT \
+            "$api/deposit/depositions/$id" --data @metadata.json > /dev/null
+
+          pub=$(curl -sf "${auth[@]}" -X POST "$api/deposit/depositions/$id/actions/publish")
+          doi=$(echo "$pub" | jq -r '.doi')
+          concept=$(echo "$pub" | jq -r '.conceptdoi')
+          {
+            echo "### Zenodo archive of $TAG"
+            echo ""
+            echo "- Version DOI: https://doi.org/$doi"
+            echo "- Concept DOI: https://doi.org/$concept"
+            echo "- Record: $(echo "$pub" | jq -r '.links.html')"
+            echo ""
+            echo "Set the repository variable ZENODO_CONCEPT_ID to $(echo "$pub" | jq -r '.conceptrecid') so later releases become new versions."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "DOI=$doi CONCEPT_DOI=$concept"

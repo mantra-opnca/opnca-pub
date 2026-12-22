@@ -8,7 +8,7 @@
         "patchwork.version": "1.3.2",
         "scales.version": "1.4.0",
         "jsonlite.version": "2.0.0",
-        "ggplot2.version": "4.0.3",
+        "ggplot2.version": "4.0.5",
         "reportifyr.version": "0.4.0",
         "gtable.version": "0.3.6",
         "dplyr.version": "1.2.1",
@@ -35,7 +35,7 @@
         "fs.version": "2.1.0",
         "utils.version": "4.6.1",
         "sys.version": "3.4.3",
-        "S7.version": "0.2.2",
+        "S7.version": "1.0.1",
         "cli.version": "3.6.6",
         "withr.version": "3.0.3",
         "magrittr.version": "2.0.5",
@@ -46,7 +46,7 @@
         "askpass.version": "1.2.1",
         "gert.version": "2.4.0",
         "lifecycle.version": "1.0.5",
-        "vctrs.version": "0.7.3",
+        "vctrs.version": "0.7.4",
         "glue.version": "1.8.1",
         "farver.version": "2.1.2",
         "log4r.version": "0.5.0",
@@ -62,12 +62,12 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/02_generate_figures.R",
     "creation_time": "2026-09-05 17:11:27",
-    "latest_time": "2026-10-22 03:22:47"
+    "latest_time": "2026-12-19 16:39:57"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/figures/exposure-kernel.png",
-    "creation_time": "2026-12-19 11:20:27",
+    "creation_time": "2026-12-22 12:08:41",
     "file_type": "png",
     "meta_type": "NA",
     "hash": "25520591c4e92cdd1a635448a477840125f558af80db7154489af07fe235bb8f",
@@ -75,7 +75,7 @@
     "footnotes": {
       "equations": [],
       "notes": [
-        "Top: eager tensor and fused exposure implementations relative to the profile-wise reference. Bottom: blocked [N/8,T,8] and time-major [T,N] layouts relative to the profile-major [N,T] kernel. Batches are assembled profile-major, so both other layouts require every value to be copied into the new order; solid lines time the kernel alone, and dashed lines include that rearrangement. Log axes. Each bar is the conservative ratio of the intervals of the two times, the lower bound over the upper bound of the other and the reverse. Bars are the 95% confidence intervals of the mean time from Criterion; they reflect the noise of repeating one computation on one batch, not variation between batches, runs, or machines, and are narrow (median width 0.2% of the mean, at most 1%), so most are hidden by the points. Two complete runs differed by a median of 0.2% (Supplemental 2). Single thread, f64."
+        "Top: eager tensor and fused exposure implementations relative to the profile-wise reference. Bottom: blocked [N/8,T,8] and time-major [T,N] layouts relative to the profile-major [N,T] kernel. Batches are assembled profile-major, so both other layouts require every value to be copied into the new order; solid lines time the kernel alone, and dashed lines include that rearrangement. Panels a and c vary the number of profiles at 24 samples per profile; panels b and d vary the samples per profile for 128 profiles. Log axes. Each bar is the conservative ratio of the intervals of the two times, the lower bound over the upper bound of the other and the reverse. Bars are the 95% confidence intervals of the mean time from Criterion; they reflect the noise of repeating one computation on one batch, not variation between batches, runs, or machines, and are narrow (median width 0.2% of the mean, at most 1%), so most are hidden by the points. Two complete runs differed by a median of 0.2% (Additional file 2). Single thread, f64."
       ],
       "abbreviations": []
     }

@@ -1,0 +1,41 @@
+{
+  "title": "Castles in the air: data, analysis scripts and manuscript sources",
+  "upload_type": "dataset",
+  "description": "<p>Benchmark and validation outputs, analysis scripts, figure and table generators, and manuscript sources for the article \"Castles in the air: Agent-assisted exploration of tensor formulations for noncompartmental analysis\" (submitted to AAPS Open). The results were produced with opnca 0.1.4 and opnca-r 0.2.4.</p>",
+  "creators": [
+    {
+      "name": "Prybylski, John P.",
+      "affiliation": "Biogen",
+      "orcid": "0000-0001-5802-0539"
+    }
+  ],
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "noncompartmental analysis",
+    "pharmacokinetics",
+    "tensor operators",
+    "coding agents",
+    "benchmark"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/mantra-opnca/opnca/releases/tag/v0.1.4",
+      "relation": "references",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/mantra-opnca/opnca-r/releases/tag/v0.2.4",
+      "relation": "references",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.25209795",
+      "relation": "references",
+      "resource_type": "software",
+      "scheme": "doi"
+    }
+  ]
+}

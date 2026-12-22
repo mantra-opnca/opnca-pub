@@ -1,12 +1,12 @@
 ---
 title: "Castles in the air: Agent-assisted exploration of tensor formulations for noncompartmental analysis"
 title-page-only: true
-document-status: "Submitted to AAPS Journal"
+document-status: "Submitted to AAPS Open"
 title-page-extra:
-  - label: "Running Head"
-    value: "Agent-assisted exploration of tensor NCA"
   - label: "Author(s)"
     value: "John P. Prybylski¹"
+  - label: "ORCID"
+    value: "John P. Prybylski: 0000-0001-5802-0539 (https://orcid.org/0000-0001-5802-0539)"
   - label: "Affiliation(s)"
     value: "¹ Clinical Pharmacology and Pharmacometrics, Biogen, Cambridge, Massachusetts, USA"
   - label: "Corresponding Author"
@@ -15,8 +15,6 @@ title-page-extra:
     value: "Clinical Pharmacology and Pharmacometrics, Biogen, 225 Binney Street, Bldg. 1, Cambridge, MA 02142, USA"
   - label: "Corresponding Author Phone"
     value: "352-240-4088"
-  - label: "Corresponding Author Fax"
-    value: "None"
   - label: "Corresponding Author Email"
     value: "john.prybylski@biogen.com"
   - label: "Conflicts of Interest"
@@ -27,4 +25,4 @@ format:
     reference-doc: templates/aaps-reference.docx
 ---
 
-<!-- The journal requests a separate title page. quartifyr builds it from the author and contact fields above. -->
+<!-- AAPS Open places the title page at the head of the manuscript (see manuscript.qmd); this separate file is kept only in case the portal asks for one. quartifyr builds it from the author and contact fields above. -->

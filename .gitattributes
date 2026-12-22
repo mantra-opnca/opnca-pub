@@ -1,0 +1,18 @@
+# Left out of `git archive`, and so of the Zenodo archive made by .github/workflows/zenodo.yml:
+# personal working material and contact details that are not part of the data and scripts.
+cover.docx export-ignore
+title-page.qmd export-ignore
+supplement/record.qmd export-ignore
+supplement/record.docx export-ignore
+research_notes/ export-ignore
+reports/ export-ignore
+prior-art/ export-ignore
+tensor_nca_learning_guide.md export-ignore
+tensor_nca_learning_guide.html export-ignore
+tensor_nca_learning_guide_files/ export-ignore
+# Legacy figures of an earlier version of the paper and stale tables of the old benchmark
+# (scripts/01_generate_tables.R no longer rebuilds them; nothing submitted uses them).
+figures/ export-ignore
+OUTPUTS/tables/memory-layout* export-ignore
+OUTPUTS/tables/terminal-scaling* export-ignore
+OUTPUTS/tables/morphometry-datasets* export-ignore

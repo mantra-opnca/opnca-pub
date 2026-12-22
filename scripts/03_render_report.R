@@ -56,4 +56,19 @@ if (!is.null(result$final)) {
                                   shQuote(result$final)))
   if (!identical(cleaned, 0L)) stop("scripts/clean_submission.py failed; see above.", call. = FALSE)
   check(shQuote(file.path(dirname(result$final), "manuscript-submission.docx")))
+
+  # AAPS Open also wants each figure as its own file, numbered in the order of first citation.
+  # The order is read from the `{rpfy}:<name>.png` lines of the sections, in include order.
+  sections <- file.path(project_dir, "sections", sort(list.files(file.path(project_dir, "sections"), "\\.qmd$")))
+  pngs <- unique(unlist(lapply(sections, function(f) {
+    sub("^\\{rpfy\\}:", "", grep("^\\{rpfy\\}:.*\\.png$", readLines(f, warn = FALSE), value = TRUE))
+  })))
+  upload <- file.path(dirname(result$final), "upload")
+  unlink(upload, recursive = TRUE)
+  dir.create(upload)
+  for (i in seq_along(pngs)) {
+    ok <- file.copy(file.path(project_dir, "OUTPUTS", "figures", pngs[i]), file.path(upload, sprintf("Fig%d.png", i)))
+    if (!ok) stop("could not copy figure ", pngs[i], call. = FALSE)
+    cat(sprintf("Fig%d.png <- %s\n", i, pngs[i]))
+  }
 }

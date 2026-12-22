@@ -2,7 +2,7 @@
 
 <!--
 Rewritten 2026-10-22: agreement, attribution of gains, controls that changed conclusions, retained software. Empirical findings
-only; interpretation and limitations are in sections/04_discussion.qmd. The sampling-schedule analysis moved to Supplemental 2.
+only; interpretation and limitations are in sections/04_discussion.qmd. The sampling-schedule analysis moved to Additional file 2.
 Figures and tables are filled by reportifyr's two-pass pipeline (see sections/02_materials_and_methods.qmd and
 scripts/03_render_report.R); a plain `quarto render` of this file shows unresolved `{rpfy}:...` lines.
 Word budget: about 1,200. The earlier version is in git history.
@@ -10,9 +10,9 @@ Word budget: about 1,200. The earlier version is in git history.
 
 ### Agreement under matched conventions {#sec-results-cross-validation}
 
-Before timing, the implementations agreed on every batch, with a maximum scaled difference of `r fct$agree_max` across `r fct$agree_n` checks (Supplemental 2). All `r fct$tests_passed` validation tests passed, including the `r fct$tests_listed` covering the calculations reported here (Supplemental 3). In the `r fct$sim_n` simulated profiles ({{< crossref "FigPknca" >}}), the largest relative differences were `r fct$sim_aumclast` for $\mathrm{AUMC}_{\mathrm{last}}$ and `r fct$sim_aumcinf` for $\mathrm{AUMC}_{\infty}$. Other quantities differed by at most `r fct$sim_other`. $C_{\max}$, $C_{\mathrm{last}}$, $T_{\max}$, and $T_{\mathrm{last}}$ agreed exactly. All programs omitted $\lambda_z$ for the same `r fct$sim_lz_none` profiles, each of which had only two samples after $T_{\max}$.
+Before timing, the implementations agreed on every batch, with a maximum scaled difference of `r fct$agree_max` across `r fct$agree_n` checks (Additional file 2). All `r fct$tests_passed` validation tests passed, including the `r fct$tests_listed` covering the calculations reported here (Additional file 3). In the `r fct$sim_n` simulated profiles ({{< crossref "FigPknca" >}}), the largest relative differences were `r fct$sim_aumclast` for $\mathrm{AUMC}_{\mathrm{last}}$ and `r fct$sim_aumcinf` for $\mathrm{AUMC}_{\infty}$. Other quantities differed by at most `r fct$sim_other`. $C_{\max}$, $C_{\mathrm{last}}$, $T_{\max}$, and $T_{\mathrm{last}}$ agreed exactly. All programs omitted $\lambda_z$ for the same `r fct$sim_lz_none` profiles, each of which had only two samples after $T_{\max}$.
 
-{{< fig_caption "FigPknca" "Agreement of opnca with PKNCA and NonCompart, one panel per quantity: `r fct$sim_n` simulated profiles, the pinned fixtures, the five participants of the example, the censored terminal fit, and the Theoph and Indometh data sets" >}}
+{{< fig_caption "FigPknca" "Agreement of opnca with PKNCA and NonCompart" >}}
 
 {rpfy}:pknca-agreement.png
 
@@ -24,19 +24,19 @@ Three differences in convention affected the estimates. Exact integration of the
 
 The fused exposure kernel took `r fct$fused_N_range` times as long as the profile-wise reference for `r fct$exp_N_min` to `r fct$exp_N_max` profiles of 24 samples and `r fct$fused_T_range` times as long for `r fct$exp_T_min` to `r fct$exp_T_max` samples, whereas the eager tensor implementation took `r fct$eager_range` times as long ({{< crossref "FigExposure" >}}a and b). The blocked layout took `r fct$blocked_range` of the profile-major kernel time and the time-major layout `r fct$timemajor_range` times as long ({{< crossref "FigExposure" >}}c and d). Since batches are assembled profile-major, both layouts first required the data to be copied into a new order, and with that copy included they took `r fct$blocked_conv_range` and `r fct$timemajor_conv_range` times as long, respectively.
 
-{{< fig_caption "FigExposure" "Exposure kernel time relative to the profile-wise reference (a, b) and to the profile-major layout (c, d), by number of profiles and by samples per profile" >}}
+{{< fig_caption "FigExposure" "Exposure kernel time relative to the profile-wise reference and the profile-major layout" >}}
 
 {rpfy}:exposure-kernel.png
 
 Up to `r fct$tsw_T_small_max` samples per profile, all four terminal-slope methods took `r fct$ns_small_range` ns per profile-sample ({{< crossref "FigTerminal" >}}a). As profile length increased from `r fct$tsw_T_large_min` to `r fct$tsw_T_large_max` samples, refitting every suffix took progressively longer, from `r fct$ns_refit_192` to `r fct$ns_refit_1536` ns per profile-sample. The other methods varied by at most a factor of `r fct$ns_others_fold` over that range.
 
-Within the profile-wise engine, the speed ratio for rolling sums relative to refitting ($S_{\mathrm{math}}$) was `r fct$sm_typ` at `r fct$T_typical` samples and `r fct$sm_long` at `r fct$T_long` samples. Tensor execution relative to the rolling reference ($S_{\mathrm{execution}}$) showed the opposite trend ({{< crossref "FigTerminal" >}}c). $S_{\mathrm{execution}}$ was `r fct$se_typ` at `r fct$T_typical` samples, about 1 at `r fct$T_mid`, and below 1 from `r fct$T_cross` samples onward, reaching `r fct$se_long` at `r fct$T_long`. In batches with `r fct$tsw_samples_N` samples per profile, the ratio also fell below 1 from `r fct$tN_exec_from` profiles onward ({{< crossref "FigTerminal" >}}d). Staged tensor selection reduced peak allocation `r fct$mem_ratio`-fold relative to eager selection for `r fct$mem_profiles` profiles of `r fct$mem_samples` samples. On `r fct$pl_n` other processors, $S_{\mathrm{math}}$ ranged from `r fct$pl_sm_long` at `r fct$T_long` samples, and $S_{\mathrm{execution}}$ never exceeded `r fct$pl_se_max` (Supplemental 2).
+Within the profile-wise engine, the speed ratio for rolling sums relative to refitting ($S_{\mathrm{math}}$) was `r fct$sm_typ` at `r fct$T_typical` samples and `r fct$sm_long` at `r fct$T_long` samples. Tensor execution relative to the rolling reference ($S_{\mathrm{execution}}$) showed the opposite trend ({{< crossref "FigTerminal" >}}c). $S_{\mathrm{execution}}$ was `r fct$se_typ` at `r fct$T_typical` samples, about 1 at `r fct$T_mid`, and below 1 from `r fct$T_cross` samples onward, reaching `r fct$se_long` at `r fct$T_long`. In batches with `r fct$tsw_samples_N` samples per profile, the ratio also fell below 1 from `r fct$tN_exec_from` profiles onward ({{< crossref "FigTerminal" >}}d). Staged tensor selection reduced peak allocation `r fct$mem_ratio`-fold relative to eager selection for `r fct$mem_profiles` profiles of `r fct$mem_samples` samples. On `r fct$pl_n` other processors, $S_{\mathrm{math}}$ ranged from `r fct$pl_sm_long` at `r fct$T_long` samples, and $S_{\mathrm{execution}}$ never exceeded `r fct$pl_se_max` (Additional file 2).
 
-{{< fig_caption "FigTerminal" "Terminal suffix selection: time per profile-sample under four conditions (a, b) and the ratios S_math, S_execution, and S_combined (c, d), by samples per profile and by number of profiles" >}}
+{{< fig_caption "FigTerminal" "Time for terminal suffix selection, attributed to reuse of sums and to tensor execution" >}}
 
 {rpfy}:terminal-selection.png
 
-Analyzing all `r fct$ss_n_prof` reduced sampling schedules from the Theoph data in one call took about the same time with the reference engine and with either tensor exposure layout. Calling the same interface once per profile took about `r fct$ic_fold_theoph` times as long (Supplemental 2).
+Analyzing all `r fct$ss_n_prof` reduced sampling schedules from the Theoph data in one call took about the same time with the reference engine and with either tensor exposure layout. Calling the same interface once per profile took about `r fct$ic_fold_theoph` times as long (Additional file 2).
 
 ### Additional comparisons {#sec-results-further}
 
@@ -48,7 +48,7 @@ In the double-precision bioequivalence simulations, the PyTorch tensor calculati
 
 The two ways of supplying sparse samples gave similar AUC predictions. The ratio of median prediction errors (lists to arrays) ranged from `r fct$ml_he_auclast` and met the `r fct$ml_equiv_margin` equivalence criterion in `r fct$ml_he_equiv_auclast` of `r fct$ml_scen_n` scenarios. Including data from other occasions reduced errors by as much as `r fct$ml_ctx_r01_p4` when pharmacokinetic parameters varied relatively little between occasions for the same participant. When variability between occasions was as large as variability between participants, the change was at most `r fct$ml_ctx_r10_max`. Predictions were similar whether the other occasions came from the dosing-occasion axis of the tensor or were found by looking up the other records of the participant.
 
-{{< fig_caption "FigExplore" "Tensor and profile-based approaches to model fitting (a), sampling design (b), bioequivalence simulation (c), and prediction from sparse samples (d)" >}}
+{{< fig_caption "FigExplore" "Tensor and profile-based approaches in four additional comparisons" >}}
 
 {rpfy}:exploration-comparisons.png
 

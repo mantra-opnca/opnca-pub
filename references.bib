@@ -22,6 +22,9 @@
   title   = {Statistical moments in pharmacokinetics},
   journal = {Journal of Pharmacokinetics and Biopharmaceutics},
   year    = {1978},
+  volume  = {6},
+  number  = {6},
+  pages   = {547--558},
   doi     = {10.1007/BF01062109}
 }
 
@@ -99,9 +102,13 @@
 }
 
 @manual{pumas_nca_docs,
+  author       = {{Pumas-AI}},
   title        = {Pumas {NCA}: Noncompartmental Analysis documentation},
   organization = {Pumas-AI},
-  url          = {https://docs.pumas.ai/stable/nca/introduction/}
+  year         = {2026},
+  url          = {https://docs.pumas.ai/stable/nca/introduction/},
+  urldate      = {2026-12-22},
+  note         = {Living web documentation without a publication date; year is the year of access}
 }
 
 @manual{simbiology_sbionca,
@@ -155,6 +162,7 @@
   year        = {1990},
   month       = {nov},
   url         = {https://www.cs.cmu.edu/afs/cs.cmu.edu/project/scandal/public/papers/CMU-CS-90-190.html},
+  urldate     = {2026-12-22},
   note        = {Verified against the CMU report page. The URL previously in this entry led to the 1993 book-chapter version, not this report}
 }
 
@@ -188,7 +196,7 @@
 
 @article{noe2020evaluation,
   author  = {Noe, Dennis A.},
-  title   = {Performance characteristics of the adjusted {$r^2$} algorithm for determining the start of the terminal disposition phase and comparison with a simple {$r^2$} algorithm and a visual inspection method},
+  title   = {Performance characteristics of the adjusted r² algorithm for determining the start of the terminal disposition phase and comparison with a simple r² algorithm and a visual inspection method},
   journal = {Pharmaceutical Statistics},
   year    = {2020},
   volume  = {19},
@@ -254,9 +262,14 @@
   doi         = {10.2172/1028931}
 }
 
-@misc{pknca_halflife_source,
-  title = {{PKNCA} {half.life.R} (terminal-slope half-life implementation)},
-  url   = {https://github.com/cran/PKNCA/blob/master/R/half.life.R}
+@software{pknca_halflife_source,
+  author  = {Denney, Bill and Buckeridge, Clare and Rodriguez, Gerardo Jose},
+  title   = {{PKNCA}: Perform pharmacokinetic non-compartmental analysis, source file {R/half.life.R}},
+  version = {0.12.1},
+  year    = {2025},
+  url     = {https://github.com/cran/PKNCA/blob/0.12.1/R/half.life.R},
+  urldate = {2026-12-22},
+  note    = {Authors (aut) and Date/Publication 2025-08-19 from the CRAN record of PKNCA 0.12.1; the source audit (OUTPUTS/lambda_source_audit.csv) read this version, commit 72b3b14, lines 195-227 and 287. URL pinned to the 0.12.1 tag of the CRAN mirror instead of master}
 }
 
 % ---------------------------------------------------------------------------
@@ -264,7 +277,7 @@
 % ---------------------------------------------------------------------------
 
 @article{harris2020array,
-  author  = {Harris, Charles R. and Millman, K. Jarrod and van der Walt, St\'{e}fan J. and Gommers, Ralf and Virtanen, Pauli and Cournapeau, David and Wieser, Eric and Taylor, Julian and Berg, Sebastian and Smith, Nathaniel J. and Kern, Robert and Picus, Matti and Hoyer, Stephan and van Kerkwijk, Marten H. and Brett, Matthew and Haldane, Allan and Fern\'{a}ndez del R\'{i}o, Jaime and Wiebe, Mark and Peterson, Pearu and G\'{e}rard-Marchant, Pierre and Sheppard, Kevin and Reddy, Tyler and Weckesser, Warren and Abbasi, Hameer and Gohlke, Christoph and Oliphant, Travis E.},
+  author  = {Harris, Charles R. and Millman, K. Jarrod and {van der Walt}, St\'{e}fan J. and Gommers, Ralf and Virtanen, Pauli and Cournapeau, David and Wieser, Eric and Taylor, Julian and Berg, Sebastian and Smith, Nathaniel J. and Kern, Robert and Picus, Matti and Hoyer, Stephan and van Kerkwijk, Marten H. and Brett, Matthew and Haldane, Allan and Fern\'{a}ndez del R\'{i}o, Jaime and Wiebe, Mark and Peterson, Pearu and G\'{e}rard-Marchant, Pierre and Sheppard, Kevin and Reddy, Tyler and Weckesser, Warren and Abbasi, Hameer and Gohlke, Christoph and Oliphant, Travis E.},
   title   = {Array programming with {NumPy}},
   journal = {Nature},
   year    = {2020},
@@ -340,9 +353,13 @@
 }
 
 @manual{pknca_tobit_docs,
+  author       = {{PKNCA project}},
   title        = {{PKNCA}: Introduction and usage (Tobit half-life option)},
   organization = {PKNCA project},
-  url          = {https://humanpred.github.io/pknca/articles/v01-introduction-and-usage.html}
+  year         = {2026},
+  url          = {https://humanpred.github.io/pknca/articles/v01-introduction-and-usage.html},
+  urldate      = {2026-12-22},
+  note         = {Living web documentation without a publication date; year is the year of access}
 }
 
 @article{fang2011estimating,
@@ -363,6 +380,7 @@
   institution = {International Council for Harmonisation / FDA},
   year        = {2024},
   url         = {https://www.fda.gov/media/165049/download},
+  urldate     = {2026-12-22},
   note        = {Verified: ICH M13A final version adopted 23 July 2024 (text read; FDA-published copy). Sections 2.1.8 and 2.1.8.1 (frequent sampling around the expected tmax, first-point Cmax; at least three terminal log-linear points for kel; AUC(0-t) of at least 80% of AUC(0-inf)) and 2.2.2.2 (actual sampling times, reporting of terminal points)}
 }
 
@@ -531,6 +549,7 @@
   howpublished = {Poster T-102, American Conference on Pharmacometrics (ACoP 2019), Orlando, FL},
   year         = {2019},
   url          = {http://www.humanpredictions.com/wp-content/uploads/2020/01/ACOP_2019_T102_NCA_performance_evaluation_Yingbo_revised.pdf},
+  urldate      = {2026-12-22},
   note         = {Conference poster, not peer reviewed; one co-author (W. Denney) is the PKNCA developer. Title, authors, poster number, methods and results read from the poster PDF; the ACoP 2019 / Orlando venue is from the University of Maryland CTM account of the meeting, not from the PDF}
 }
 
@@ -651,4 +670,36 @@
   volume  = {627},
   pages   = {49--58},
   doi     = {10.1038/s41586-024-07146-0}
+}
+
+% ---------------------------------------------------------------------------
+% Software and data of this article (AAPS Open: URLs and data sets go in the reference list)
+% Versions are those in the run records (fct$core_version, fct$r_version), never the live repositories.
+@software{opnca_software,
+  author  = {Prybylski, John P.},
+  title   = {{opnca}: Batch tensor noncompartmental pharmacokinetic analysis in {Rust}},
+  version = {0.1.4},
+  year    = {2026},
+  url     = {https://github.com/mantra-opnca/opnca/releases/tag/v0.1.4},
+  urldate = {2026-12-22},
+  note    = {Release v0.1.4 published 2026-10-12, commit 7d7c4ed. Later releases are archived on Zenodo, concept DOI 10.5281/zenodo.25209795}
+}
+
+@software{opnca_r_software,
+  author  = {Prybylski, John P.},
+  title   = {{opnca-r}: {R} interface to {opnca}},
+  version = {0.2.4},
+  year    = {2026},
+  url     = {https://github.com/mantra-opnca/opnca-r/releases/tag/v0.2.4},
+  urldate = {2026-12-22},
+  note    = {Release v0.2.4 published 2026-10-12}
+}
+
+@dataset{opnca_pub_archive,
+  author    = {Prybylski, John P.},
+  title     = {Castles in the air: data, analysis scripts and manuscript sources},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.XXXXXXX},
+  note      = {PLACEHOLDER DOI: replace with the DOI minted by the opnca-pub Zenodo workflow}
 }

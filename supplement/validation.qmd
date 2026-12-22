@@ -1,9 +1,9 @@
 ---
-title: "Supplemental 3: Validation of the TNO-NCA implementation"
+title: "Additional file 3: Validation of the TNO-NCA implementation"
 format:
   docx:
     reference-doc: ../templates/aaps-reference-supplement.docx
-    output-file: validation-S3.docx
+    output-file: Additional_file_3.docx
 execute:
   echo: false
   warning: false
@@ -39,7 +39,6 @@ style_ft <- function(ft, widths) {
     width(width = widths) |>
     align(align = "left", part = "all") |>
     bold(part = "header") |>
-    bg(bg = "#D9D9D9", part = "header") |>
     border_outer() |> border_inner_h() |> border_inner_v() |>
     font(fontname = "Times New Roman", part = "all") |>
     fontsize(size = 8, part = "all") |>

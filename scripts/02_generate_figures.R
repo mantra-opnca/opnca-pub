@@ -171,7 +171,7 @@ ci_note <- function(harnesses) {
     "the noise of repeating one computation on one batch, not variation between",
     "batches, runs, or machines, and are narrow (median width %.1f%% of the mean,",
     "at most %.0f%%), so most are hidden by the points. Two complete runs differed",
-    "by a median of %.1f%% (Supplemental 2)."),
+    "by a median of %.1f%% (Additional file 2)."),
     100 * median(w), 100 * max(w), 100 * d)
 }
 
@@ -263,7 +263,9 @@ save_fig(
     "layouts relative to the profile-major [N,T] kernel. Batches are assembled",
     "profile-major, so both other layouts require every value to be copied into",
     "the new order; solid lines time the kernel alone, and dashed lines include",
-    "that rearrangement. Log axes. Each bar is the",
+    "that rearrangement. Panels a and c vary the number of profiles at 24 samples",
+    "per profile; panels b and d vary the samples per profile for 128 profiles.",
+    "Log axes. Each bar is the",
     "conservative ratio of the intervals of the two times, the lower bound over",
     "the upper bound of the other and the reverse.",
     ci_note(c("auc", "layout_simd")),
@@ -326,7 +328,9 @@ save_fig(
     "conditions (dashed: refit every suffix and eager candidate frontier;",
     "solid: rolling statistics and staged selection). Bottom: the ratios",
     "S_math = refit/rolling, S_execution = rolling/staged and",
-    "S_combined = refit/staged. Log axes.",
+    "S_combined = refit/staged. Panels a and c vary the samples per profile for",
+    "64 profiles; panels b and d vary the number of profiles at 24 samples per",
+    "profile. Log axes.",
     ci_note("terminal_sweep"),
     "Single thread, f64."
   )

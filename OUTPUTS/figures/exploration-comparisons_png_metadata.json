@@ -8,7 +8,7 @@
         "patchwork.version": "1.3.2",
         "scales.version": "1.4.0",
         "jsonlite.version": "2.0.0",
-        "ggplot2.version": "4.0.3",
+        "ggplot2.version": "4.0.5",
         "reportifyr.version": "0.4.0",
         "gtable.version": "0.3.6",
         "dplyr.version": "1.2.1",
@@ -35,7 +35,7 @@
         "fs.version": "2.1.0",
         "utils.version": "4.6.1",
         "sys.version": "3.4.3",
-        "S7.version": "0.2.2",
+        "S7.version": "1.0.1",
         "cli.version": "3.6.6",
         "withr.version": "3.0.3",
         "magrittr.version": "2.0.5",
@@ -46,7 +46,7 @@
         "askpass.version": "1.2.1",
         "gert.version": "2.4.0",
         "lifecycle.version": "1.0.5",
-        "vctrs.version": "0.7.3",
+        "vctrs.version": "0.7.4",
         "glue.version": "1.8.1",
         "farver.version": "2.1.2",
         "log4r.version": "0.5.0",
@@ -62,12 +62,12 @@
     "latest_author": "John Prybylski <jprybylski@gmail.com>",
     "path": "scripts/02b_exploration_figures.R",
     "creation_time": "2026-10-22 03:22:47",
-    "latest_time": "2026-10-22 17:49:52"
+    "latest_time": "2026-12-19 16:39:57"
   },
   "object_meta": {
     "author": "John Prybylski <jprybylski@gmail.com>",
     "path": "OUTPUTS/figures/exploration-comparisons.png",
-    "creation_time": "2026-12-19 11:20:31",
+    "creation_time": "2026-12-22 12:08:48",
     "file_type": "png",
     "meta_type": "NA",
     "hash": "3571ae8a68226c0ffff5a540d652c331f3521ff4d4ff8e7013f6d53ecc7b53aa",
@@ -75,7 +75,7 @@
     "footnotes": {
       "equations": [],
       "notes": [
-        "(a) The batch layout used one CPU instruction across profiles. The reference completed one profile at a time and used the faster method for evaluating the nearby parameter sets of that profile. (b) The reference was a Rust loop that summed the objective and the hand-derived derivatives across profiles. The Rust library loop also computed parameter sensitivities. (c) PyTorch used arrays indexed by trial, participant, period, and time. Each CUDA thread looped over periods and times for one participant. Both GPU approaches are plotted against the same Rust reference at each precision, so the two can also be compared on the same device. A speed ratio of 1 means equal run time. Dashed lines show the decision thresholds in (a) for the default build and in (c) for the GPU benchmark. In (b), the dashed line marks equal run time. (d) The network received a list of observed time–concentration pairs or an array with a slot for each scheduled sample. Values above 1 favor the array. Labels give the ratio of between-occasion to between-participant variability and the number of post-dose samples. The intervals are 95% confidence intervals, and the shaded band is the 5% equivalence margin."
+        "Panels show model fitting (a), sampling design (b), bioequivalence simulation (c), and prediction from sparse samples (d). (a) The batch layout used one CPU instruction across profiles. The reference completed one profile at a time and used the faster method for evaluating the nearby parameter sets of that profile. (b) The reference was a Rust loop that summed the objective and the hand-derived derivatives across profiles. The Rust library loop also computed parameter sensitivities. (c) PyTorch used arrays indexed by trial, participant, period, and time. Each CUDA thread looped over periods and times for one participant. Both GPU approaches are plotted against the same Rust reference at each precision, so the two can also be compared on the same device. A speed ratio of 1 means equal run time. Dashed lines show the decision thresholds in (a) for the default build and in (c) for the GPU benchmark. In (b), the dashed line marks equal run time. (d) The network received a list of observed time–concentration pairs or an array with a slot for each scheduled sample. Values above 1 favor the array. Labels give the ratio of between-occasion to between-participant variability and the number of post-dose samples. The intervals are 95% confidence intervals, and the shaded band is the 5% equivalence margin."
       ],
       "abbreviations": [
         "AUC"

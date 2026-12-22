@@ -1,6 +1,6 @@
 file,regex,reason
 *,"Participants? \d+(?:(?:, | and |, and )\d+)*",participant labels of the worked example
-*,Supplemental \d,supplement callouts
+*,Supplemental \d|Additional file \d|Additional_file_\d,supplement callouts and file names
 *,(?m)^[ \t]*\d(?=\. \*\*),numbered list markers
 *,"\bis [01]\b|and 0 (?:where|otherwise)|from 1, and 0 is",definitions of masks and sentinels
 *,(?:about|below|above) 1\b,comparisons with 1 whose truth is checked by claim() in facts.R
@@ -64,3 +64,7 @@ supplement/specifications.qmd,"received 100 mg orally|clearance 5 L/h, volume 20
 supplement/specifications.qmd,"taken at 0, 0\.25, 0\.5, 1, 2, 3, 4, 6, 8, 12, 16, and 24 h|The AUC to 24 h",sampling design of the bioequivalence simulation
 supplement/specifications.qmd,"the 90% interval of the mean difference|\$t_\{0\.95,23\}\$|within 0\.80 to 1\.25",bioequivalence limits fixed in the design
 supplement/specifications.qmd,"chunks of 50,000 trials on the graphics processor and 5,000 on the processor|Draws for 100,000 trials",design of the timing (scripts/tensor_win/e4/run_e4.py)
+manuscript.qmd,"225 Binney Street, Cambridge, MA 02142",institutional address of the author
+manuscript.qmd,ORCID 0000-0001-5802-0539,author identifier
+manuscript.qmd,SHA-256: secure hash algorithm with a 256-bit digest,name of the hash function
+manuscript.qmd,Apache License 2\.0,license

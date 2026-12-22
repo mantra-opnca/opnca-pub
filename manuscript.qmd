@@ -1,7 +1,7 @@
 ---
 pagetitle: "Castles in the air: Agent-assisted exploration of tensor formulations for noncompartmental analysis"
 bibliography: references.bib
-csl: csl/aaps-vancouver.csl
+csl: csl/springer-basic-author-date-aapsopen.csl
 indent-headers: false
 format:
   docx:
@@ -22,27 +22,38 @@ fct <- local({ e <- new.env(); sys.source("scripts/facts.R", envir = e); e$fct }
 ```
 
 <!--
-Single continuous manuscript body, replacing the old `manuscript`-type
-multi-sub-article project (index.qmd + chapters/*.qmd rendered as separate
-sub-documents). AAPS Journal requires ONE manuscript-body file with continuous
-line numbers throughout -- that can't span multiple sub-articles, so this file
-is the whole body from Abstract through References, assembled from section
-partials via {{< include >}} for editability.
+Single continuous manuscript file (title page through References), assembled
+from section partials via {{< include >}} for editability.
 
-Word/table/reference caps for an Original Research Paper (AAPS Instructions for
-Authors, fetched and read directly): recommended 5,000 words, max 10 combined
-tables+figures, max 100 references.
+Target journal: AAPS Open (SpringerOpen), Research Article. Rules read from
+link.springer.com/journal/41120/submission-guidelines/research-articles on
+2026-12-22: title page (title, authors with institutional addresses,
+corresponding author) at the head of the manuscript; abstract summarizing aim
+and findings, no citations, few abbreviations; 3-10 keywords; Introduction,
+Methods, Results, Discussion, Conclusions; list of abbreviations; Declarations
+with every subheading (write "Not applicable" when one does not apply);
+Springer Basic author-date references, every URL as a reference with an access
+date; double spacing with line and page numbers and no page breaks; figure and
+table titles of at most 15 words with legends of at most 300 words; no colour
+or shading and no thousands commas in tables; supplements as "Additional file
+N", cited in order and listed below. No word, display or reference caps.
 -->
 
 ::: {custom-style="Title"}
 Castles in the air: Agent-assisted exploration of tensor formulations for noncompartmental analysis
 :::
 
+John P. Prybylski
+
+Clinical Pharmacology and Pharmacometrics, Biogen, 225 Binney Street, Cambridge, MA 02142, USA
+
+Corresponding author: John P. Prybylski (john.prybylski@biogen.com; ORCID 0000-0001-5802-0539)
+
 ## Abstract {.unnumbered}
 
-<!-- AAPS: <=250 words, one paragraph, no subheadings, equations, tables, citations or graphics; two to three sentences each on Introduction, Methods and Materials, Results and Discussion, Conclusion. -->
+<!-- AAPS Open: summarize the aim and findings; no citations; minimize abbreviations. No stated word limit (kept near 250). -->
 
-Trial simulations can require noncompartmental analysis (NCA) of thousands of concentration-time profiles. Arranging concentrations and actual sampling times as tensors allows the entire batch to be analyzed in one call. To determine whether the calculations themselves would be faster, two engines were developed in Rust with the help of AI coding agents. One operates on the whole batch and the other processes one profile at a time. Where the same NCA conventions were applied, estimates agreed with those from established open-source tools to within a relative difference of `r fct$agree_bound`. Reusing sums across candidate windows accounted for the largest speedup in terminal-slope selection, although it became large only for synthetic profiles far longer than any realistic application would require. Either engine could analyze thousands of reduced sampling schedules in one call. Calling the same interface once per profile took about `r fct$ic_fold_theoph` times as long. Although tensor execution offered no consistent speed advantage, the resulting software, opnca, provides an open-source implementation of both approaches for batch NCA. Without help from coding agents, the prospect of writing and checking both implementations by hand might have left the idea untested or the negative result unreported.
+Trial simulations can require noncompartmental analysis (NCA) of thousands of concentration-time profiles. Arranging concentrations and actual sampling times as tensors allows the entire batch to be analyzed in one call. To determine whether the calculations themselves would be faster, two engines were developed in Rust with the help of artificial intelligence coding agents. One operates on the whole batch and the other processes one profile at a time. Where the same NCA conventions were applied, estimates agreed with those from established open-source tools to within a relative difference of `r fct$agree_bound`. Reusing sums across candidate windows accounted for the largest speedup in terminal-slope selection, although it became large only for synthetic profiles far longer than any realistic application would require. Either engine could analyze thousands of reduced sampling schedules in one call. Calling the same interface once per profile took about `r fct$ic_fold_theoph` times as long. Although tensor execution offered no consistent speed advantage, the resulting software, opnca, provides an open-source implementation of both approaches for batch NCA. Without help from coding agents, the prospect of writing and checking both implementations by hand might have left the idea untested or the negative result unreported.
 
 ## Keywords {.unnumbered}
 
@@ -58,15 +69,64 @@ noncompartmental analysis; tensor operators; coding agents; terminal half-life e
 
 {{< include sections/05_conclusion.qmd >}}
 
-<!--
-## Acknowledgments {.unnumbered}
+## Supplementary Information {.unnumbered}
 
-AAPS rule: funding source(s) and other contributions; NIH-funded work needs
-institute name(s) + grant number(s) for automatic PubMed Central deposit.
+Additional file 1 (Additional_file_1.docx, Word document). Computation of NCA metrics in TNO-NCA: the tensor expression and operations for each conventional metric, the handling of missing, excluded and below-quantification samples, and a worked example of the batch calculation for five participants.
 
-Author is an employee of Biogen which indirectly contributed to the work.
-(Commented out: nothing beyond the employer already declared in the declarations.)
--->
+Additional file 2 (Additional_file_2.docx, Word document). Specifications of the simulations and benchmarks: computing environment, benchmark batches, agreement before timing, repeated runs, other processors, the sampling-schedule analysis, and the protocols and results of the additional comparisons.
+
+Additional file 3 (Additional_file_3.docx, Word document). Validation of the TNO-NCA implementation: oracles and comparison rules, the tests of the validation suite, and the comparisons with PKNCA and NonCompart.
+
+## List of abbreviations {.unnumbered}
+
+| AUC: area under the curve
+| AUMC: area under the first moment curve
+| BLQ: below the limit of quantification
+| CPU: central processing unit
+| GPU: graphics processing unit
+| NCA: noncompartmental analysis
+| OLS: ordinary least squares
+| SHA-256: secure hash algorithm with a 256-bit digest
+| TNO-NCA: Tensor-Native Operator Noncompartmental Analysis
+
+## Declarations {.unnumbered}
+
+### Ethics approval and consent to participate {.unnumbered}
+
+Not applicable. The study used simulated profiles and the publicly available, de-identified Theoph and Indometh data sets distributed with R [@boeckmann1994nonmem; @kwan1976indomethacin]. No data were collected from humans or animals.
+
+### Consent for publication {.unnumbered}
+
+Not applicable.
+
+### Availability of data and materials {.unnumbered}
+
+The benchmark and validation outputs, analysis scripts and manuscript sources supporting the conclusions of this article are available in the Zenodo repository, https://doi.org/10.5281/zenodo.XXXXXXX [@opnca_pub_archive].
+
+| Project name: opnca
+| Project home page: https://github.com/mantra-opnca/opnca (Rust engine) and https://github.com/mantra-opnca/opnca-r (R interface)
+| Archived version: opnca `r fct$core_version` and opnca-r `r fct$r_version`, the releases used for all results [@opnca_software; @opnca_r_software]; later releases of opnca are archived on Zenodo, https://doi.org/10.5281/zenodo.25209795
+| Operating system(s): Platform independent (tested on Linux, macOS and Windows)
+| Programming language: Rust, with an R interface
+| Other requirements: stable Rust toolchain to build from source; R for the R interface
+| License: Apache License 2.0
+| Any restrictions to use by non-academics: None
+
+### Competing interests {.unnumbered}
+
+JPP is an employee and shareholder of Biogen.
+
+### Funding {.unnumbered}
+
+This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors. JPP is employed by Biogen, which had no role in the design, analysis, interpretation, or decision to publish.
+
+### Authors' contributions {.unnumbered}
+
+JPP conceived the study, specified and reviewed the agent-assisted implementation, designed the comparisons, analyzed the results, and wrote the manuscript. JPP read and approved the final manuscript.
+
+### Acknowledgements {.unnumbered}
+
+Not applicable.
 
 ## References {.unnumbered}
 

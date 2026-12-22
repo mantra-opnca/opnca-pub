@@ -26,7 +26,7 @@ style_ft <- function(ft, widths, size = 8) {
   ft |>
     set_table_properties(layout = "fixed") |> width(width = widths) |>
     align(align = "left", part = "all") |> valign(valign = "top", part = "all") |>
-    bold(bold = TRUE, part = "header") |> bg(bg = "#D9D9D9", part = "header") |>
+    bold(bold = TRUE, part = "header") |>
     border(border = border_all, part = "all") |>
     font(fontname = "Times New Roman", part = "all") |> fontsize(size = size, part = "all") |>
     line_spacing(space = 1.05, part = "all") |>
@@ -40,7 +40,9 @@ save_tbl <- function(ft, name, notes, abbrevs = NULL) {
 chron <- read.csv(file.path("OUTPUTS", "chronology.csv"), stringsAsFactors = FALSE)
 when <- function(key) { x <- chron[chron$key == key, ]; stopifnot(nrow(x) == 1)
   sprintf("%s, %s (%s)", x$kind, substr(x$committed, 1, 10), x$hash) }
-f <- function(x) as.character(x)
+# Table cells: AAPS Open does not allow commas in numbers in tables, so thousands separators from
+# the facts (f_int) are dropped here; the prose keeps them.
+f <- function(x) gsub("(?<=[0-9]),(?=[0-9]{3})", "", as.character(x), perl = TRUE)
 
 # ------------------------------------------------------------------ comparisons of the tensor form 
 e3 <- fromJSON(file.path("OUTPUTS", "tensor_win", "e3_gradients_vm.json"))
@@ -59,7 +61,7 @@ sm <- data.frame(
                 "Same network given each profile as a list of observed samples", "Same network given one dosing occasion"),
   Result = c(sprintf("%s times as fast", f(fct$tw_fim_1c)), sprintf("%s times as fast", f(fct$tw_fim_2c)),
              sprintf("Agreement to %s away from ties; near a tie of consecutive concentrations the error was %s times the largest derivative", agree, signif(tie, 2)),
-             sprintf("%s and %s times as long, for 1,000 and 10,000 participants", f(fct$tw_ad_lean_fold_1k), f(fct$tw_ad_lean_fold)),
+             sprintf("%s and %s times as long, for 1000 and 10000 participants", f(fct$tw_ad_lean_fold_1k), f(fct$tw_ad_lean_fold)),
              sprintf("%s times as fast", f(fct$tw_gpu_f64_eager)), sprintf("%s times as fast", f(fct$tw_gpu_f64_kernel)),
              sprintf("%s times as fast with compiled tensor operations and %s times with a hand-written kernel", f(fct$tw_gpu_f32_compiled), f(fct$tw_gpu_f32_kernel)),
              sprintf("The ratio of the errors of AUClast was %s, and the forms were equivalent in %s of %s scenarios", f(fct$ml_he_auclast), f(fct$ml_he_equiv_auclast), f(fct$ml_scen_n)),

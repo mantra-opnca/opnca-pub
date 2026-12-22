@@ -1,11 +1,11 @@
 ---
-title: "Supplemental 1: Computation of NCA metrics in TNO-NCA"
+title: "Additional file 1: Computation of NCA metrics in TNO-NCA"
 bibliography: ../references.bib
-csl: ../csl/aaps-vancouver.csl
+csl: ../csl/springer-basic-author-date-aapsopen.csl
 format:
   docx:
     reference-doc: ../templates/aaps-reference-supplement.docx
-    output-file: metrics-S1.docx
+    output-file: Additional_file_1.docx
 execute:
   echo: false
   warning: false
@@ -26,7 +26,6 @@ style_ft <- function(ft, widths) {
     width(width = widths) |>
     align(align = "left", part = "all") |>
     bold(part = "header") |>
-    bg(bg = "#D9D9D9", part = "header") |>
     border_outer() |> border_inner_h() |> border_inner_v() |>
     font(fontname = "Times New Roman", part = "all") |>
     fontsize(size = 8, part = "all") |>
@@ -48,7 +47,7 @@ The expressions below cover observed-only estimates. Manually selected terminal 
 ```{r}
 #| label: summary-table
 #| results: asis
-cat("\n\n**Table S1.1.** Metrics of NCA with the tensor expressions and the operations used. Expressions are per profile; gather is defined below, the asterisk is the elementwise product, [...] 1 is a sum over the time axis, and a metric is undefined where a required mask is empty. In opnca: M, a named metric; L, computed by opnca but not offered as a named metric; S, specified here and not implemented. Compared: Y, with PKNCA or NonCompart (simulated profiles, fixtures, Theoph, or Indometh); N, not compared with an external program (some are covered by tests within the suite, Supplemental 3).\n\n")
+cat("\n\n**Table S1.1.** Metrics of NCA with the tensor expressions and the operations used. Expressions are per profile; gather is defined below, the asterisk is the elementwise product, [...] 1 is a sum over the time axis, and a metric is undefined where a required mask is empty. In opnca: M, a named metric; L, computed by opnca but not offered as a named metric; S, specified here and not implemented. Compared: Y, with PKNCA or NonCompart (simulated profiles, fixtures, Theoph, or Indometh); N, not compared with an external program (some are covered by tests within the suite, Additional file 3).\n\n")
 # Plain-text names to subscripted/superscripted runs: ~x~ is a subscript and ^x^ a superscript.
 sub_map <- c("AUMClast" = "AUMC~last~", "AUMCinf" = "AUMC~inf~", "AUClast" = "AUC~last~", "AUCinf" = "AUC~inf~",
              "AUCtau" = "AUC~τ~",
@@ -187,7 +186,7 @@ $$
 
 and adds one segment from $(0, C_0)$ to $(A_1, C_1)$ to the accumulators of area and first moment, integrated by the rule that applies to the profile (the logarithmic rule for this declining segment under linear-up/log-down, the trapezoid under the linear rule, with a zero moment at time zero). The segment is one scalar per profile added after the reductions, so it is applied in the same way after the fused, eager, and associative computations. $C_0$ is never used for $C_{\max}$, $T_{\max}$, $C_{\mathrm{last}}$, or the terminal regression, which remain observed-only. A profile with a usable sample at or before the dose time, and every extravascular or infusion profile, is unchanged.
 
-Every metric derived from the area carries a flag when the segment was added, and a different flag when it could not be added, either because the policy was switched off or because the first two samples do not satisfy the conditions above (a rising or flat first pair, a zero second sample, or a single sample), so that a biased value is not silent. The extrapolation is a model-based extrapolation of observed data in the sense of the extrapolation to infinity, the estimand stays observed-only, and the flag distinguishes it. The partial-interval metrics that integrate from the dose time ($\mathrm{AUC}_\tau$, $C_{\mathrm{avg},ss}$, $R_{\mathrm{acc}}$) are not extended and carry the second flag for such profiles. NonCompart, which extrapolates $C_0$ for a bolus, was used as the external calculation (Supplemental 3).
+Every metric derived from the area carries a flag when the segment was added, and a different flag when it could not be added, either because the policy was switched off or because the first two samples do not satisfy the conditions above (a rising or flat first pair, a zero second sample, or a single sample), so that a biased value is not silent. The extrapolation is a model-based extrapolation of observed data in the sense of the extrapolation to infinity, the estimand stays observed-only, and the flag distinguishes it. The partial-interval metrics that integrate from the dose time ($\mathrm{AUC}_\tau$, $C_{\mathrm{avg},ss}$, $R_{\mathrm{acc}}$) are not extended and carry the second flag for such profiles. NonCompart, which extrapolates $C_0$ for a bolus, was used as the external calculation (Additional file 3).
 
 # Linear-up/log-down integration
 

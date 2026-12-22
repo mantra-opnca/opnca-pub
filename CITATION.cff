@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "Castles in the air: data, analysis scripts and manuscript sources"
+message: "If you use these data or scripts, please cite the archive below and the article."
+type: dataset
+authors:
+  - given-names: John P.
+    family-names: Prybylski
+    affiliation: Biogen
+    orcid: "https://orcid.org/0000-0001-5802-0539"
+repository-code: "https://github.com/mantra-opnca/opnca-pub"
+license: CC-BY-4.0
+keywords:
+  - noncompartmental analysis
+  - pharmacokinetics
+  - tensor operators
+  - coding agents
+references:
+  - type: software
+    title: "opnca: Batch Tensor Noncompartmental Pharmacokinetic Analysis in Rust"
+    authors:
+      - given-names: John
+        family-names: Prybylski
+    version: 0.1.4
+    repository-code: "https://github.com/mantra-opnca/opnca"
+    doi: 10.5281/zenodo.25209795

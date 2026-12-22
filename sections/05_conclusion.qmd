@@ -1,4 +1,4 @@
-# Conclusion {#sec-conclusion}
+# Conclusions {#sec-conclusion}
 
 <!--
 Prose draft. AAPS: a brief paragraph of 3 to 4 sentences.

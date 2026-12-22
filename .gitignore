@@ -26,3 +26,6 @@ scripts/*/target/
 .DS_Store
 unmatched_glossary_terms.log
 report/preview/manuscript-final.pdf
+
+# Word lock files
+~$*

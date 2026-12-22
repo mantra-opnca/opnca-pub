@@ -30,7 +30,7 @@ colors:
   heading: "#000000"
   title: "#000000"
   caption: "#000000"
-  table_header_fill: "#D9D9D9"
+  table_header_fill: "#FFFFFF"   # AAPS Open: no colour or shading in tables
   table_border: "#000000"
   rule: "#000000"
 
@@ -43,7 +43,7 @@ page:
     right: 1
 
 paragraph:
-  line_spacing: 1.15
+  line_spacing: 2.0   # AAPS Open: double spacing (templates/aaps-reference.docx patched to w:line="480")
   space_after_pt: 8
   # "left" is the safe default -- reportifyr's own auto-generated
   # Source/Notes/Abbreviations footnote paragraphs (external, pass 2) have

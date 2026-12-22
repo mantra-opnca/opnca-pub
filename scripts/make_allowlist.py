@@ -2,7 +2,7 @@ import csv
 rows = [
  # labels
  ("*", r"Participants? \d+(?:(?:, | and |, and )\d+)*", "participant labels of the worked example"),
- ("*", r"Supplemental \d", "supplement callouts"),
+ ("*", r"Supplemental \d|Additional file \d|Additional_file_\d", "supplement callouts and file names"),
  ("*", r"(?m)^[ \t]*\d(?=\. \*\*)", "numbered list markers"),
  ("*", r"\bis [01]\b|and 0 (?:where|otherwise)|from 1, and 0 is", "definitions of masks and sentinels"),
  ("*", r"(?:about|below|above) 1\b", "comparisons with 1 whose truth is checked by claim() in facts.R"),
@@ -72,6 +72,19 @@ rows += [
  ("sections/03_results.qmd", r"within 5% in", "equivalence margin fixed in the protocol"),
  ("supplement/specifications.qmd", r"The 95% intervals are|within 5% and as different|upper limit is below 0\.90|the 90% interval of the ratio", "interval, margins, and bioequivalence limits fixed in the design"),
  ("supplement/specifications.qmd", r"Intel Core i9-10850K|GeForce RTX 4070 SUPER", "names of the hardware"),
+]
+
+rows += [
+ # Additional file 2, bioequivalence simulation on a graphics processor (rows previously added to the csv by hand)
+ ("supplement/specifications.qmd", r"received 100 mg orally|clearance 5 L/h, volume 20 L, and absorption rate constant 1\.5|standard deviations of 0\.3, 0\.25, and 0\.4|between periods \(0\.2\)|proportional error \(0\.1\)", "generator of the bioequivalence simulation (scripts/tensor_win/e4/common.py)"),
+ ("supplement/specifications.qmd", r"taken at 0, 0\.25, 0\.5, 1, 2, 3, 4, 6, 8, 12, 16, and 24 h|The AUC to 24 h", "sampling design of the bioequivalence simulation"),
+ ("supplement/specifications.qmd", r"the 90% interval of the mean difference|\$t_\{0\.95,23\}\$|within 0\.80 to 1\.25", "bioequivalence limits fixed in the design"),
+ ("supplement/specifications.qmd", r"chunks of 50,000 trials on the graphics processor and 5,000 on the processor|Draws for 100,000 trials", "design of the timing (scripts/tensor_win/e4/run_e4.py)"),
+ # AAPS Open front and back matter of manuscript.qmd: contact details and identifiers, not measurements
+ ("manuscript.qmd", r"225 Binney Street, Cambridge, MA 02142", "institutional address of the author"),
+ ("manuscript.qmd", r"ORCID 0000-0001-5802-0539", "author identifier"),
+ ("manuscript.qmd", r"SHA-256: secure hash algorithm with a 256-bit digest", "name of the hash function"),
+ ("manuscript.qmd", r"Apache License 2\.0", "license"),
 ]
 
 with open("scripts/number_allowlist.csv", "w", newline="") as f:

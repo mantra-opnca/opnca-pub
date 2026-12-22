@@ -45,7 +45,7 @@ tables_path <- file.path("OUTPUTS", "tables")
 border_all <- fp_border(color = "#000000", width = 1)
 
 # A shared base style matching style.yaml's fonts.body/fonts.sizes.body
-# (Times New Roman, 11pt) and colors.table_header_fill (#D9D9D9) -- kept
+# (Times New Roman, 11pt), with no header fill (AAPS Open allows no shading in tables) -- kept
 # as a small helper rather than repeating the same flextable chain five
 # times, since every table below wants the identical look.
 style_ft <- function(ft) {
@@ -53,7 +53,6 @@ style_ft <- function(ft) {
     set_table_properties(layout = "autofit", width = 1) |>
     align(align = "left", part = "all") |>
     bold(bold = TRUE, part = "header") |>
-    bg(bg = "#D9D9D9", part = "header") |>
     border(border = border_all, part = "all") |>
     font(fontname = "Times New Roman", part = "all") |>
     fontsize(size = 10, part = "all") |>
@@ -98,10 +97,10 @@ save_rds_with_metadata(
   config_yaml = config_yaml,
   meta_notes = paste(
     "Mean execution time of terminal suffix selection for 64 synthetic",
-    "profiles with T = 12 to 1,536 samples. Single thread, f64.",
+    "profiles with T = 12 to 1536 samples. Single thread, f64.",
     "S_math = refit/rolling, S_execution = rolling/staged and",
     "S_combined = refit/staged, as defined in Methods (Cross-validation).",
-    "First run on a virtual machine in Google Cloud; see Supplemental 2."
+    "First run on a virtual machine in Google Cloud; see Additional file 2."
   )
 )
 
@@ -133,7 +132,7 @@ save_rds_with_metadata(
     "Mean time of the linear exposure kernel for profile-major [N,T],",
     "time-major [T,N] and blocked [N/8,T,8] layouts at T = 24, with and",
     "without the cost of converting from profile-major. Single thread,",
-    "f64. First run on a virtual machine in Google Cloud; see Supplemental 2."
+    "f64. First run on a virtual machine in Google Cloud; see Additional file 2."
   )
 )
 
@@ -276,7 +275,6 @@ cx_table_ft <- flextable(cx_wide) |>
   width(j = 2:11, width = 0.585) |>
   align(align = "center", part = "all") |>
   bold(bold = TRUE, part = "header") |>
-  bg(bg = "#D9D9D9", part = "header") |>
   border(border = border_all, part = "all") |>
   font(fontname = "Times New Roman", part = "all") |>
   fontsize(size = 8, part = "all") |>

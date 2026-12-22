@@ -1,11 +1,11 @@
 ---
-title: "Supplemental 2: Specifications of the simulations and benchmarks"
+title: "Additional file 2: Specifications of the simulations and benchmarks"
 bibliography: ../references.bib
-csl: ../csl/aaps-vancouver.csl
+csl: ../csl/springer-basic-author-date-aapsopen.csl
 format:
   docx:
     reference-doc: ../templates/aaps-reference-supplement.docx
-    output-file: specifications-S2.docx
+    output-file: Additional_file_2.docx
 execute:
   echo: false
   warning: false
@@ -27,7 +27,7 @@ fct <- local({
 
 # Scope
 
-This supplement describes the benchmark data, timing conditions, sampling schedules, and follow-up experiments for opnca version `r fct$core_version`. Supplemental 3 gives the validation results.
+This supplement describes the benchmark data, timing conditions, sampling schedules, and follow-up experiments for opnca version `r fct$core_version`. Additional file 3 gives the validation results.
 
 # Environment and timing
 
@@ -55,7 +55,7 @@ stopifnot(basename(root) == "publication")
 val <- file.path(root, "OUTPUTS", "validation")
 style_ft <- function(ft, widths) {
   ft |> set_table_properties(layout = "fixed") |> width(width = widths) |> align(align = "left", part = "all") |>
-    bold(part = "header") |> bg(bg = "#D9D9D9", part = "header") |>
+    bold(part = "header") |>
     border_outer() |> border_inner_h() |> border_inner_v() |>
     font(fontname = "Times New Roman", part = "all") |> fontsize(size = 8, part = "all") |>
     valign(valign = "top", part = "all") |> padding(padding = 2, part = "all")
@@ -151,7 +151,7 @@ Suffix selection was timed on `r fct$tsw_profiles` profiles of `r fct$grid_term_
 
 Shortening a sampling window can alter exposure estimates [@colucci2011critical]. Here the first and last samples were retained so that each reduced schedule covered the same interval as the full profile. For each of the `r fct$theoph_n` Theoph participants, every subset with at least two of the `r fct$ss_interior` interior samples was analyzed. This gave `r fct$ss_n_sched` schedules per participant, or `r fct$ss_n_prof` profiles of `r fct$ss_n_min` to `r fct$ss_n_full` samples. One call to opnca returned $C_{\max}$, $T_{\max}$, $\mathrm{AUC}_{\mathrm{last}}$, $\lambda_z$, and half-life for all schedules, excluding $T_{\max}$ from the terminal window. Each estimate was compared with the full-profile estimate for the same participant. Profiles with too few remaining samples to estimate $\lambda_z$ were counted separately.
 
-The same analysis was repeated for `r fct$ss_sim_n_subj` simulated profiles sampled at the median Theoph times under the one-compartment model in Supplemental 3. Differences from the simulated full-profile estimates measure sensitivity to losing samples. The schedules were not ranked. Timings included the blocked tensor layout, the compiled profile-wise reference engine with rolling sums, and one call per profile through the same R interface.
+The same analysis was repeated for `r fct$ss_sim_n_subj` simulated profiles sampled at the median Theoph times under the one-compartment model in Additional file 3. Differences from the simulated full-profile estimates measure sensitivity to losing samples. The schedules were not ranked. Timings included the blocked tensor layout, the compiled profile-wise reference engine with rolling sums, and one call per profile through the same R interface.
 
 The Theoph profiles are those distributed with R (dose in mg as the dose per kilogram times the weight, `r fct$ss_n_subj` participants of `r fct$ss_n_full` samples). The `r fct$ss_sim_n_subj` simulated participants (seed 20261021) follow a one-compartment model with first-order absorption, $k_a = 1.5\,e^{0.4 z_1}$, $k_e = 0.15\,e^{0.4 z_2}$, and $V = 50\,e^{0.25 z_3}$ with independent standard normal $z$, and a dose of 100 mg. They were sampled at the median Theoph times at each sample index (the first at time zero), each later time multiplied by $e^{0.03 z}$ and each concentration by a log-normal error with a standard deviation of 0.10, with the concentration at time zero set to zero. The full profile of a simulated participant is thus a noisy profile, and the reference of each comparison is the result for that profile and not the true value. The schedules were the first and last sample with every subset of at least two of the `r fct$ss_interior` interior samples. The `r fct$ss_n_sched` schedules of all participants of a data set were passed to the opnca R interface (version `r fct$ss_opnca_version`) in one call requesting $C_{\max}$, $T_{\max}$, $\mathrm{AUC}_{\mathrm{last}}$, $\lambda_z$, and the half-life, with $T_{\max}$ excluded from the terminal window. The time reported is the median of five calls on the virtual machine type of the primary timings, with R `r fct$ss_r_version` from the operating system packages. The same call was repeated with the blocked exposure layout of the tensor engine (`exposure_engine = "blocked"`), with the profile-wise reference engine (rolling sufficient statistics, and refitting every suffix) in place of the tensor engine, and as an R loop of one call of the tensor engine per profile, by `scripts/schedule_internal_comparator.R` on the same virtual machine and in one R session. The results of the reference engine and of the blocked layout were required to have the same status as the tensor results for every quantity; the reference results agreed with them to within `r fct$ic_agree_max` (relative) and the blocked results were identical. The calls of the tensor engine were timed five times and those of the reference engine three times (median), and the loop once over each full data set.
 
@@ -194,7 +194,7 @@ root <- normalizePath("..")
 stopifnot(basename(root) == "publication")
 style_ft2 <- function(ft, widths) {
   ft |> set_table_properties(layout = "fixed") |> width(width = widths) |> align(align = "left", part = "all") |>
-    bold(part = "header") |> bg(bg = "#D9D9D9", part = "header") |>
+    bold(part = "header") |>
     border_outer() |> border_inner_h() |> border_inner_v() |>
     font(fontname = "Times New Roman", part = "all") |> fontsize(size = 8, part = "all") |>
     valign(valign = "top", part = "all") |> padding(padding = 2, part = "all")

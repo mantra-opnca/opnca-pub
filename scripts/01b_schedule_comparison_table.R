@@ -23,7 +23,6 @@ style_ft <- function(ft) {
     set_table_properties(layout = "autofit", width = 1) |>
     align(align = "left", part = "all") |>
     bold(bold = TRUE, part = "header") |>
-    bg(bg = "#D9D9D9", part = "header") |>
     border(border = border_all, part = "all") |>
     font(fontname = "Times New Roman", part = "all") |>
     fontsize(size = 10, part = "all") |>
@@ -55,8 +54,8 @@ tbl <- data.frame(
   check.names = FALSE, stringsAsFactors = FALSE
 )
 names(tbl) <- c("Computation",
-                sprintf("Theoph, %s profiles (s)", format(n_th, big.mark = ",")),
-                sprintf("Simulated, %s profiles (s)", format(n_sm, big.mark = ",")),
+                sprintf("Theoph, %s profiles (s)", format(n_th, big.mark = "")),
+                sprintf("Simulated, %s profiles (s)", format(n_sm, big.mark = "")),
                 "Theoph, relative to the profile-major tensor call", "Simulated, relative to the profile-major tensor call")
 ft <- style_ft(flextable(tbl)) |> align(j = 2:5, align = "center", part = "all")
 
@@ -67,7 +66,7 @@ save_rds_with_metadata(
   meta_notes = paste(
     "Time of the sampling-schedule analysis (median of repeated calls; the loop over profiles once) through the opnca",
     "R interface on a Google Cloud virtual machine, one thread, f64: the profile-wise reference engine, the tensor engine",
-    "on the profile-major and blocked exposure layouts, and one tensor-engine call per profile. Supplemental 2."
+    "on the profile-major and blocked exposure layouts, and one tensor-engine call per profile. Additional file 2."
   )
 )
 cat("Wrote OUTPUTS/tables/schedule-comparison.rds\n")

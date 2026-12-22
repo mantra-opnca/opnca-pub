@@ -1,0 +1,3 @@
+Title: Tensor and profile-wise noncompartmental analysis compared with coding agents
+
+Description: Concentrations and actual sampling times arranged as a tensor allow a whole batch of profiles to be analyzed in one call. Two engines written with coding agents agreed with established tools under matching conventions. Reusing sums made terminal-slope selection linear in the number of samples, but tensor execution was not consistently faster.

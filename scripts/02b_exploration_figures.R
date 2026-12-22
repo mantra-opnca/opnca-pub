@@ -156,6 +156,7 @@ g_explore <- (p_a + p_b) / (p_c + p_d)
 save_fig(
   "exploration-comparisons.png", g_explore, height = 7.2,
   notes = paste(
+    "Panels show model fitting (a), sampling design (b), bioequivalence simulation (c), and prediction from sparse samples (d).",
     "(a) The batch layout used one CPU instruction across profiles. The reference completed one profile at a time and used the faster method for evaluating the nearby parameter sets of that profile.",
     "(b) The reference was a Rust loop that summed the objective and the hand-derived derivatives across profiles. The Rust library loop also computed parameter sensitivities.",
     "(c) PyTorch used arrays indexed by trial, participant, period, and time. Each CUDA thread looped over periods and times for one participant. Both GPU approaches are plotted against the same Rust reference at each precision, so the two can also be compared on the same device.",
