@@ -75,7 +75,7 @@ jobs:
             code=$(curl -sS -o "$out" -w '%{http_code}' -H "Authorization: Bearer $ZENODO_TOKEN" "$@")
             echo "$label: HTTP $code" >&2
             if [ "$code" -ge 400 ]; then
-              echo "::error::$label failed (HTTP $code): $(head -c 2000 "$out")"
+              echo "::error::$label failed (HTTP $code): $(head -c 2000 "$out" | tr '\n' ' ')" >&2
               exit 1
             fi
             cat "$out"
