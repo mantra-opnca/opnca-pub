@@ -29,3 +29,6 @@ report/preview/manuscript-final.pdf
 
 # Word lock files
 ~$*
+
+# Cover letter: kept locally, not in the repository (earlier versions remain in history)
+cover.docx
