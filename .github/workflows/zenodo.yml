@@ -1,6 +1,6 @@
 # Archive a release of opnca-pub on Zenodo and print the DOI.
 #
-# Runs on a published GitHub release, or by hand (workflow_dispatch). The archive is
+# Runs by hand (workflow_dispatch) only. The archive is
 # `git archive` of the release tag, so paths marked `export-ignore` in .gitattributes are
 # left out. Metadata come from .zenodo.json; the version is the tag.
 #
@@ -14,9 +14,10 @@
 # accepted; nothing is created.
 name: zenodo
 
+# Release-triggered archiving is done by Zenodo's GitHub integration (webhook) instead, which
+# also honors export-ignore through GitHub's source archives. This workflow is kept as a manual
+# fallback only, so one release never produces two Zenodo records.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       dry_run:
