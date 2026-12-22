@@ -74,29 +74,29 @@ jobs:
 
           if [ -n "$CONCEPT_ID" ]; then
             # Newest version of the concept, then a new draft version of it.
-            latest=$(curl -sfL "${auth[@]}" "$api/records/$CONCEPT_ID" | jq -r '.id')
-            draft_url=$(curl -sf "${auth[@]}" -X POST "$api/deposit/depositions/$latest/actions/newversion" \
+            latest=$(curl -sSL --fail-with-body "${auth[@]}" "$api/records/$CONCEPT_ID" | jq -r '.id')
+            draft_url=$(curl -sS --fail-with-body "${auth[@]}" -X POST "$api/deposit/depositions/$latest/actions/newversion" \
               | jq -r '.links.latest_draft')
-            dep=$(curl -sf "${auth[@]}" "$draft_url")
+            dep=$(curl -sS --fail-with-body "${auth[@]}" "$draft_url")
             # A new version starts with the files of the previous one; remove them.
             for f in $(echo "$dep" | jq -r '.files[]?.links.self'); do
-              curl -sf "${auth[@]}" -X DELETE "$f"
+              curl -sS --fail-with-body "${auth[@]}" -X DELETE "$f"
             done
           else
-            dep=$(curl -sf "${auth[@]}" -H "Content-Type: application/json" -X POST \
+            dep=$(curl -sS --fail-with-body "${auth[@]}" -H "Content-Type: application/json" -X POST \
               "$api/deposit/depositions" -d '{}')
           fi
           id=$(echo "$dep" | jq -r '.id')
           bucket=$(echo "$dep" | jq -r '.links.bucket')
 
-          curl -sf "${auth[@]}" --upload-file "$name" "$bucket/$name" > /dev/null
+          curl -sS --fail-with-body "${auth[@]}" --upload-file "$name" "$bucket/$name" > /dev/null
 
           jq --arg v "$TAG" --arg d "$(date -u +%Y-%m-%d)" \
             '{metadata: (. + {version: $v, publication_date: $d})}' .zenodo.json > metadata.json
-          curl -sf "${auth[@]}" -H "Content-Type: application/json" -X PUT \
+          curl -sS --fail-with-body "${auth[@]}" -H "Content-Type: application/json" -X PUT \
             "$api/deposit/depositions/$id" --data @metadata.json > /dev/null
 
-          pub=$(curl -sf "${auth[@]}" -X POST "$api/deposit/depositions/$id/actions/publish")
+          pub=$(curl -sS --fail-with-body "${auth[@]}" -X POST "$api/deposit/depositions/$id/actions/publish")
           doi=$(echo "$pub" | jq -r '.doi')
           concept=$(echo "$pub" | jq -r '.conceptdoi')
           {
