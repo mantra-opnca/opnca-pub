@@ -67,36 +67,48 @@ jobs:
           set -euo pipefail
           test -n "$TAG" || { echo "::error::No tag given."; exit 1; }
           api="$ZENODO_URL/api"
-          auth=(-H "Authorization: Bearer $ZENODO_TOKEN")
+          # z LABEL CURL-ARGS...: one Zenodo request; on an HTTP error print the label, status and body.
+          z() {
+            local label=$1; shift
+            local out code
+            out=$(mktemp)
+            code=$(curl -sS -o "$out" -w '%{http_code}' -H "Authorization: Bearer $ZENODO_TOKEN" "$@")
+            echo "$label: HTTP $code" >&2
+            if [ "$code" -ge 400 ]; then
+              echo "::error::$label failed (HTTP $code): $(head -c 2000 "$out")"
+              exit 1
+            fi
+            cat "$out"
+          }
           name="opnca-pub-$TAG.zip"
           git archive --format=zip --prefix="opnca-pub-$TAG/" -o "$name" "$TAG"
           ls -l "$name"
+          jq --arg v "$TAG" --arg d "$(date -u +%Y-%m-%d)" \
+            '{metadata: (. + {version: $v, publication_date: $d})}' .zenodo.json > metadata.json
 
           if [ -n "$CONCEPT_ID" ]; then
             # Newest version of the concept, then a new draft version of it.
-            latest=$(curl -sSL --fail-with-body "${auth[@]}" "$api/records/$CONCEPT_ID" | jq -r '.id')
-            draft_url=$(curl -sS --fail-with-body "${auth[@]}" -X POST "$api/deposit/depositions/$latest/actions/newversion" \
+            latest=$(z "latest record" -L "$api/records/$CONCEPT_ID" | jq -r '.id')
+            draft_url=$(z "new version" -X POST "$api/deposit/depositions/$latest/actions/newversion" \
               | jq -r '.links.latest_draft')
-            dep=$(curl -sS --fail-with-body "${auth[@]}" "$draft_url")
+            dep=$(z "get draft" "$draft_url")
             # A new version starts with the files of the previous one; remove them.
             for f in $(echo "$dep" | jq -r '.files[]?.links.self'); do
-              curl -sS --fail-with-body "${auth[@]}" -X DELETE "$f"
+              z "delete old file" -X DELETE "$f" > /dev/null
             done
           else
-            dep=$(curl -sS --fail-with-body "${auth[@]}" -H "Content-Type: application/json" -X POST \
-              "$api/deposit/depositions" -d '{}')
+            dep=$(z "create deposition" -H "Content-Type: application/json" -X POST \
+              "$api/deposit/depositions" --data @metadata.json)
           fi
           id=$(echo "$dep" | jq -r '.id')
           bucket=$(echo "$dep" | jq -r '.links.bucket')
+          echo "deposition $id"
 
-          curl -sS --fail-with-body "${auth[@]}" --upload-file "$name" "$bucket/$name" > /dev/null
-
-          jq --arg v "$TAG" --arg d "$(date -u +%Y-%m-%d)" \
-            '{metadata: (. + {version: $v, publication_date: $d})}' .zenodo.json > metadata.json
-          curl -sS --fail-with-body "${auth[@]}" -H "Content-Type: application/json" -X PUT \
+          z "upload $name" --upload-file "$name" "$bucket/$name" > /dev/null
+          z "set metadata" -H "Content-Type: application/json" -X PUT \
             "$api/deposit/depositions/$id" --data @metadata.json > /dev/null
 
-          pub=$(curl -sS --fail-with-body "${auth[@]}" -X POST "$api/deposit/depositions/$id/actions/publish")
+          pub=$(z "publish" -X POST "$api/deposit/depositions/$id/actions/publish")
           doi=$(echo "$pub" | jq -r '.doi')
           concept=$(echo "$pub" | jq -r '.conceptdoi')
           {
